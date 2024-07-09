@@ -11,16 +11,12 @@ struct ContentView: View {
         TabView(selection: $selectedTab) {
             NavigationView {
                 List {
-                    ForEach(habits) { habit in
+                    ForEach(filteredHabits(for: Date())) { habit in
                         HabitRowView(habit: habit, date: Date())
                     }
-                    .onDelete(perform: deleteHabits)
                 }
                 .navigationTitle("Habits")
                 .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        EditButton()
-                    }
                     ToolbarItem {
                         Button(action: { showingAddHabit = true }) {
                             Label("Add Habit", systemImage: "plus")
@@ -46,10 +42,8 @@ struct ContentView: View {
         }
     }
 
-    private func deleteHabits(offsets: IndexSet) {
-        for index in offsets {
-            modelContext.delete(habits[index])
-        }
+    private func filteredHabits(for date: Date) -> [Habit] {
+        habits.filter { $0.deletionDate == nil || date < $0.deletionDate! }
     }
 }
 
@@ -57,3 +51,4 @@ struct ContentView: View {
     ContentView()
         .modelContainer(for: Habit.self, inMemory: true)
 }
+

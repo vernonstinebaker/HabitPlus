@@ -1,11 +1,3 @@
-//
-//  EditHabitView.swift
-//  HabitTracker
-//
-//  Created by Vernon Stinebaker on 7/9/24.
-//
-
-
 import SwiftUI
 
 struct EditHabitView: View {

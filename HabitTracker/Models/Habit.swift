@@ -14,6 +14,7 @@ final class Habit {
     var currentStreak: Int = 0
     var longestStreak: Int = 0
     var lastCompletionDate: Date?
+    var deletionDate: Date?
     
     init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool) {
         self.name = name
@@ -26,8 +27,12 @@ final class Habit {
     }
     
     func updateCompletionForDate(_ date: Date, count: Int) {
+        guard deletionDate == nil || date < deletionDate! else { return }
+        
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
+        
+        print("Habit: Updating completion for \(name) on \(startOfDay). New count: \(count)")
         
         if let existingCompletion = completions.first(where: { calendar.isDate($0.date, inSameDayAs: startOfDay) }) {
             totalCompletions += count - existingCompletion.count
@@ -42,6 +47,8 @@ final class Habit {
         }
         
         updateStreak(for: date, count: count)
+        
+        print("Habit: After update for \(name), total completions: \(totalCompletions)")
     }
     
     private func updateStreak(for date: Date, count: Int) {
@@ -63,6 +70,8 @@ final class Habit {
     }
     
     func completionCountForDate(_ date: Date) -> Int {
+        guard deletionDate == nil || date < deletionDate! else { return 0 }
+        
         let calendar = Calendar.current
         return completions.first(where: { calendar.isDate($0.date, inSameDayAs: date) })?.count ?? 0
     }
@@ -85,3 +94,4 @@ final class HabitCompletion {
         self.count = count
     }
 }
+
