@@ -1,13 +1,6 @@
-//
-//  HabitTrackerUITestsLaunchTests.swift
-//  HabitTrackerUITests
-//
-//  Created by Vernon Stinebaker on 7/8/24.
-//
-
 import XCTest
 
-final class HabitTrackerUITestsLaunchTests: XCTestCase {
+final class HabitPlusUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

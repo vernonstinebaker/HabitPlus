@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct HabitTrackerApp: App {
+struct HabitPlusApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
