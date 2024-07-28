@@ -21,14 +21,14 @@
 			containerPortal = 3DD499692C3BBBEB00174974 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 3DD499702C3BBBEB00174974;
-			remoteInfo = HabitTracker;
+			remoteInfo = HabitPlus;
 		};
 		3DD4998E2C3BBBED00174974 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 3DD499692C3BBBEB00174974 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 3DD499702C3BBBEB00174974;
-			remoteInfo = HabitTracker;
+			remoteInfo = HabitPlus;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -149,7 +149,7 @@
 			dependencies = (
 			);
 			name = HabitPlus;
-			productName = HabitTracker;
+			productName = HabitPlus;
 			productReference = 3DD499712C3BBBEB00174974 /* HabitPlus.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -167,7 +167,7 @@
 				3DD499852C3BBBED00174974 /* PBXTargetDependency */,
 			);
 			name = HabitPlusTests;
-			productName = HabitTrackerTests;
+			productName = HabitPlusTests;
 			productReference = 3DD499832C3BBBED00174974 /* HabitPlusTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
@@ -185,7 +185,7 @@
 				3DD4998F2C3BBBED00174974 /* PBXTargetDependency */,
 			);
 			name = HabitPlusUITests;
-			productName = HabitTrackerUITests;
+			productName = HabitPlusUITests;
 			productReference = 3DD4998D2C3BBBED00174974 /* HabitPlusUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
@@ -489,12 +489,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitTrackerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitPlusTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HabitTracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HabitTracker";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HabitPlus.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HabitPlus";
 			};
 			name = Debug;
 		};
@@ -508,12 +508,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitTrackerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitPlusTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HabitTracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HabitTracker";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HabitPlus.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HabitPlus";
 			};
 			name = Release;
 		};
@@ -526,12 +526,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitTrackerUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = HabitTracker;
+				TEST_TARGET_NAME = HabitPlus;
 			};
 			name = Debug;
 		};
@@ -544,12 +544,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitTrackerUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = net.stinebaker.HabitPlusUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = HabitTracker;
+				TEST_TARGET_NAME = HabitPlus;
 			};
 			name = Release;
 		};
