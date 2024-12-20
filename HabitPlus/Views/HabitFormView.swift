@@ -2,26 +2,28 @@ import SwiftUI
 import SwiftData
 
 struct HabitFormView: View {
+    // MARK: - Environment
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     
-    // Form state
+    // MARK: - Form State
     @State private var name: String
     @State private var desc: String
     @State private var color: Color
     @State private var type: HabitType
     @State private var targetPerDay: Int
     @State private var allowsNote: Bool
+    @State private var showingError = false
+    @State private var errorMessage: String?
     
-    // Optional habit for editing mode
+    // MARK: - Properties
     private let habit: Habit?
     private let isEditing: Bool
     
-    // Initialize for creating new habit
+    // MARK: - Initialization
     init() {
         self.habit = nil
         self.isEditing = false
-        // Initialize state with defaults
         _name = State(initialValue: "")
         _desc = State(initialValue: "")
         _color = State(initialValue: .blue)
@@ -30,11 +32,9 @@ struct HabitFormView: View {
         _allowsNote = State(initialValue: false)
     }
     
-    // Initialize for editing existing habit
     init(habit: Habit) {
         self.habit = habit
         self.isEditing = true
-        // Initialize state with habit values
         _name = State(initialValue: habit.name)
         _desc = State(initialValue: habit.desc)
         _color = State(initialValue: Color(hex: habit.color))
@@ -43,67 +43,133 @@ struct HabitFormView: View {
         _allowsNote = State(initialValue: habit.allowsNote)
     }
     
+    // MARK: - Body
     var body: some View {
         NavigationView {
             Form {
-                TextField("Habit Name", text: $name)
-                TextField("Description", text: $desc)
-                ColorPicker("Color", selection: $color)
-                Picker("Type", selection: $type) {
-                    Text("Once per Day").tag(HabitType.oneAndDone)
-                    Text("Multiple per Day").tag(HabitType.multiplePerDay)
-                }
+                basicInfoSection
+                configurationSection
                 if type == .multiplePerDay {
-                    Stepper("Target per day: \(targetPerDay)", value: $targetPerDay, in: 1...10)
+                    targetSection
                 }
-                Toggle("Allow Notes", isOn: $allowsNote)
+                additionalOptionsSection
             }
             .navigationTitle(isEditing ? "Edit Habit" : "Add Habit")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        saveHabit()
-                    }
+                toolbarButtons
+            }
+            .alert("Error", isPresented: $showingError) {
+                Button("OK") { showingError = false }
+            } message: {
+                Text(errorMessage ?? "An unknown error occurred")
+            }
+        }
+    }
+    
+    // MARK: - View Components
+    private var basicInfoSection: some View {
+        Section {
+            TextField("Habit Name", text: $name)
+                .textInputAutocapitalization(.words)
+            TextField("Description", text: $desc)
+                .textInputAutocapitalization(.sentences)
+            ColorPicker("Color", selection: $color)
+        }
+    }
+    
+    private var configurationSection: some View {
+        Section {
+            Picker("Type", selection: $type) {
+                Text("Once per Day")
+                    .tag(HabitType.oneAndDone)
+                Text("Multiple per Day")
+                    .tag(HabitType.multiplePerDay)
+            }
+        }
+    }
+    
+    private var targetSection: some View {
+        Section {
+            Stepper("Target per day: \(targetPerDay)",
+                   value: $targetPerDay,
+                   in: 1...10)
+        }
+    }
+    
+    private var additionalOptionsSection: some View {
+        Section {
+            Toggle("Allow Notes", isOn: $allowsNote)
+        }
+    }
+    
+    private var toolbarButtons: some ToolbarContent {
+        Group {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    saveHabit()
                 }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) {
-                        if isEditing {
-                            modelContext.rollback()
-                        }
-                        dismiss()
-                    }
+                .disabled(!isValid)
+            }
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel", role: .cancel) {
+                    handleCancel()
                 }
             }
         }
     }
     
+    // MARK: - Validation
+    private var isValid: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+    
+    // MARK: - Actions
     private func saveHabit() {
-        if let existingHabit = habit {
-            // Update existing habit
-            existingHabit.name = name
-            existingHabit.desc = desc
-            existingHabit.color = color.toHex() ?? "#000000"
-            existingHabit.type = type
-            existingHabit.targetPerDay = targetPerDay
-            existingHabit.allowsNote = allowsNote
-        } else {
-            // Create new habit
-            let newHabit = Habit(
-                name: name,
-                desc: desc,
-                color: color,
-                type: type,
-                targetPerDay: targetPerDay,
-                allowsNote: allowsNote
-            )
-            modelContext.insert(newHabit)
-        }
-        
         do {
+            if let existingHabit = habit {
+                updateExistingHabit(existingHabit)
+            } else {
+                createNewHabit()
+            }
             try modelContext.save()
             dismiss()
         } catch {
-            print("Failed to save habit: \(error)")
+            errorMessage = "Failed to save habit: \(error.localizedDescription)"
+            showingError = true
         }
     }
+    
+    private func handleCancel() {
+        if isEditing {
+            modelContext.rollback()
+        }
+        dismiss()
+    }
+    
+    private func updateExistingHabit(_ habit: Habit) {
+        habit.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        habit.desc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
+        habit.color = color.toHex() ?? "#000000"
+        habit.type = type
+        habit.targetPerDay = targetPerDay
+        habit.allowsNote = allowsNote
+    }
+    
+    private func createNewHabit() {
+        let newHabit = Habit(
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            desc: desc.trimmingCharacters(in: .whitespacesAndNewlines),
+            color: color,
+            type: type,
+            targetPerDay: targetPerDay,
+            allowsNote: allowsNote
+        )
+        modelContext.insert(newHabit)
+    }
+}
+
+// MARK: - Preview
+#Preview {
+    HabitFormView()
+        .modelContainer(for: Habit.self, inMemory: true)
 }

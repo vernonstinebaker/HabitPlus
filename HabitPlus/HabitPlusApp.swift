@@ -9,15 +9,13 @@ struct HabitPlusApp: App {
     
     init() {
         do {
-            // Better schema configuration with migrations support
             let schema = Schema([
                 Habit.self,
                 HabitCompletion.self
             ])
             let modelConfiguration = ModelConfiguration(
                 schema: schema,
-                isStoredInMemoryOnly: false,
-                cloudKitDatabase: .automatic // Enable CloudKit sync
+                isStoredInMemoryOnly: false
             )
             container = try ModelContainer(
                 for: schema,
