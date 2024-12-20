@@ -4,14 +4,44 @@ import SwiftData
 struct HabitFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
-    @State private var name = ""
-    @State private var desc = ""
-    @State private var color = Color.blue
-    @State private var type: HabitType = .oneAndDone
-    @State private var targetPerDay = 1
-    @State private var allowsNote = false
     
-    var habit: Habit?
+    // Form state
+    @State private var name: String
+    @State private var desc: String
+    @State private var color: Color
+    @State private var type: HabitType
+    @State private var targetPerDay: Int
+    @State private var allowsNote: Bool
+    
+    // Optional habit for editing mode
+    private let habit: Habit?
+    private let isEditing: Bool
+    
+    // Initialize for creating new habit
+    init() {
+        self.habit = nil
+        self.isEditing = false
+        // Initialize state with defaults
+        _name = State(initialValue: "")
+        _desc = State(initialValue: "")
+        _color = State(initialValue: .blue)
+        _type = State(initialValue: .oneAndDone)
+        _targetPerDay = State(initialValue: 1)
+        _allowsNote = State(initialValue: false)
+    }
+    
+    // Initialize for editing existing habit
+    init(habit: Habit) {
+        self.habit = habit
+        self.isEditing = true
+        // Initialize state with habit values
+        _name = State(initialValue: habit.name)
+        _desc = State(initialValue: habit.desc)
+        _color = State(initialValue: Color(hex: habit.color))
+        _type = State(initialValue: habit.type)
+        _targetPerDay = State(initialValue: habit.targetPerDay)
+        _allowsNote = State(initialValue: habit.allowsNote)
+    }
     
     var body: some View {
         NavigationView {
@@ -20,15 +50,15 @@ struct HabitFormView: View {
                 TextField("Description", text: $desc)
                 ColorPicker("Color", selection: $color)
                 Picker("Type", selection: $type) {
-                    Text("One and Done").tag(HabitType.oneAndDone)
-                    Text("Multiple Per Day").tag(HabitType.multiplePerDay)
+                    Text("Once per Day").tag(HabitType.oneAndDone)
+                    Text("Multiple per Day").tag(HabitType.multiplePerDay)
                 }
                 if type == .multiplePerDay {
                     Stepper("Target per day: \(targetPerDay)", value: $targetPerDay, in: 1...10)
                 }
                 Toggle("Allow Notes", isOn: $allowsNote)
             }
-            .navigationTitle(habit == nil ? "Add Habit" : "Edit Habit")
+            .navigationTitle(isEditing ? "Edit Habit" : "Add Habit")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
@@ -37,35 +67,35 @@ struct HabitFormView: View {
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) {
+                        if isEditing {
+                            modelContext.rollback()
+                        }
                         dismiss()
                     }
                 }
             }
         }
-        .onAppear {
-            if let habit = habit {
-                name = habit.name
-                desc = habit.desc
-                color = Color(hex: habit.color)
-                type = habit.type
-                targetPerDay = habit.targetPerDay
-                allowsNote = habit.allowsNote
-            }
-        }
     }
     
     private func saveHabit() {
-        if let habit = habit {
+        if let existingHabit = habit {
             // Update existing habit
-            habit.name = name
-            habit.desc = desc
-            habit.color = color.toHex() ?? "#000000"
-            habit.type = type
-            habit.targetPerDay = targetPerDay
-            habit.allowsNote = allowsNote
+            existingHabit.name = name
+            existingHabit.desc = desc
+            existingHabit.color = color.toHex() ?? "#000000"
+            existingHabit.type = type
+            existingHabit.targetPerDay = targetPerDay
+            existingHabit.allowsNote = allowsNote
         } else {
             // Create new habit
-            let newHabit = Habit(name: name, desc: desc, color: color, type: type, targetPerDay: targetPerDay, allowsNote: allowsNote)
+            let newHabit = Habit(
+                name: name,
+                desc: desc,
+                color: color,
+                type: type,
+                targetPerDay: targetPerDay,
+                allowsNote: allowsNote
+            )
             modelContext.insert(newHabit)
         }
         

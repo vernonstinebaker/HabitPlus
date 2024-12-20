@@ -51,15 +51,13 @@ struct HabitRowContent: View {
                 count: habit.completionCountForDate(date),
                 target: habit.targetPerDay,
                 updateCompletion: { newCount in
-                    print("HabitRowContent: Updating completion for \(habit.name). New count: \(newCount)")
                     habit.updateCompletionForDate(date, count: newCount)
                     try? modelContext.save()
-                    print("HabitRowContent: After update, completion count: \(habit.completionCountForDate(date))")
                 }
             )
         }
-        .onChange(of: habit.completions) { _, _ in
-            print("HabitRowContent: Habit completions changed for \(habit.name)")
-        }
+//        .onChange(of: habit.completions) { _, _ in
+//            print("HabitRowContent: Habit completions changed for \(habit.name)")
+//        }
     }
 }

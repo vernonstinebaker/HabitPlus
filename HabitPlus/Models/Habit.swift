@@ -32,8 +32,6 @@ final class Habit {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
         
-        print("Habit: Updating completion for \(name) on \(startOfDay). New count: \(count)")
-        
         if let existingCompletion = completions.first(where: { calendar.isDate($0.date, inSameDayAs: startOfDay) }) {
             totalCompletions += count - existingCompletion.count
             existingCompletion.count = count
@@ -47,8 +45,6 @@ final class Habit {
         }
         
         updateStreak(for: date, count: count)
-        
-        print("Habit: After update for \(name), total completions: \(totalCompletions)")
     }
     
     private func updateStreak(for date: Date, count: Int) {
