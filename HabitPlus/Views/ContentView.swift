@@ -3,21 +3,45 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query private var habits: [Habit]
+    @Query(sort: \Habit.name) private var habits: [Habit]
     @State private var showingAddHabit = false
     @State private var selectedTab = 0
-
+    @State private var date = Date()
+    @State private var errorMessage: String?
+    @State private var showingError = false
+    
+    var filteredHabits: [Habit] {
+        habits.filter { habit in
+            habit.deletionDate == nil || habit.deletionDate! > date
+        }
+    }
+    
     var body: some View {
         TabView(selection: $selectedTab) {
-            NavigationView {
+            NavigationStack {
                 List {
-                    ForEach(filteredHabits(for: Date())) { habit in
-                        HabitRowView(habit: habit, date: Date())
+                    if filteredHabits.isEmpty {
+                        ContentUnavailableView(
+                            "No Habits",
+                            systemImage: "list.bullet.circle",
+                            description: Text("Tap the + button to add your first habit")
+                        )
+                    } else {
+                        ForEach(filteredHabits) { habit in
+                            HabitRowView(habit: habit, date: date)
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        deleteHabit(habit)
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                        }
                     }
                 }
                 .navigationTitle("Habits")
                 .toolbar {
-                    ToolbarItem {
+                    ToolbarItem(placement: .primaryAction) {
                         Button(action: { showingAddHabit = true }) {
                             Label("Add Habit", systemImage: "plus")
                         }
@@ -28,9 +52,10 @@ struct ContentView: View {
                 Label("Habits", systemImage: "list.bullet")
             }
             .tag(0)
-
-            NavigationView {
+            
+            NavigationStack {
                 CalendarView()
+                    .navigationTitle("Calendar")
             }
             .tabItem {
                 Label("Calendar", systemImage: "calendar")
@@ -39,11 +64,24 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingAddHabit) {
             HabitFormView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+        .alert("Error", isPresented: $showingError) {
+            Button("OK") { showingError = false }
+        } message: {
+            Text(errorMessage ?? "An unknown error occurred")
         }
     }
-
-    private func filteredHabits(for date: Date) -> [Habit] {
-        habits.filter { $0.deletionDate == nil || date < $0.deletionDate! }
+    
+    private func deleteHabit(_ habit: Habit) {
+        do {
+            habit.deletionDate = date
+            try modelContext.save()
+        } catch {
+            errorMessage = "Failed to delete habit: \(error.localizedDescription)"
+            showingError = true
+        }
     }
 }
 
@@ -51,4 +89,3 @@ struct ContentView: View {
     ContentView()
         .modelContainer(for: Habit.self, inMemory: true)
 }
-

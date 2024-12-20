@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		3DD499752C3BBBEC00174974 /* HabitPlusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */; };
+		3D65F77A2D15598200CA48E1 /* HabitPlusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */; };
 		3DD4997B2C3BBBED00174974 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997A2C3BBBED00174974 /* Assets.xcassets */; };
 		3DD4997E2C3BBBED00174974 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997D2C3BBBED00174974 /* Preview Assets.xcassets */; };
 		3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499872C3BBBED00174974 /* HabitPlusTests.swift */; };
@@ -44,10 +44,39 @@
 		3DD499932C3BBBED00174974 /* HabitPlusUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusUITestsLaunchTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3D65F77F2D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Color+Extension.swift",
+			);
+			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
+		};
+		3D65F7802D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Habit.swift,
+			);
+			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
+		};
+		3D65F7812D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CalendarView.swift,
+				ContentView.swift,
+				EditHabitView.swift,
+				HabitCompletionIndicator.swift,
+				HabitFormView.swift,
+				HabitRowView.swift,
+			);
+			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		3D7E76442C3D528700B0DD70 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
-		3D7E76462C3D52A900B0DD70 /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
-		3DF82A4E2C561ED600975E98 /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
+		3D7E76442C3D528700B0DD70 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F7812D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
+		3D7E76462C3D52A900B0DD70 /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F7802D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
+		3DF82A4E2C561ED600975E98 /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F77F2D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -263,7 +292,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3DD499752C3BBBEC00174974 /* HabitPlusApp.swift in Sources */,
+				3D65F77A2D15598200CA48E1 /* HabitPlusApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
