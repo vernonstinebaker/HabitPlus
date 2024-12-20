@@ -28,12 +28,15 @@ final class Habit {
     var targetPerDay: Int
     var allowsNote: Bool
     @Relationship(deleteRule: .cascade) var completions: [HabitCompletion]
-    var totalCompletions: Int = 0
     var currentStreak: Int = 0
     var longestStreak: Int = 0
     var lastCompletionDate: Date?
     var deletionDate: Date?
     var creationDate: Date
+    
+    var totalCompletions: Int {
+        completions.reduce(0) { sum, completion in sum + completion.count }
+    }
     
     init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool) {
         self.name = name
@@ -47,27 +50,20 @@ final class Habit {
     }
     
     func updateCompletionForDate(_ date: Date, count: Int) {
-        // Don't allow completions before creation date
         guard date >= Calendar.current.startOfDay(for: creationDate) else { return }
         guard deletionDate == nil || date < deletionDate! else { return }
         
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
         
-        if let existingCompletion = completions.first(where: { completion in
-            calendar.isDate(completion.date, inSameDayAs: startOfDay)
-        }) {
-            totalCompletions += count - existingCompletion.count
+        if let existingCompletion = completions.first(where: { completion in calendar.isDate(completion.date, inSameDayAs: startOfDay) }) {
             existingCompletion.count = count
             if count == 0 {
-                completions.removeAll(where: { completion in
-                    completion.id == existingCompletion.id
-                })
+                completions.removeAll(where: { completion in completion.id == existingCompletion.id })
             }
         } else if count > 0 {
             let newCompletion = HabitCompletion(habit: self, date: startOfDay, count: count)
             completions.append(newCompletion)
-            totalCompletions += count
         }
         
         updateStreak(for: date, count: count)
@@ -92,13 +88,10 @@ final class Habit {
     }
     
     func completionCountForDate(_ date: Date) -> Int {
-        // Don't show completions before creation date
         guard date >= Calendar.current.startOfDay(for: creationDate) else { return 0 }
         guard deletionDate == nil || date < deletionDate! else { return 0 }
         
         let calendar = Calendar.current
-        return completions.first(where: { completion in
-            calendar.isDate(completion.date, inSameDayAs: date)
-        })?.count ?? 0
+        return completions.first(where: { completion in calendar.isDate(completion.date, inSameDayAs: date) })?.count ?? 0
     }
 }

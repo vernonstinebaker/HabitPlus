@@ -3,23 +3,14 @@ import SwiftUI
 extension Color {
     // MARK: - Color to Hex Conversion
     func toHex() -> String? {
-        // Get UIColor components efficiently
-        guard let components = UIColor(self).cgColor.components,
-              components.count >= 3 else {
-            return nil
+            guard let uiColor = UIColor(self).cgColor.components else {
+                return nil
+            }
+            let r = Int(uiColor[0] * 255)
+            let g = Int(uiColor[1] * 255)
+            let b = Int(uiColor[2] * 255)
+            return String(format: "#%02X%02X%02X", r, g, b)
         }
-        
-        // Extract color components
-        let r = Float(components[0])
-        let g = Float(components[1])
-        let b = Float(components[2])
-        let a = components.count >= 4 ? Float(components[3]) : 1.0
-        
-        // Format hex string based on alpha value
-        return a == 1.0
-            ? String(format: "#%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255))
-            : String(format: "#%02lX%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255), lroundf(a * 255))
-    }
     
     // MARK: - Hex to Color Conversion
     init(hex: String) {
