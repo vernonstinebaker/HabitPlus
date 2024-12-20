@@ -10,11 +10,60 @@ final class Habit {
     var targetPerDay: Int
     var allowsNote: Bool
     @Relationship(deleteRule: .cascade) var completions: [HabitCompletion]
-    var totalCompletions: Int = 0
-    var currentStreak: Int = 0
-    var longestStreak: Int = 0
+    var totalCompletions: Int {
+        completions.reduce(0) { $0 + $1.count }
+    }
+
+    var currentStreak: Int {
+        calculateStreak(for: Date())
+    }
+
+    var longestStreak: Int {
+        calculateLongestStreak()
+    }
+
     var lastCompletionDate: Date?
     var deletionDate: Date?
+
+    private func calculateStreak(for date: Date) -> Int {
+        let calendar = Calendar.current
+        var streak = 0
+        var currentDate = date
+        
+        while true {
+            if let lastDate = lastCompletionDate,
+               calendar.isDate(lastDate, inSameDayAs: currentDate) {
+                streak += 1
+                currentDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
+            } else {
+                break
+            }
+        }
+        return streak
+    }
+
+    private func calculateLongestStreak() -> Int {
+        let calendar = Calendar.current
+        var longest = 0
+        var current = 0
+        var currentDate = Date()
+        
+        while true {
+            if let lastDate = lastCompletionDate,
+               calendar.isDate(lastDate, inSameDayAs: currentDate) {
+                current += 1
+                currentDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
+            } else {
+                longest = max(longest, current)
+                current = 0
+                if currentDate < calendar.startOfDay(for: Date(timeIntervalSince1970: 0)) {
+                    break
+                }
+                currentDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
+            }
+        }
+        return longest
+    }
     
     init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool) {
         self.name = name

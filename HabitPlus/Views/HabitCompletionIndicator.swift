@@ -10,7 +10,7 @@ struct HabitCompletionIndicator: View {
         HStack(spacing: 8) {
             if target > 1 {
                 Button(action: {
-                    print("Decrement tapped. Current count: \(count)")
+
                     updateCompletion(max(count - 1, 0))
                 }) {
                     Image(systemName: "minus.circle")
@@ -50,7 +50,7 @@ struct HabitCompletionIndicator: View {
 
             if target > 1 {
                 Button(action: {
-                    print("Increment tapped. Current count: \(count)")
+
                     updateCompletion(min(count + 1, target))
                 }) {
                     Image(systemName: "plus.circle")
@@ -61,8 +61,6 @@ struct HabitCompletionIndicator: View {
             }
         }
         .frame(width: 100)
-        .onChange(of: count) { oldValue, newValue in
-            print("Count changed from \(oldValue) to \(newValue)")
-        }
+
     }
 }
