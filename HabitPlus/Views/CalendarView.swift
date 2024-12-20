@@ -2,111 +2,51 @@ import SwiftUI
 import SwiftData
 
 struct CalendarView: View {
-    // MARK: - Properties
-    @Query(sort: \Habit.name) private var habits: [Habit]
+    @Query(sort: [SortDescriptor(\Habit.name)]) private var habits: [Habit]
     @State private var selectedDate = Date()
-    @Environment(\.calendar) private var calendar
+    @State private var hapticFeedback = UIImpactFeedbackGenerator(style: .medium)
     
-    // MARK: - Body
     var body: some View {
         VStack(spacing: 0) {
-            calendarPicker
-            habitList
-        }
-    }
-    
-    // MARK: - View Components
-    private var calendarPicker: some View {
-        DatePicker(
-            "Select Date",
-            selection: $selectedDate,
-            in: ...Date(),
-            displayedComponents: .date
-        )
-        .datePickerStyle(GraphicalDatePickerStyle())
-        .padding()
-        .onChange(of: selectedDate) { oldValue, newValue in
-            HapticFeedback.selection()
-        }
-    }
-    
-    private var habitList: some View {
-        List {
-            if filteredHabits.isEmpty {
-                emptyStateView
-            } else {
-                ForEach(filteredHabits) { habit in
-                    HabitRowView(habit: habit, date: selectedDate)
+            DatePicker("Select Date", selection: $selectedDate, in: ...Date(), displayedComponents: .date)
+                .datePickerStyle(GraphicalDatePickerStyle())
+                .padding()
+                .onChange(of: selectedDate) { _, _ in
+                    hapticFeedback.impactOccurred(intensity: 0.5)
                 }
+            
+            if filteredHabits(for: selectedDate).isEmpty {
+                ContentUnavailableView(
+                    "No Habits",
+                    systemImage: "calendar.badge.exclamationmark",
+                    description: Text("No habits to track for this date")
+                )
+                .transition(.opacity)
+            } else {
+                List {
+                    ForEach(filteredHabits(for: selectedDate)) { habit in
+                        HabitRowView(habit: habit, date: selectedDate)
+                            .transition(.slide)
+                    }
+                }
+                .animation(.easeInOut, value: selectedDate)
             }
         }
-        .listStyle(.insetGrouped)
-        .animation(.default, value: filteredHabits)
+        .navigationTitle("Calendar")
     }
     
-    private var emptyStateView: some View {
-        ContentUnavailableView(
-            "No Habits",
-            systemImage: "calendar.badge.exclamationmark",
-            description: Text("No habits found for this date")
-        )
-    }
-    
-    // MARK: - Computed Properties
-    private var filteredHabits: [Habit] {
+    private func filteredHabits(for date: Date) -> [Habit] {
         habits.filter { habit in
-            isHabitActive(habit, on: selectedDate)
+            let isNotDeleted = habit.deletionDate == nil || date < habit.deletionDate!
+            let isAfterCreation = date >= Calendar.current.startOfDay(for: habit.creationDate)
+            return isNotDeleted && isAfterCreation
         }
-        .sorted { first, second in
-            first.name.localizedCaseInsensitiveCompare(second.name) == .orderedAscending
-        }
-    }
-    
-    // MARK: - Helper Methods
-    private func isHabitActive(_ habit: Habit, on date: Date) -> Bool {
-        if let deletionDate = habit.deletionDate {
-            return calendar.startOfDay(for: date) < calendar.startOfDay(for: deletionDate)
-        }
-        return true
     }
 }
 
-// MARK: - Haptic Feedback
-private enum HapticFeedback {
-    static func selection() {
-        UISelectionFeedbackGenerator().selectionChanged()
-    }
-}
-
-// MARK: - Preview
 #Preview {
-    let config = ModelConfiguration(isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: Habit.self, configurations: config)
-    
-    // Add sample habits for preview
-    let habit1 = Habit(
-        name: "Morning Meditation",
-        desc: "15 minutes of mindfulness",
-        color: .blue,
-        type: .oneAndDone,
-        targetPerDay: 1,
-        allowsNote: false
-    )
-    let habit2 = Habit(
-        name: "Drink Water",
-        desc: "Stay hydrated",
-        color: .green,
-        type: .multiplePerDay,
-        targetPerDay: 8,
-        allowsNote: false
-    )
-    
-    container.mainContext.insert(habit1)
-    container.mainContext.insert(habit2)
-    
-    return NavigationStack {
+    NavigationStack {
         CalendarView()
-            .navigationTitle("Calendar")
     }
-    .modelContainer(container)
+    .modelContainer(for: Habit.self, inMemory: true)
 }

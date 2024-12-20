@@ -27,7 +27,7 @@ struct HabitFormView: View {
         _name = State(initialValue: "")
         _desc = State(initialValue: "")
         _color = State(initialValue: .blue)
-        _type = State(initialValue: .oneAndDone)
+        _type = State(initialValue: .oncePerDay)
         _targetPerDay = State(initialValue: 1)
         _allowsNote = State(initialValue: false)
     }
@@ -81,7 +81,7 @@ struct HabitFormView: View {
         Section {
             Picker("Type", selection: $type) {
                 Text("Once per Day")
-                    .tag(HabitType.oneAndDone)
+                    .tag(HabitType.oncePerDay)
                 Text("Multiple per Day")
                     .tag(HabitType.multiplePerDay)
             }

@@ -1,9 +1,26 @@
 import SwiftUI
 import SwiftData
 
+enum HabitType: String, Codable {
+    case oncePerDay
+    case multiplePerDay
+}
+
+@Model
+final class HabitCompletion {
+    @Relationship(deleteRule: .cascade, inverse: \Habit.completions) var habit: Habit?
+    var date: Date
+    var count: Int
+    
+    init(habit: Habit, date: Date, count: Int) {
+        self.habit = habit
+        self.date = date
+        self.count = count
+    }
+}
+
 @Model
 final class Habit {
-    // MARK: - Properties
     var name: String
     var desc: String
     var color: String
@@ -16,14 +33,8 @@ final class Habit {
     var longestStreak: Int = 0
     var lastCompletionDate: Date?
     var deletionDate: Date?
+    var creationDate: Date
     
-    // MARK: - Computed Properties
-    var colorValue: Color {
-        get { Color(hex: color) }
-        set { color = newValue.toHex() ?? "#000000" }
-    }
-    
-    // MARK: - Initialization
     init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool) {
         self.name = name
         self.desc = desc
@@ -32,57 +43,34 @@ final class Habit {
         self.targetPerDay = targetPerDay
         self.allowsNote = allowsNote
         self.completions = []
+        self.creationDate = Date()
     }
     
-    // MARK: - Public Methods
     func updateCompletionForDate(_ date: Date, count: Int) {
-        guard isValidForDate(date) else { return }
+        // Don't allow completions before creation date
+        guard date >= Calendar.current.startOfDay(for: creationDate) else { return }
+        guard deletionDate == nil || date < deletionDate! else { return }
         
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
         
-        if let existingCompletion = findCompletion(for: startOfDay) {
-            handleExistingCompletion(existingCompletion, newCount: count)
+        if let existingCompletion = completions.first(where: { completion in
+            calendar.isDate(completion.date, inSameDayAs: startOfDay)
+        }) {
+            totalCompletions += count - existingCompletion.count
+            existingCompletion.count = count
+            if count == 0 {
+                completions.removeAll(where: { completion in
+                    completion.id == existingCompletion.id
+                })
+            }
         } else if count > 0 {
-            createNewCompletion(date: startOfDay, count: count)
+            let newCompletion = HabitCompletion(habit: self, date: startOfDay, count: count)
+            completions.append(newCompletion)
+            totalCompletions += count
         }
         
         updateStreak(for: date, count: count)
-    }
-    
-    func completionCountForDate(_ date: Date) -> Int {
-        guard isValidForDate(date) else { return 0 }
-        return findCompletion(for: Calendar.current.startOfDay(for: date))?.count ?? 0
-    }
-    
-    // MARK: - Private Methods
-    private func isValidForDate(_ date: Date) -> Bool {
-        deletionDate == nil || date < deletionDate!
-    }
-    
-    private func findCompletion(for date: Date) -> HabitCompletion? {
-        completions.first { completion in
-            Calendar.current.isDate(completion.date, inSameDayAs: date)
-        }
-    }
-    
-    private func handleExistingCompletion(_ completion: HabitCompletion, newCount: Int) {
-        let countDiff = newCount - completion.count
-        totalCompletions += countDiff
-        
-        if newCount == 0 {
-            completions.removeAll { completion in
-                completion.id == completion.id
-            }
-        } else {
-            completion.count = newCount
-        }
-    }
-    
-    private func createNewCompletion(date: Date, count: Int) {
-        let newCompletion = HabitCompletion(habit: self, date: date, count: count)
-        completions.append(newCompletion)
-        totalCompletions += count
     }
     
     private func updateStreak(for date: Date, count: Int) {
@@ -102,23 +90,15 @@ final class Habit {
             currentStreak = 0
         }
     }
-}
-
-// MARK: - Supporting Types
-enum HabitType: String, Codable {
-    case oneAndDone
-    case multiplePerDay
-}
-
-@Model
-final class HabitCompletion {
-    @Relationship(deleteRule: .cascade, inverse: \Habit.completions) var habit: Habit?
-    var date: Date
-    var count: Int
     
-    init(habit: Habit, date: Date, count: Int) {
-        self.habit = habit
-        self.date = date
-        self.count = count
+    func completionCountForDate(_ date: Date) -> Int {
+        // Don't show completions before creation date
+        guard date >= Calendar.current.startOfDay(for: creationDate) else { return 0 }
+        guard deletionDate == nil || date < deletionDate! else { return 0 }
+        
+        let calendar = Calendar.current
+        return completions.first(where: { completion in
+            calendar.isDate(completion.date, inSameDayAs: date)
+        })?.count ?? 0
     }
 }
