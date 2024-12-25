@@ -7,12 +7,7 @@ struct HabitFormView: View {
     @Environment(\.dismiss) var dismiss
     
     // MARK: - Form State
-    @State private var name: String
-    @State private var desc: String
-    @State private var color: Color
-    @State private var type: HabitType
-    @State private var targetPerDay: Int
-    @State private var allowsNote: Bool
+    @State private var formData = FormData()
     @State private var showingError = false
     @State private var errorMessage: String?
     
@@ -24,23 +19,12 @@ struct HabitFormView: View {
     init() {
         self.habit = nil
         self.isEditing = false
-        _name = State(initialValue: "")
-        _desc = State(initialValue: "")
-        _color = State(initialValue: .blue)
-        _type = State(initialValue: .oncePerDay)
-        _targetPerDay = State(initialValue: 1)
-        _allowsNote = State(initialValue: false)
     }
     
     init(habit: Habit) {
         self.habit = habit
         self.isEditing = true
-        _name = State(initialValue: habit.name)
-        _desc = State(initialValue: habit.desc)
-        _color = State(initialValue: Color(hex: habit.color))
-        _type = State(initialValue: habit.type)
-        _targetPerDay = State(initialValue: habit.targetPerDay)
-        _allowsNote = State(initialValue: habit.allowsNote)
+        _formData = State(initialValue: FormData(from: habit))
     }
     
     // MARK: - Body
@@ -49,56 +33,65 @@ struct HabitFormView: View {
             Form {
                 basicInfoSection
                 configurationSection
-                if type == .multiplePerDay {
+                if formData.type == .multiplePerDay {
                     targetSection
                 }
                 additionalOptionsSection
             }
             .navigationTitle(isEditing ? "Edit Habit" : "Add Habit")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 toolbarButtons
             }
-            .alert("Error", isPresented: $showingError) {
-                Button("OK") { showingError = false }
-            } message: {
-                Text(errorMessage ?? "An unknown error occurred")
-            }
+        }
+        .alert("Error", isPresented: $showingError) {
+            Button("OK") { showingError = false }
+        } message: {
+            Text(errorMessage ?? "An unknown error occurred")
         }
     }
     
     // MARK: - View Components
     private var basicInfoSection: some View {
         Section {
-            TextField("Habit Name", text: $name)
+            TextField("Habit Name", text: $formData.name)
                 .textInputAutocapitalization(.words)
-            TextField("Description", text: $desc)
+            TextField("Description", text: $formData.desc)
                 .textInputAutocapitalization(.sentences)
-            ColorPicker("Color", selection: $color)
+            ColorPicker("Color", selection: $formData.color)
+        } header: {
+            Text("Basic Information")
         }
     }
     
     private var configurationSection: some View {
         Section {
-            Picker("Type", selection: $type) {
-                Text("Once per Day")
-                    .tag(HabitType.oncePerDay)
-                Text("Multiple per Day")
-                    .tag(HabitType.multiplePerDay)
+            Picker("Type", selection: $formData.type) {
+                ForEach(HabitType.allCases, id: \.self) { type in
+                    Text(type.rawValue)
+                        .tag(type)
+                }
             }
+        } header: {
+            Text("Configuration")
         }
     }
     
     private var targetSection: some View {
         Section {
-            Stepper("Target per day: \(targetPerDay)",
-                   value: $targetPerDay,
+            Stepper("Target per day: \(formData.targetPerDay)",
+                   value: $formData.targetPerDay,
                    in: 1...10)
+        } header: {
+            Text("Daily Target")
         }
     }
     
     private var additionalOptionsSection: some View {
         Section {
-            Toggle("Allow Notes", isOn: $allowsNote)
+            Toggle("Allow Notes", isOn: $formData.allowsNote)
+        } header: {
+            Text("Additional Options")
         }
     }
     
@@ -120,16 +113,17 @@ struct HabitFormView: View {
     
     // MARK: - Validation
     private var isValid: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !formData.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
     // MARK: - Actions
     private func saveHabit() {
         do {
             if let existingHabit = habit {
-                updateExistingHabit(existingHabit)
+                formData.updateExistingHabit(existingHabit)
             } else {
-                createNewHabit()
+                let newHabit = formData.createNewHabit()
+                modelContext.insert(newHabit)
             }
             try modelContext.save()
             dismiss()
@@ -145,18 +139,30 @@ struct HabitFormView: View {
         }
         dismiss()
     }
+}
+
+// MARK: - Form Data Model
+private struct FormData {
+    var name: String = ""
+    var desc: String = ""
+    var color: Color = .blue
+    var type: HabitType = .oncePerDay
+    var targetPerDay: Int = 1
+    var allowsNote: Bool = false
     
-    private func updateExistingHabit(_ habit: Habit) {
-        habit.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        habit.desc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
-        habit.color = color.toHex() ?? "#000000"
-        habit.type = type
-        habit.targetPerDay = targetPerDay
-        habit.allowsNote = allowsNote
+    init() {}
+    
+    init(from habit: Habit) {
+        self.name = habit.name
+        self.desc = habit.desc
+        self.color = Color(hex: habit.color)
+        self.type = habit.type
+        self.targetPerDay = habit.targetPerDay
+        self.allowsNote = habit.allowsNote
     }
     
-    private func createNewHabit() {
-        let newHabit = Habit(
+    func createNewHabit() -> Habit {
+        Habit(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             desc: desc.trimmingCharacters(in: .whitespacesAndNewlines),
             color: color,
@@ -164,7 +170,15 @@ struct HabitFormView: View {
             targetPerDay: targetPerDay,
             allowsNote: allowsNote
         )
-        modelContext.insert(newHabit)
+    }
+    
+    func updateExistingHabit(_ habit: Habit) {
+        habit.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        habit.desc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
+        habit.color = color.toHex() ?? "#000000"
+        habit.type = type
+        habit.targetPerDay = targetPerDay
+        habit.allowsNote = allowsNote
     }
 }
 

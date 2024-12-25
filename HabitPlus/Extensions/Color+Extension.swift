@@ -3,53 +3,57 @@ import SwiftUI
 extension Color {
     // MARK: - Color to Hex Conversion
     func toHex() -> String? {
-            guard let uiColor = UIColor(self).cgColor.components else {
-                return nil
-            }
-            let r = Int(uiColor[0] * 255)
-            let g = Int(uiColor[1] * 255)
-            let b = Int(uiColor[2] * 255)
-            return String(format: "#%02X%02X%02X", r, g, b)
+        // Use guard for early return and clearer error handling
+        guard let components = UIColor(self).cgColor.components,
+              components.count >= 3 else {
+            return nil
         }
+        
+        let r = UInt8(components[0] * 255)
+        let g = UInt8(components[1] * 255)
+        let b = UInt8(components[2] * 255)
+        
+        return String(format: "#%02X%02X%02X", r, g, b)
+    }
     
     // MARK: - Hex to Color Conversion
     init(hex: String) {
-        // Clean hex string and prepare for conversion
-        let hex = hex.trimmingCharacters(in: .alphanumerics.inverted)
-        var int = UInt64()
-        Scanner(string: hex).scanHexInt64(&int)
+        // Clean hex string by removing non-alphanumeric characters
+        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         
-        // Initialize color components
-        let a, r, g, b: UInt64
+        // Create color components with appropriate type
+        var rgb: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&rgb)
         
-        // Handle different hex formats
+        // Use precise type conversion with direct component calculation
+        var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat)
+        
         switch hex.count {
-        case 3: // RGB (12-bit)
-            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
-        case 6: // RGB (24-bit)
-            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8: // ARGB (32-bit)
-            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default:
-            (a, r, g, b) = (255, 0, 0, 0) // Default to black for invalid formats
+        case 3:  // RGB (12-bit)
+            r = CGFloat((rgb >> 8) & 0xF) / 15
+            g = CGFloat((rgb >> 4) & 0xF) / 15
+            b = CGFloat(rgb & 0xF) / 15
+            a = 1.0
+            
+        case 6:  // RGB (24-bit)
+            r = CGFloat((rgb >> 16) & 0xFF) / 255
+            g = CGFloat((rgb >> 8) & 0xFF) / 255
+            b = CGFloat(rgb & 0xFF) / 255
+            a = 1.0
+            
+        default:  // Invalid format, default to black
+            (r, g, b, a) = (0, 0, 0, 1)
         }
         
-        // Create color with normalized component values
-        self.init(
-            .sRGB,
-            red: Double(r) / 255,
-            green: Double(g) / 255,
-            blue: Double(b) / 255,
-            opacity: Double(a) / 255
-        )
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: a)
     }
     
     // MARK: - Convenience Methods
-    static func random(withAlpha alpha: Double = 1.0) -> Color {
+    static func random(withAlpha alpha: CGFloat = 1.0) -> Color {
         Color(
-            red: Double.random(in: 0...1),
-            green: Double.random(in: 0...1),
-            blue: Double.random(in: 0...1),
+            red: .random(in: 0...1),
+            green: .random(in: 0...1),
+            blue: .random(in: 0...1),
             opacity: alpha
         )
     }
@@ -60,10 +64,38 @@ extension Color {
             return false
         }
         
-        let brightness = ((components[0] * 299) +
-                        (components[1] * 587) +
-                        (components[2] * 114)) / 1000
+        // Calculate perceived brightness using standard coefficients
+        let brightness = (
+            components[0] * 0.299 +
+            components[1] * 0.587 +
+            components[2] * 0.114
+        )
         
         return brightness < 0.5
     }
 }
+
+#if DEBUG
+struct ColorExtension_Previews: PreviewProvider {
+    static var previews: some View {
+        VStack(spacing: 20) {
+            Group {
+                // Test hex color conversion
+                Color(hex: "#FF0000")
+                Color(hex: "F00")
+                Color(hex: "000000")
+                
+                // Test random colors
+                Color.random()
+                Color.random(withAlpha: 0.5)
+                
+                // Test isDark property
+                Color.white.overlay(Text(Color.white.isDark ? "Dark" : "Light"))
+                Color.black.overlay(Text(Color.black.isDark ? "Dark" : "Light").foregroundStyle(.white))
+            }
+            .frame(width: 100, height: 44)
+        }
+        .padding()
+    }
+}
+#endif

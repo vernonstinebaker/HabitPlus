@@ -1,5 +1,3 @@
-// HabitPlusApp.swift
-
 import SwiftUI
 import SwiftData
 
@@ -8,28 +6,36 @@ struct HabitPlusApp: App {
     let container: ModelContainer
     
     init() {
+        // Create schema and configuration
+        let schema = Schema([Habit.self])
+        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: false)
+        
+        // Initialize container
         do {
-            let schema = Schema([
-                Habit.self,
-                HabitCompletion.self
-            ])
-            let modelConfiguration = ModelConfiguration(
-                schema: schema,
-                isStoredInMemoryOnly: false
-            )
-            container = try ModelContainer(
-                for: schema,
-                configurations: [modelConfiguration]
-            )
+            container = try ModelContainer(for: schema, configurations: modelConfiguration)
         } catch {
-            fatalError("Could not initialize ModelContainer: \(error)")
+            fatalError("Could not initialize ModelContainer: \(error.localizedDescription)")
         }
     }
     
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .modelContainer(container)
         }
-        .modelContainer(container)
     }
 }
+
+#if DEBUG
+@MainActor
+let previewContainer: ModelContainer = {
+    let schema = Schema([Habit.self])
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    
+    do {
+        return try ModelContainer(for: schema, configurations: config)
+    } catch {
+        fatalError("Failed to create preview container: \(error.localizedDescription)")
+    }
+}()
+#endif

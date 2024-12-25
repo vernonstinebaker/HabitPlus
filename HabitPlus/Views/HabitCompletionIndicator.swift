@@ -1,5 +1,14 @@
 import SwiftUI
 
+@MainActor
+final class FeedbackGenerator: ObservableObject {
+    private let generator = UIImpactFeedbackGenerator(style: .medium)
+    
+    func play() {
+        generator.impactOccurred(intensity: 0.5)
+    }
+}
+
 struct HabitCompletionIndicator: View {
     // MARK: - Properties
     let color: Color
@@ -7,7 +16,10 @@ struct HabitCompletionIndicator: View {
     let target: Int
     let updateCompletion: (Int) -> Void
     
-    // MARK: - Computed Properties
+    // Use FeedbackGenerator instead of HapticFeedback
+    @StateObject private var feedback = FeedbackGenerator()
+    
+    // MARK: - Computed Properties remain the same
     private var isCompleted: Bool {
         count > 0
     }
@@ -38,6 +50,7 @@ struct HabitCompletionIndicator: View {
             }
         }
         .frame(width: 100)
+        .animation(.easeInOut, value: count)
     }
     
     // MARK: - View Components
@@ -46,10 +59,12 @@ struct HabitCompletionIndicator: View {
             RoundedRectangle(cornerRadius: 5)
                 .fill(color)
                 .opacity(isCompleted ? 1.0 : 0.3)
+                .animation(.easeInOut, value: isCompleted)
             
             indicatorContent
         }
         .frame(width: 40, height: 40)
+        .contentShape(Rectangle())
         .onTapGesture {
             handleIndicatorTap()
         }
@@ -60,20 +75,22 @@ struct HabitCompletionIndicator: View {
             if target == 1 {
                 if isCompleted {
                     Image(systemName: "checkmark")
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
+                        .symbolEffect(.bounce, value: isCompleted)
                 } else {
                     Color.clear
                 }
             } else {
                 Text("\(count)/\(target)")
-                    .foregroundColor(.white)
-                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+                    .fontWeight(.bold)
+                    .font(.callout)
             }
         }
     }
     
     private var decrementButton: some View {
-        CircleButton(
+        Components.CircleButton(
             systemImage: "minus.circle",
             action: decrementCount,
             isDisabled: count == 0
@@ -81,7 +98,7 @@ struct HabitCompletionIndicator: View {
     }
     
     private var incrementButton: some View {
-        CircleButton(
+        Components.CircleButton(
             systemImage: "plus.circle",
             action: incrementCount,
             isDisabled: isAtMaxTarget
@@ -92,36 +109,44 @@ struct HabitCompletionIndicator: View {
     private func handleIndicatorTap() {
         guard target == 1 else { return }
         updateCompletion(isCompleted ? 0 : 1)
+        feedback.play()
     }
     
     private func decrementCount() {
         updateCompletion(max(count - 1, 0))
+        feedback.play()
     }
     
     private func incrementCount() {
         updateCompletion(min(count + 1, target))
+        feedback.play()
     }
 }
 
 // MARK: - Supporting Views
-private struct CircleButton: View {
-    let systemImage: String
-    let action: () -> Void
-    let isDisabled: Bool
-    
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
+private enum Components {
+    struct CircleButton: View {
+        let systemImage: String
+        let action: () -> Void
+        let isDisabled: Bool
+        
+        var body: some View {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .imageScale(.large)
+                    .symbolEffect(.pulse, value: !isDisabled)
+            }
+            .buttonStyle(.plain)
+            .tint(isDisabled ? .secondary : .blue)
+            .disabled(isDisabled)
         }
-        .buttonStyle(PlainButtonStyle())
-        .foregroundColor(.accentColor)
-        .disabled(isDisabled)
     }
 }
 
-// MARK: - Preview
+// Preview remains the same
 #Preview {
     VStack(spacing: 20) {
+        // Single completion preview
         HabitCompletionIndicator(
             color: .blue,
             count: 0,
@@ -129,12 +154,22 @@ private struct CircleButton: View {
             updateCompletion: { _ in }
         )
         
+        // Multiple completion preview
         HabitCompletionIndicator(
             color: .green,
             count: 2,
             target: 5,
             updateCompletion: { _ in }
         )
+        
+        // Max completion preview
+        HabitCompletionIndicator(
+            color: .red,
+            count: 5,
+            target: 5,
+            updateCompletion: { _ in }
+        )
     }
     .padding()
 }
+

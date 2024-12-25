@@ -3,15 +3,18 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: [SortDescriptor(\Habit.name)]) private var habits: [Habit]
+    
+    @Query(filter: #Predicate<Habit> { habit in
+        habit.deletionDate == nil
+    }, sort: [SortDescriptor(\Habit.name)])
+    private var activeHabits: [Habit]
+    
     @State private var showingAddHabit = false
     @State private var selectedTab = 0
     @State private var date = Date()
-    @State private var errorMessage: String?
-    @State private var showingError = false
     
     var filteredHabits: [Habit] {
-        habits.filter { habit in
+        activeHabits.filter { habit in
             habit.deletionDate == nil || habit.deletionDate! > date
         }
     }
@@ -29,13 +32,6 @@ struct ContentView: View {
                     } else {
                         ForEach(filteredHabits) { habit in
                             HabitRowView(habit: habit, date: date)
-                                .contextMenu {
-                                    Button(role: .destructive) {
-                                        deleteHabit(habit)
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
                         }
                     }
                 }
@@ -55,7 +51,6 @@ struct ContentView: View {
             
             NavigationStack {
                 CalendarView()
-                    .navigationTitle("Calendar")
             }
             .tabItem {
                 Label("Calendar", systemImage: "calendar")
@@ -63,24 +58,10 @@ struct ContentView: View {
             .tag(1)
         }
         .sheet(isPresented: $showingAddHabit) {
+            // Remove NavigationStack since HabitFormView now handles it
             HabitFormView()
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
-        }
-        .alert("Error", isPresented: $showingError) {
-            Button("OK") { showingError = false }
-        } message: {
-            Text(errorMessage ?? "An unknown error occurred")
-        }
-    }
-    
-    private func deleteHabit(_ habit: Habit) {
-        do {
-            habit.deletionDate = date
-            try modelContext.save()
-        } catch {
-            errorMessage = "Failed to delete habit: \(error.localizedDescription)"
-            showingError = true
         }
     }
 }
