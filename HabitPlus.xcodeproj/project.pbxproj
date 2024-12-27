@@ -64,6 +64,7 @@
 			membershipExceptions = (
 				CalendarView.swift,
 				ContentView.swift,
+				ErrorHandler.swift,
 				HabitCompletionIndicator.swift,
 				HabitFormView.swift,
 				HabitRowView.swift,

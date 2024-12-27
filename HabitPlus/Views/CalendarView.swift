@@ -1,23 +1,31 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - Main Calendar View
 struct CalendarView: View {
-    // MARK: - Properties
+    // Environment & State
     @Query(filter: #Predicate<Habit> { habit in
         habit.deletionDate == nil
-    }, sort: [SortDescriptor(\Habit.name)])
+    }, sort: [SortDescriptor(\.name)])
     private var habits: [Habit]
     
     @State private var selectedDate = Self.defaultDate
-    @StateObject private var feedbackGenerator = FeedbackGenerator()
+    @StateObject private var errorHandler = ErrorHandler()
     
-    // MARK: - Static Properties
     private static var defaultDate: Date {
         Calendar.current.startOfDay(for: .now)
     }
     
-    // MARK: - Body
+    // Filter habits based on selected date
+    private var filteredHabits: [Habit] {
+        let calendar = Calendar.current
+        let startOfSelectedDay = calendar.startOfDay(for: selectedDate)
+        
+        return habits.filter { habit in
+            let startOfCreationDay = calendar.startOfDay(for: habit.creationDate)
+            return startOfSelectedDay >= startOfCreationDay
+        }
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             DatePicker(
@@ -28,38 +36,25 @@ struct CalendarView: View {
             )
             .datePickerStyle(.graphical)
             .padding()
-            .onChange(of: selectedDate) { _, _ in
-                feedbackGenerator.play()
-            }
             
-            CalendarContentView(
-                habits: filteredHabits(for: selectedDate),
-                selectedDate: selectedDate
+            CalendarHabitList(
+                habits: filteredHabits,
+                selectedDate: selectedDate,
+                errorHandler: errorHandler
             )
         }
         .navigationTitle("Calendar")
         .navigationBarTitleDisplayMode(.large)
-    }
-    
-    // MARK: - Helper Methods
-    private func filteredHabits(for date: Date) -> [Habit] {
-        let calendar = Calendar.current
-        let startOfSelectedDay = calendar.startOfDay(for: date)
-        
-        return habits.filter { habit in
-            let startOfCreationDay = calendar.startOfDay(for: habit.creationDate)
-            return startOfSelectedDay >= startOfCreationDay
-        }
+        .errorAlert(errorHandler: errorHandler)
     }
 }
 
-// MARK: - Calendar Content View
-struct CalendarContentView: View {
-    // MARK: - Properties
+// Sub-view for habit list
+struct CalendarHabitList: View {
     let habits: [Habit]
     let selectedDate: Date
+    let errorHandler: ErrorHandler
     
-    // MARK: - Body
     var body: some View {
         Group {
             if habits.isEmpty {
@@ -80,11 +75,9 @@ struct CalendarContentView: View {
     }
 }
 
-// MARK: - Preview Provider
 #Preview {
     NavigationStack {
         CalendarView()
     }
     .modelContainer(for: Habit.self, inMemory: true)
 }
-

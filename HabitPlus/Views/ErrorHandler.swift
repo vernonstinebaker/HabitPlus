@@ -1,8 +1,9 @@
 import SwiftUI
 
-@Observable final class ErrorHandler {
-    var message: String?
-    var isShowing = false
+// Error handler implemented as ObservableObject
+class ErrorHandler: ObservableObject {
+    @Published var message: String?
+    @Published var isShowing = false
     
     func show(_ error: Error) {
         message = error.localizedDescription
@@ -15,8 +16,9 @@ import SwiftUI
     }
 }
 
+// View modifier for error alerts
 struct ErrorAlert: ViewModifier {
-    @Bindable var errorHandler: ErrorHandler
+    @ObservedObject var errorHandler: ErrorHandler
     
     func body(content: Content) -> some View {
         content
@@ -28,6 +30,7 @@ struct ErrorAlert: ViewModifier {
     }
 }
 
+// View extension for easier usage
 extension View {
     func errorAlert(errorHandler: ErrorHandler) -> some View {
         modifier(ErrorAlert(errorHandler: errorHandler))

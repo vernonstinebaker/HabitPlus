@@ -2,20 +2,19 @@ import SwiftUI
 import SwiftData
 
 struct HabitFormView: View {
-    // MARK: - Environment
+    // Environment properties
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     
-    // MARK: - Form State
+    // State management
+    @StateObject private var errorHandler = ErrorHandler()
     @State private var formData = FormData()
-    @State private var showingError = false
-    @State private var errorMessage: String?
     
-    // MARK: - Properties
+    // View properties
     private let habit: Habit?
     private let isEditing: Bool
     
-    // MARK: - Initialization
+    // Initialization
     init() {
         self.habit = nil
         self.isEditing = false
@@ -27,9 +26,9 @@ struct HabitFormView: View {
         _formData = State(initialValue: FormData(from: habit))
     }
     
-    // MARK: - Body
     var body: some View {
         NavigationView {
+            // Form content
             Form {
                 basicInfoSection
                 configurationSection
@@ -38,63 +37,55 @@ struct HabitFormView: View {
                 }
                 additionalOptionsSection
             }
+            // Navigation styling
             .navigationTitle(isEditing ? "Edit Habit" : "Add Habit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 toolbarButtons
             }
         }
-        .alert("Error", isPresented: $showingError) {
-            Button("OK") { showingError = false }
-        } message: {
-            Text(errorMessage ?? "An unknown error occurred")
-        }
+        .errorAlert(errorHandler: errorHandler)
     }
     
-    // MARK: - View Components
+    // Form sections
     private var basicInfoSection: some View {
-        Section {
+        Section("Basic Information") {
             TextField("Habit Name", text: $formData.name)
                 .textInputAutocapitalization(.words)
             TextField("Description", text: $formData.desc)
                 .textInputAutocapitalization(.sentences)
             ColorPicker("Color", selection: $formData.color)
-        } header: {
-            Text("Basic Information")
         }
     }
     
     private var configurationSection: some View {
-        Section {
+        Section("Configuration") {
             Picker("Type", selection: $formData.type) {
                 ForEach(HabitType.allCases, id: \.self) { type in
                     Text(type.rawValue)
                         .tag(type)
                 }
             }
-        } header: {
-            Text("Configuration")
         }
     }
     
     private var targetSection: some View {
-        Section {
-            Stepper("Target per day: \(formData.targetPerDay)",
-                   value: $formData.targetPerDay,
-                   in: 1...10)
-        } header: {
-            Text("Daily Target")
+        Section("Daily Target") {
+            Stepper(
+                "Target per day: \(formData.targetPerDay)",
+                value: $formData.targetPerDay,
+                in: 1...10
+            )
         }
     }
     
     private var additionalOptionsSection: some View {
-        Section {
+        Section("Additional Options") {
             Toggle("Allow Notes", isOn: $formData.allowsNote)
-        } header: {
-            Text("Additional Options")
         }
     }
     
+    // Toolbar content
     private var toolbarButtons: some ToolbarContent {
         Group {
             ToolbarItem(placement: .confirmationAction) {
@@ -111,12 +102,12 @@ struct HabitFormView: View {
         }
     }
     
-    // MARK: - Validation
+    // Validation
     private var isValid: Bool {
         !formData.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
-    // MARK: - Actions
+    // Actions
     private func saveHabit() {
         do {
             if let existingHabit = habit {
@@ -128,8 +119,7 @@ struct HabitFormView: View {
             try modelContext.save()
             dismiss()
         } catch {
-            errorMessage = "Failed to save habit: \(error.localizedDescription)"
-            showingError = true
+            errorHandler.show(error)
         }
     }
     
@@ -141,15 +131,17 @@ struct HabitFormView: View {
     }
 }
 
-// MARK: - Form Data Model
+// Form data model
 private struct FormData {
-    var name: String = ""
-    var desc: String = ""
-    var color: Color = .blue
-    var type: HabitType = .oncePerDay
-    var targetPerDay: Int = 1
-    var allowsNote: Bool = false
+    // Default values
+    var name = ""
+    var desc = ""
+    var color = Color.blue
+    var type = HabitType.oncePerDay
+    var targetPerDay = 1
+    var allowsNote = false
     
+    // Initialization
     init() {}
     
     init(from habit: Habit) {
@@ -161,6 +153,7 @@ private struct FormData {
         self.allowsNote = habit.allowsNote
     }
     
+    // Habit creation/update methods
     func createNewHabit() -> Habit {
         Habit(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -180,10 +173,4 @@ private struct FormData {
         habit.targetPerDay = targetPerDay
         habit.allowsNote = allowsNote
     }
-}
-
-// MARK: - Preview
-#Preview {
-    HabitFormView()
-        .modelContainer(for: Habit.self, inMemory: true)
 }
