@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 
 struct HabitRowView: View {
-    // Properties organized by purpose
     @Bindable var habit: Habit
     @Environment(\.modelContext) private var modelContext
     @StateObject private var errorHandler = ErrorHandler()
@@ -10,12 +9,10 @@ struct HabitRowView: View {
     let date: Date
 
     var body: some View {
-        // Primary content
         HStack {
             Text(habit.name)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
-            // Completion indicator
             HabitCompletionIndicator(
                 color: Color(hex: habit.color),
                 count: habit.completionCountForDate(date),
@@ -29,7 +26,9 @@ struct HabitRowView: View {
                 }
             }
         }
-        // Interaction modifiers
+        .id("habit_cell_\(habit.name)")
+        .accessibilityIdentifier("habit_cell_\(habit.name)")
+        .accessibilityElement(children: .contain)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
                 deleteHabit()
@@ -43,14 +42,12 @@ struct HabitRowView: View {
             }
             .tint(.blue)
         }
-        // Presentation modifiers
         .sheet(isPresented: $showingEditForm) {
             HabitFormView(habit: habit)
         }
         .errorAlert(errorHandler: errorHandler)
     }
 
-    // Helper methods
     private func deleteHabit() {
         do {
             habit.deletionDate = date

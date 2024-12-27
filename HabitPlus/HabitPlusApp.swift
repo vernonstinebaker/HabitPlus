@@ -3,21 +3,27 @@ import SwiftData
 
 @main
 struct HabitPlusApp: App {
+    // MARK: - Properties
     let container: ModelContainer
     
+    // MARK: - Initialization
     init() {
-        // Create schema and configuration
+        // Configure schema
         let schema = Schema([Habit.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: false)
+        
+        // Use in-memory storage for UI tests
+        let isUITesting = ProcessInfo.processInfo.arguments.contains("UITesting")
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: isUITesting)
         
         // Initialize container
         do {
-            container = try ModelContainer(for: schema, configurations: modelConfiguration)
+            container = try ModelContainer(for: schema, configurations: configuration)
         } catch {
             fatalError("Could not initialize ModelContainer: \(error.localizedDescription)")
         }
     }
     
+    // MARK: - Body
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -26,6 +32,7 @@ struct HabitPlusApp: App {
     }
 }
 
+// MARK: - Preview Helper
 #if DEBUG
 @MainActor
 let previewContainer: ModelContainer = {

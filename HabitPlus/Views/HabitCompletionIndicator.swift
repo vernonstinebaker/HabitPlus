@@ -1,25 +1,12 @@
 import SwiftUI
 
-@MainActor
-final class FeedbackGenerator: ObservableObject {
-    private let generator = UIImpactFeedbackGenerator(style: .medium)
-    
-    func play() {
-        generator.impactOccurred(intensity: 0.5)
-    }
-}
-
 struct HabitCompletionIndicator: View {
-    // MARK: - Properties
+    // Properties remain the same
     let color: Color
     let count: Int
     let target: Int
     let updateCompletion: (Int) -> Void
     
-    // Use FeedbackGenerator instead of HapticFeedback
-    @StateObject private var feedback = FeedbackGenerator()
-    
-    // MARK: - Computed Properties remain the same
     private var isCompleted: Bool {
         count > 0
     }
@@ -32,7 +19,6 @@ struct HabitCompletionIndicator: View {
         target > 1
     }
     
-    // MARK: - Body
     var body: some View {
         HStack(spacing: 8) {
             if isMultipleTarget {
@@ -41,7 +27,32 @@ struct HabitCompletionIndicator: View {
             
             Spacer()
             
-            completionIndicator
+            // Updated completion indicator with improved accessibility
+            Button(action: handleIndicatorTap) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(color)
+                        .opacity(isCompleted ? 1.0 : 0.3)
+                    
+                    if target == 1 {
+                        if isCompleted {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(.white)
+                                .symbolEffect(.bounce, value: isCompleted)
+                        }
+                    } else {
+                        Text("\(count)/\(target)")
+                            .foregroundStyle(.white)
+                            .fontWeight(.bold)
+                            .font(.callout)
+                    }
+                }
+                .frame(width: 40, height: 40)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("toggle-completion")
+            .accessibilityLabel(isCompleted ? "Mark as not completed" : "Mark as completed")
+            .accessibilityValue(isCompleted ? "Completed" : "Not completed")
             
             Spacer()
             
@@ -53,48 +64,15 @@ struct HabitCompletionIndicator: View {
         .animation(.easeInOut, value: count)
     }
     
-    // MARK: - View Components
-    private var completionIndicator: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 5)
-                .fill(color)
-                .opacity(isCompleted ? 1.0 : 0.3)
-                .animation(.easeInOut, value: isCompleted)
-            
-            indicatorContent
-        }
-        .frame(width: 40, height: 40)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            handleIndicatorTap()
-        }
-    }
-    
-    private var indicatorContent: some View {
-        Group {
-            if target == 1 {
-                if isCompleted {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.white)
-                        .symbolEffect(.bounce, value: isCompleted)
-                } else {
-                    Color.clear
-                }
-            } else {
-                Text("\(count)/\(target)")
-                    .foregroundStyle(.white)
-                    .fontWeight(.bold)
-                    .font(.callout)
-            }
-        }
-    }
-    
     private var decrementButton: some View {
         Components.CircleButton(
             systemImage: "minus.circle",
             action: decrementCount,
             isDisabled: count == 0
         )
+        .accessibilityLabel("Decrease completion count")
+        .accessibilityValue("Current count: \(count)")
+        .accessibilityIdentifier("decrement-button")
     }
     
     private var incrementButton: some View {
@@ -103,27 +81,27 @@ struct HabitCompletionIndicator: View {
             action: incrementCount,
             isDisabled: isAtMaxTarget
         )
+        .accessibilityLabel("Increase completion count")
+        .accessibilityValue("Current count: \(count)")
+        .accessibilityIdentifier("increment-button")
     }
     
-    // MARK: - Actions
+    // Action methods remain the same
     private func handleIndicatorTap() {
         guard target == 1 else { return }
         updateCompletion(isCompleted ? 0 : 1)
-        feedback.play()
     }
     
     private func decrementCount() {
         updateCompletion(max(count - 1, 0))
-        feedback.play()
     }
     
     private func incrementCount() {
         updateCompletion(min(count + 1, target))
-        feedback.play()
     }
 }
 
-// MARK: - Supporting Views
+// Components enum remains the same
 private enum Components {
     struct CircleButton: View {
         let systemImage: String
@@ -146,7 +124,6 @@ private enum Components {
 // Preview remains the same
 #Preview {
     VStack(spacing: 20) {
-        // Single completion preview
         HabitCompletionIndicator(
             color: .blue,
             count: 0,
@@ -154,7 +131,6 @@ private enum Components {
             updateCompletion: { _ in }
         )
         
-        // Multiple completion preview
         HabitCompletionIndicator(
             color: .green,
             count: 2,
@@ -162,7 +138,6 @@ private enum Components {
             updateCompletion: { _ in }
         )
         
-        // Max completion preview
         HabitCompletionIndicator(
             color: .red,
             count: 5,
@@ -173,3 +148,4 @@ private enum Components {
     .padding()
 }
 
+// End of file. No additional code.

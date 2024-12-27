@@ -1,36 +1,119 @@
 import XCTest
 
 final class HabitPlusUITests: XCTestCase {
-
+    var app: XCUIApplication!
+    
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
+        app = XCUIApplication()
+        app.launchArguments = ["UITesting"]
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        
+        XCTAssertTrue(app.navigationBars["Habits"].waitForExistence(timeout: 2))
     }
-
-    @MainActor
-    func testLaunchPerformance() throws {
-        if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
-            // This measures how long it takes to launch your application.
-            measure(metrics: [XCTApplicationLaunchMetric()]) {
-                XCUIApplication().launch()
-            }
-        }
+    
+    override func tearDownWithError() throws {
+        app.terminate()
+    }
+    
+    private func createTestHabit(named name: String = "Test Habit") throws {
+        app.navigationBars["Habits"].buttons["Add Habit"].tap()
+        XCTAssertTrue(app.navigationBars["Add Habit"].waitForExistence(timeout: 2))
+        
+        let nameField = app.textFields["Habit Name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 2))
+        nameField.tap()
+        nameField.typeText(name)
+        
+        let descField = app.textFields["Description"]
+        XCTAssertTrue(descField.waitForExistence(timeout: 2))
+        descField.tap()
+        descField.typeText("Test Description")
+        
+        app.navigationBars["Add Habit"].buttons["Save"].tap()
+        
+        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 2))
+    }
+    
+    func testTabNavigation() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
+        
+        app.tabBars.buttons["Habits"].tap()
+        XCTAssertTrue(app.navigationBars["Habits"].waitForExistence(timeout: 2))
+    }
+    
+    func testCreateHabit() throws {
+        try createTestHabit(named: "Create Test")
+        XCTAssertTrue(app.staticTexts["Create Test"].exists)
+    }
+    
+    func testHabitCompletion() throws {
+        try createTestHabit(named: "Completion Test")
+        
+        let completionButton = app.buttons["toggle-completion"].firstMatch
+        XCTAssertTrue(completionButton.waitForExistence(timeout: 2))
+        
+        XCTAssertEqual(completionButton.label, "Mark as completed")
+        XCTAssertEqual(completionButton.value as? String, "Not completed")
+        
+        completionButton.tap()
+        
+        let completedExpectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == 'Mark as not completed' AND value == 'Completed'"),
+            object: completionButton
+        )
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [completedExpectation], timeout: 2.0),
+            .completed,
+            "Button did not update to completed state"
+        )
+    }
+    
+    func testEditHabit() throws {
+        try createTestHabit(named: "Edit Test")
+        
+        let habitText = app.staticTexts["Edit Test"]
+        XCTAssertTrue(habitText.waitForExistence(timeout: 2))
+        
+        habitText.swipeLeft()
+        
+        let editButton = app.buttons["Edit"].firstMatch
+        XCTAssertTrue(editButton.waitForExistence(timeout: 2))
+        editButton.tap()
+        
+        let nameField = app.textFields["Habit Name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 2))
+        nameField.tap()
+        nameField.typeText(" (Edited)")
+        
+        app.navigationBars["Edit Habit"].buttons["Save"].tap()
+        
+        XCTAssertTrue(app.staticTexts["Edit Test (Edited)"].exists)
+    }
+    
+    func testDeleteHabit() throws {
+        try createTestHabit(named: "Delete Test")
+        
+        let habitText = app.staticTexts["Delete Test"]
+        XCTAssertTrue(habitText.waitForExistence(timeout: 2))
+        
+        habitText.swipeLeft()
+        
+        let deleteButton = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(deleteButton.waitForExistence(timeout: 2))
+        deleteButton.tap()
+        
+        XCTAssertFalse(app.staticTexts["Delete Test"].exists)
+    }
+    
+    func testCalendarInteraction() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
+        
+        let screenshot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

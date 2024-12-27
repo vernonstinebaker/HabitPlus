@@ -12,7 +12,7 @@
 		3DD4997E2C3BBBED00174974 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997D2C3BBBED00174974 /* Preview Assets.xcassets */; };
 		3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499872C3BBBED00174974 /* HabitPlusTests.swift */; };
 		3DD499922C3BBBED00174974 /* HabitPlusUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499912C3BBBED00174974 /* HabitPlusUITests.swift */; };
-		3DD499942C3BBBED00174974 /* HabitPlusUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499932C3BBBED00174974 /* HabitPlusUITestsLaunchTests.swift */; };
+		3DD4D07E2D1E7662000A8DD0 /* ColorExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD4D07D2D1E7662000A8DD0 /* ColorExtensionTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,7 +41,7 @@
 		3DD499872C3BBBED00174974 /* HabitPlusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusTests.swift; sourceTree = "<group>"; };
 		3DD4998D2C3BBBED00174974 /* HabitPlusUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HabitPlusUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3DD499912C3BBBED00174974 /* HabitPlusUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusUITests.swift; sourceTree = "<group>"; };
-		3DD499932C3BBBED00174974 /* HabitPlusUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		3DD4D07D2D1E7662000A8DD0 /* ColorExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtensionTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -149,6 +149,7 @@
 			isa = PBXGroup;
 			children = (
 				3DD499872C3BBBED00174974 /* HabitPlusTests.swift */,
+				3DD4D07D2D1E7662000A8DD0 /* ColorExtensionTests.swift */,
 			);
 			path = HabitPlusTests;
 			sourceTree = "<group>";
@@ -157,7 +158,6 @@
 			isa = PBXGroup;
 			children = (
 				3DD499912C3BBBED00174974 /* HabitPlusUITests.swift */,
-				3DD499932C3BBBED00174974 /* HabitPlusUITestsLaunchTests.swift */,
 			);
 			path = HabitPlusUITests;
 			sourceTree = "<group>";
@@ -301,6 +301,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */,
+				3DD4D07E2D1E7662000A8DD0 /* ColorExtensionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -308,7 +309,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3DD499942C3BBBED00174974 /* HabitPlusUITestsLaunchTests.swift in Sources */,
 				3DD499922C3BBBED00174974 /* HabitPlusUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

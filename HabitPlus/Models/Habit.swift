@@ -8,7 +8,6 @@ enum HabitType: String, Codable, CaseIterable {
 
 @Model
 final class HabitCompletion {
-    // Make habit optional with a default value for deletion
     @Relationship(deleteRule: .nullify, inverse: \Habit.completions)
     var habit: Habit?
     
@@ -39,7 +38,6 @@ final class Habit {
     var lastCompletionDate: Date?
     var deletionDate: Date?
     
-    // Add computed property for active status
     var isActive: Bool {
         deletionDate == nil
     }
@@ -67,24 +65,25 @@ final class Habit {
     }
     
     func updateCompletionForDate(_ date: Date, count: Int) throws {
+        // Convert dates to start of day for comparison
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
+        let startOfCreation = calendar.startOfDay(for: creationDate)
         
-        // Add validation
-        guard date >= calendar.startOfDay(for: creationDate) else {
+        // Validate date is not before creation
+        guard startOfDay >= startOfCreation else {
             throw HabitError.dateBeforeCreation
         }
         
-        guard deletionDate == nil || date < deletionDate! else {
+        guard deletionDate == nil || startOfDay < deletionDate! else {
             throw HabitError.habitInactive
         }
         
-        // Find existing completion
+        // Update or remove completion
         if let existingCompletion = completions.first(where: {
             calendar.isDate($0.date, inSameDayAs: startOfDay)
         }) {
             if count == 0 {
-                // Set habit to nil before removing
                 existingCompletion.habit = nil
                 completions.removeAll(where: { $0.id == existingCompletion.id })
             } else {
@@ -95,42 +94,61 @@ final class Habit {
             completions.append(newCompletion)
         }
         
-        updateStreak(for: date, count: count)
+        updateStreak()
     }
     
-    private func updateStreak(for date: Date, count: Int) {
+    private func updateStreak() {
         let calendar = Calendar.current
-        let targetMet = count >= targetPerDay
+        // Remove unused today variable
         
-        if targetMet {
-            if let lastDate = lastCompletionDate,
-               let previousDay = calendar.date(byAdding: .day, value: -1, to: date),
-               calendar.isDate(lastDate, inSameDayAs: previousDay) {
-                currentStreak += 1
-            } else {
-                currentStreak = 1
-            }
-            lastCompletionDate = date
-            longestStreak = max(longestStreak, currentStreak)
-        } else {
+        // Get valid completions where target was met
+        let completedDates = completions
+            .filter { $0.count >= targetPerDay }
+            .map { calendar.startOfDay(for: $0.date) }
+            .sorted(by: >)
+        
+        guard !completedDates.isEmpty else {
             currentStreak = 0
+            return
         }
+        
+        // Change var to let since it's not mutated
+        let currentDate = completedDates[0]
+        var streak = 1
+        var previousDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
+        
+        // Loop through remaining dates checking for consecutive days
+        for date in completedDates.dropFirst() {
+            if calendar.isDate(date, inSameDayAs: previousDate) {
+                streak += 1
+                previousDate = calendar.date(byAdding: .day, value: -1, to: date)!
+            } else {
+                break
+            }
+        }
+        
+        currentStreak = streak
+        longestStreak = max(longestStreak, streak)
+        lastCompletionDate = completedDates.first
     }
     
     func completionCountForDate(_ date: Date) -> Int {
         let calendar = Calendar.current
-        guard date >= calendar.startOfDay(for: creationDate),
-              deletionDate == nil || date < deletionDate! else {
+        let startOfDay = calendar.startOfDay(for: date)
+        let startOfCreation = calendar.startOfDay(for: creationDate)
+        
+        guard startOfDay >= startOfCreation,
+              deletionDate == nil || startOfDay < deletionDate! else {
             return 0
         }
         
         return completions.first(where: {
-            calendar.isDate($0.date, inSameDayAs: date)
+            calendar.isDate($0.date, inSameDayAs: startOfDay)
         })?.count ?? 0
     }
 }
 
-// Custom error handling
+// Error handling remains the same
 enum HabitError: LocalizedError {
     case dateBeforeCreation
     case habitInactive
@@ -145,3 +163,4 @@ enum HabitError: LocalizedError {
     }
 }
 
+// End of file. No additional code.

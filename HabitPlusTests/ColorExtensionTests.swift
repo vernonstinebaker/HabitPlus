@@ -39,12 +39,18 @@ final class ColorExtensionTests: XCTestCase {
     
     // MARK: - Color to Hex String Tests
     func testColorToHexConversion() {
-        // Test standard colors
-        XCTAssertEqual(Color.red.toHex(), "#FF0000")
-        XCTAssertEqual(Color.green.toHex(), "#00FF00")
-        XCTAssertEqual(Color.blue.toHex(), "#0000FF")
-        XCTAssertEqual(Color.black.toHex(), "#000000")
-        XCTAssertEqual(Color.white.toHex(), "#FFFFFF")
+        // Test RGB colors using explicit RGB values
+        let red = Color(.sRGB, red: 1, green: 0, blue: 0)
+        let green = Color(.sRGB, red: 0, green: 1, blue: 0)
+        let blue = Color(.sRGB, red: 0, green: 0, blue: 1)
+        let black = Color(.sRGB, red: 0, green: 0, blue: 0)
+        let white = Color(.sRGB, red: 1, green: 1, blue: 1)
+        
+        XCTAssertEqual(red.toHex(), "#FF0000")
+        XCTAssertEqual(green.toHex(), "#00FF00")
+        XCTAssertEqual(blue.toHex(), "#0000FF")
+        XCTAssertEqual(black.toHex(), "#000000")
+        XCTAssertEqual(white.toHex(), "#FFFFFF")
     }
     
     // MARK: - Random Color Tests
@@ -66,13 +72,21 @@ final class ColorExtensionTests: XCTestCase {
     // MARK: - Dark Color Tests
     func testIsDarkProperty() {
         // Test known dark colors
-        XCTAssertTrue(Color.black.isDark)
-        XCTAssertTrue(Color(hex: "#000080").isDark)  // Navy blue
-        XCTAssertTrue(Color(hex: "#800000").isDark)  // Maroon
+        let black = Color(.sRGB, red: 0, green: 0, blue: 0)
+        let navy = Color(hex: "#000080")    // Navy blue
+        let maroon = Color(hex: "#800000")  // Maroon
+        
+        XCTAssertTrue(black.isDark)
+        XCTAssertTrue(navy.isDark)
+        XCTAssertTrue(maroon.isDark)
         
         // Test known light colors
-        XCTAssertFalse(Color.white.isDark)
-        XCTAssertFalse(Color(hex: "#FFB6C1").isDark)  // Light pink
-        XCTAssertFalse(Color(hex: "#90EE90").isDark)  // Light green
+        let white = Color(.sRGB, red: 1, green: 1, blue: 1)
+        let pink = Color(hex: "#FFB6C1")    // Light pink
+        let green = Color(hex: "#90EE90")   // Light green
+        
+        XCTAssertFalse(white.isDark)
+        XCTAssertFalse(pink.isDark)
+        XCTAssertFalse(green.isDark)
     }
 }

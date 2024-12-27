@@ -3,49 +3,45 @@ import SwiftUI
 extension Color {
     // MARK: - Color to Hex Conversion
     func toHex() -> String? {
-        // Use guard for early return and clearer error handling
-        guard let components = UIColor(self).cgColor.components,
-              components.count >= 3 else {
+        // Convert to CGColor first for reliable component access
+        let uiColor = UIColor(self)
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        
+        // Get RGB components directly
+        guard uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else {
             return nil
         }
         
-        let r = UInt8(components[0] * 255)
-        let g = UInt8(components[1] * 255)
-        let b = UInt8(components[2] * 255)
-        
-        return String(format: "#%02X%02X%02X", r, g, b)
+        // Convert to hex format
+        return String(format: "#%02X%02X%02X",
+                     UInt8(red * 255),
+                     UInt8(green * 255),
+                     UInt8(blue * 255))
     }
     
     // MARK: - Hex to Color Conversion
     init(hex: String) {
-        // Clean hex string by removing non-alphanumeric characters
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        // Remove '#' if present and clean hex string
+        var hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         
-        // Create color components with appropriate type
+        // Handle short form hex (#RGB)
+        if hex.count == 3 {
+            let chars = Array(hex)
+            hex = String(chars.flatMap { [$0, $0] })
+        }
+        
         var rgb: UInt64 = 0
         Scanner(string: hex).scanHexInt64(&rgb)
         
-        // Use precise type conversion with direct component calculation
-        var (r, g, b, a): (CGFloat, CGFloat, CGFloat, CGFloat)
+        // Convert to color components
+        let r = hex.count == 6 ? CGFloat((rgb >> 16) & 0xFF) / 255 : 0
+        let g = hex.count == 6 ? CGFloat((rgb >> 8) & 0xFF) / 255 : 0
+        let b = hex.count == 6 ? CGFloat(rgb & 0xFF) / 255 : 0
         
-        switch hex.count {
-        case 3:  // RGB (12-bit)
-            r = CGFloat((rgb >> 8) & 0xF) / 15
-            g = CGFloat((rgb >> 4) & 0xF) / 15
-            b = CGFloat(rgb & 0xF) / 15
-            a = 1.0
-            
-        case 6:  // RGB (24-bit)
-            r = CGFloat((rgb >> 16) & 0xFF) / 255
-            g = CGFloat((rgb >> 8) & 0xFF) / 255
-            b = CGFloat(rgb & 0xFF) / 255
-            a = 1.0
-            
-        default:  // Invalid format, default to black
-            (r, g, b, a) = (0, 0, 0, 1)
-        }
-        
-        self.init(.sRGB, red: r, green: g, blue: b, opacity: a)
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: 1)
     }
     
     // MARK: - Convenience Methods
@@ -59,16 +55,19 @@ extension Color {
     }
     
     var isDark: Bool {
-        guard let components = UIColor(self).cgColor.components,
-              components.count >= 3 else {
-            return false
-        }
+        let uiColor = UIColor(self)
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        
+        uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         
         // Calculate perceived brightness using standard coefficients
         let brightness = (
-            components[0] * 0.299 +
-            components[1] * 0.587 +
-            components[2] * 0.114
+            red * 0.299 +
+            green * 0.587 +
+            blue * 0.114
         )
         
         return brightness < 0.5

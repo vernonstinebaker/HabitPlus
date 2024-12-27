@@ -4,15 +4,17 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     
+    // Basic filter for active habits
     @Query(filter: #Predicate<Habit> { habit in
         habit.deletionDate == nil
-    }, sort: [SortDescriptor(\Habit.name)])
+    }, sort: [SortDescriptor(\.name)])
     private var activeHabits: [Habit]
     
     @State private var showingAddHabit = false
     @State private var selectedTab = 0
     @State private var date = Date()
     
+    // Keep the computed property for date-based filtering
     var filteredHabits: [Habit] {
         activeHabits.filter { habit in
             habit.deletionDate == nil || habit.deletionDate! > date
@@ -58,7 +60,6 @@ struct ContentView: View {
             .tag(1)
         }
         .sheet(isPresented: $showingAddHabit) {
-            // Remove NavigationStack since HabitFormView now handles it
             HabitFormView()
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
