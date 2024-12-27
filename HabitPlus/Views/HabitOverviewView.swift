@@ -1,90 +1,110 @@
 import SwiftUI
 
 struct HabitOverviewView: View {
-    // MARK: - Properties
     let habit: Habit
     @State private var selectedYear: Int
-    @State private var selectedQuarter: Int
     
-    // Initialize with current year and quarter
     init(habit: Habit) {
         self.habit = habit
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
-        let currentMonth = calendar.component(.month, from: Date())
         _selectedYear = State(initialValue: currentYear)
-        _selectedQuarter = State(initialValue: ((currentMonth - 1) / 3) + 1)
     }
     
     var body: some View {
-        VStack(spacing: 20) {
-            // Year selector
-            HStack {
-                Button(action: { selectedYear -= 1 }) {
-                    Image(systemName: "chevron.left")
-                }
-                
-                Text(String(selectedYear))
-                    .font(.title2)
-                    .fontWeight(.bold)
-                
-                Button(action: { selectedYear += 1 }) {
-                    Image(systemName: "chevron.right")
-                }
-            }
-            .padding(.top)
-            
-            // Quarter selector
-            HStack(spacing: 20) {
-                ForEach(1...4, id: \.self) { quarter in
-                    Button(action: { selectedQuarter = quarter }) {
-                        Text("Q\(quarter)")
-                            .fontWeight(selectedQuarter == quarter ? .bold : .regular)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(selectedQuarter == quarter ? Color.accentColor : Color.clear)
-                            .foregroundColor(selectedQuarter == quarter ? .white : .primary)
-                            .cornerRadius(8)
-                    }
-                }
-            }
-            
-            // Calendar grid placeholder
-            Text("Calendar grid for Q\(selectedQuarter) \(selectedYear)")
-                .frame(maxWidth: .infinity)
-                .frame(height: 300)
-                .background(Color.secondary.opacity(0.2))
-                .cornerRadius(12)
-            
-            // Streak information
-            VStack(spacing: 16) {
-                HStack(spacing: 40) {
-                    VStack {
-                        Text("\(habit.currentStreak)")
-                            .font(.title)
-                            .fontWeight(.bold)
-                        Text("Current Streak")
-                            .font(.caption)
+        ScrollView {
+            VStack(spacing: 8) {
+                // Year selector
+                HStack {
+                    Button(action: { selectedYear -= 1 }) {
+                        Image(systemName: "chevron.left")
                     }
                     
-                    VStack {
-                        Text("\(habit.longestStreak)")
-                            .font(.title)
-                            .fontWeight(.bold)
-                        Text("Longest Streak")
-                            .font(.caption)
+                    Text(String(selectedYear))
+                        .font(.title2)
+                        .fontWeight(.bold)
+                    
+                    Button(action: { selectedYear += 1 }) {
+                        Image(systemName: "chevron.right")
                     }
                 }
-                .padding()
-                .background(Color.secondary.opacity(0.1))
-                .cornerRadius(12)
+                .padding(.top, 8)
+                
+                // Quarter spacing remains at 4, month spacing increased to 6
+                VStack(spacing: 4) {  // Quarter spacing unchanged
+                    ForEach(0..<4) { quarterIndex in
+                        HStack(spacing: 6) {  // Increased spacing between months
+                            ForEach(1...3, id: \.self) { monthOffset in
+                                let month = quarterIndex * 3 + monthOffset
+                                MonthGridView(habit: habit, year: selectedYear, month: month)
+                                    .frame(height: 130)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 2)
+                
+                // Streak information
+                VStack(spacing: 12) {
+                    HStack(spacing: 40) {
+                        VStack(spacing: 4) {
+                            Text("\(habit.calculateCurrentStreak())")
+                                .font(.title)
+                                .fontWeight(.bold)
+                            Text("Current Streak")
+                                .font(.caption)
+                        }
+                        
+                        VStack(spacing: 4) {
+                            Text("\(habit.longestStreak)")
+                                .font(.title)
+                                .fontWeight(.bold)
+                            Text("Longest Streak")
+                                .font(.caption)
+                        }
+                    }
+                    .padding()
+                    .background(Color.secondary.opacity(0.1))
+                    .cornerRadius(12)
+                }
+                .padding(.bottom, 8)
             }
-            
-            Spacer()
+            .padding(2)
         }
-        .padding()
         .navigationTitle(habit.name)
     }
 }
 
-// End of file. No additional code.
+// Extension remains unchanged
+extension Habit {
+    func calculateCurrentStreak() -> Int {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        let completedDates = completions
+            .filter { $0.count >= targetPerDay }
+            .map { calendar.startOfDay(for: $0.date) }
+            .sorted(by: >)
+        
+        guard !completedDates.isEmpty else { return 0 }
+        
+        let lastCompletedDate = completedDates[0]
+        let daysSinceLastCompletion = calendar.dateComponents([.day], from: lastCompletedDate, to: today).day ?? 0
+        
+        if daysSinceLastCompletion > 1 { return 0 }
+        
+        var streak = 1
+        var previousDate = calendar.date(byAdding: .day, value: -1, to: lastCompletedDate)!
+        
+        for date in completedDates.dropFirst() {
+            if calendar.isDate(date, inSameDayAs: previousDate) {
+                streak += 1
+                previousDate = calendar.date(byAdding: .day, value: -1, to: date)!
+            } else {
+                break
+            }
+        }
+        
+        return streak
+    }
+}

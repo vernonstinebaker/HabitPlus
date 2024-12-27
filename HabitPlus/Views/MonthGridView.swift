@@ -9,39 +9,42 @@ struct MonthGridView: View {
     private let daysInWeek = 7
     private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
     
+    private let cellSize: CGFloat = 14
+    private let cellSpacing: CGFloat = 1
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            // Month header
+        VStack(alignment: .leading, spacing: 1) {
             Text(monthName)
-                .font(.headline)
-                .padding(.bottom, 4)
+                .font(.caption)
+                .fontWeight(.medium)
+                .padding(.bottom, 1)
             
-            // Weekday headers
-            HStack(spacing: 4) {
+            HStack(spacing: cellSpacing) {
                 ForEach(weekdaySymbols, id: \.self) { symbol in
                     Text(symbol)
-                        .font(.caption2)
-                        .frame(width: 20)
+                        .font(.system(size: 8))
+                        .frame(width: cellSize)
                 }
             }
             
-            // Day grids
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(20), spacing: 4), count: daysInWeek), spacing: 4) {
-                // Empty spaces for alignment
-                ForEach(0..<firstWeekdayOffset, id: \.self) { _ in
-                    Color.clear
-                        .frame(width: 20, height: 20)
-                }
-                
-                // Days of the month
-                ForEach(1...daysInMonth, id: \.self) { day in
-                    dayView(for: day)
+            VStack(spacing: cellSpacing) {
+                ForEach(0..<6) { week in
+                    HStack(spacing: cellSpacing) {
+                        ForEach(1...7, id: \.self) { weekday in
+                            let day = dayForWeekAndWeekday(week: week, weekday: weekday)
+                            if let day = day {
+                                dayView(for: day)
+                            } else {
+                                Color.clear.frame(width: cellSize, height: cellSize)
+                            }
+                        }
+                    }
                 }
             }
         }
-        .padding(8)
+        .padding(2)  // Add minimal padding
         .background(Color.secondary.opacity(0.1))
-        .cornerRadius(8)
+        .cornerRadius(6)  // Increased corner radius for better appearance
     }
     
     private var monthName: String {
@@ -52,11 +55,20 @@ struct MonthGridView: View {
         return formatter.string(from: date)
     }
     
-    private var firstWeekdayOffset: Int {
-        let dateComponents = DateComponents(year: year, month: month)
-        let date = calendar.date(from: dateComponents)!
-        let firstWeekday = calendar.component(.weekday, from: date)
-        return (firstWeekday + 5) % 7 // Adjust for week starting Monday
+    private func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
+        let firstDay = DateComponents(year: year, month: month)
+        guard let date = calendar.date(from: firstDay),
+              let firstWeekday = calendar.dateComponents([.weekday], from: date).weekday else {
+            return nil
+        }
+        
+        let firstWeekdayOffset = (firstWeekday + 5) % 7
+        let day = week * 7 + weekday - firstWeekdayOffset
+        
+        if day > 0 && day <= daysInMonth {
+            return day
+        }
+        return nil
     }
     
     private var daysInMonth: Int {
@@ -71,12 +83,10 @@ struct MonthGridView: View {
         
         return Circle()
             .fill(completions >= habit.targetPerDay ? Color(hex: habit.color) : Color.clear)
-            .frame(width: 20, height: 20)
+            .frame(width: cellSize, height: cellSize)
             .overlay(
                 Circle()
-                    .strokeBorder(Color.secondary.opacity(0.3), lineWidth: 1)
+                    .strokeBorder(Color.secondary.opacity(0.3), lineWidth: 0.5)
             )
     }
 }
-
-// End of file. No additional code.

@@ -65,9 +65,10 @@
 				CalendarView.swift,
 				ContentView.swift,
 				ErrorHandler.swift,
-				HabitCompletionIndicator.swift,
 				HabitFormView.swift,
+				HabitOverviewView.swift,
 				HabitRowView.swift,
+				MonthGridView.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};
