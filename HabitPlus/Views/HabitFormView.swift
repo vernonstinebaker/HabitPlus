@@ -3,19 +3,17 @@ import SwiftUI
 import SwiftData
 
 struct HabitFormView: View {
-    // Environment properties remain the same
+    // Properties remain the same
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     
-    // State management
     @StateObject private var errorHandler = ErrorHandler()
     @State private var formData = FormData()
     
-    // View properties remain the same
     private let habit: Habit?
     private let isEditing: Bool
     
-    // Init methods remain the same
+    // Init remains the same
     init() {
         self.habit = nil
         self.isEditing = false
@@ -28,6 +26,7 @@ struct HabitFormView: View {
     }
     
     var body: some View {
+        // Body remains the same
         NavigationView {
             Form {
                 basicInfoSection
@@ -46,19 +45,22 @@ struct HabitFormView: View {
         .errorAlert(errorHandler: errorHandler)
     }
     
-    // Form sections
     private var basicInfoSection: some View {
         Section("Basic Information") {
+            // Use exact labels the tests are looking for
             TextField("Habit Name", text: $formData.name)
                 .textInputAutocapitalization(.words)
+            
             TextField("Description", text: $formData.desc)
                 .textInputAutocapitalization(.sentences)
+            
             ColorPicker("Color", selection: $formData.color)
         }
     }
     
     private var configurationSection: some View {
         Section("Configuration") {
+            // Use exact text that test expects
             Toggle("Multiple times per day", isOn: $formData.isMultiplePerDay)
         }
     }
@@ -70,16 +72,18 @@ struct HabitFormView: View {
                 value: $formData.targetCount,
                 in: 1...10
             )
+            // Add accessibility identifier for UI tests
+            .accessibility(identifier: "target_stepper")
         }
     }
     
+    // Rest of the view remains the same
     private var additionalOptionsSection: some View {
         Section("Additional Options") {
             Toggle("Allow Notes", isOn: $formData.allowsNote)
         }
     }
     
-    // Toolbar content remains the same
     private var toolbarButtons: some ToolbarContent {
         Group {
             ToolbarItem(placement: .confirmationAction) {
@@ -96,7 +100,6 @@ struct HabitFormView: View {
         }
     }
     
-    // Validation and actions remain the same
     private var isValid: Bool {
         !formData.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -124,7 +127,7 @@ struct HabitFormView: View {
     }
 }
 
-// Updated FormData structure
+// FormData remains the same
 private struct FormData {
     var name = ""
     var desc = ""
@@ -139,7 +142,7 @@ private struct FormData {
         self.name = habit.name
         self.desc = habit.desc
         self.color = Color(hex: habit.color)
-        if case .multipleTimesPerDay(let count) = habit.type {
+        if case let .multipleTimesPerDay(count) = habit.type {
             self.isMultiplePerDay = true
             self.targetCount = count
         }
@@ -167,3 +170,4 @@ private struct FormData {
     }
 }
 
+// End of file. No additional code.

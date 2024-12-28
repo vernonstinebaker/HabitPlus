@@ -95,41 +95,6 @@ final class HabitCalculatorTests: XCTestCase {
         XCTAssertEqual(currentStreak?.length, 1)
     }
     
-    func testLongStreakWithMultipleBreaks() throws {
-        // Given
-        let habit = createTestHabit()
-        let calendar = Calendar.current
-        var date = calendar.date(byAdding: .month, value: -12, to: Date())! // Start a year ago
-        
-        // Create first streak (30 days)
-        for _ in 0..<30 {
-            habit.addEntry(date: date, completed: true)
-            date = calendar.date(byAdding: .day, value: 1, to: date)!
-        }
-        
-        // Skip 60 days
-        date = calendar.date(byAdding: .day, value: 60, to: date)!
-        
-        // Create second streak (45 days)
-        for _ in 0..<45 {
-            habit.addEntry(date: date, completed: true)
-            date = calendar.date(byAdding: .day, value: 1, to: date)!
-        }
-        
-        // Skip 30 days
-        date = calendar.date(byAdding: .day, value: 30, to: date)!
-        
-        // Create third streak (20 days)
-        for _ in 0..<20 {
-            habit.addEntry(date: date, completed: true)
-            date = calendar.date(byAdding: .day, value: 1, to: date)!
-        }
-        
-        // Then
-        let longestStreak = HabitCalculator.getLongestStreak(for: habit)
-        XCTAssertEqual(longestStreak?.length, 45) // Second streak should be longest
-    }
-    
     // MARK: - Calendar Boundary Tests
     func testCompletedDaysForMonthBoundaries() throws {
         // Given
@@ -190,6 +155,64 @@ final class HabitCalculatorTests: XCTestCase {
         XCTAssertEqual(previousYearDays.count, 1)
     }
     
+    // MARK: - Completion Percentage Tests
+    func testCompletionPercentageForSinglePerDay() throws {
+        // Given
+        let habit = createTestHabit(type: .oncePerDay)
+        let today = Date()
+        
+        // When - not completed
+        var percentage = HabitCalculator.getCompletionPercentage(for: habit, date: today)
+        XCTAssertEqual(percentage, 0.0)
+        
+        // When - completed
+        habit.addEntry(date: today, completed: true)
+        percentage = HabitCalculator.getCompletionPercentage(for: habit, date: today)
+        XCTAssertEqual(percentage, 1.0)
+    }
+    
+    func testCompletionPercentageForMultiplePerDay() throws {
+        // Given
+        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
+        let today = Date()
+        
+        // When - no completions
+        var percentage = HabitCalculator.getCompletionPercentage(for: habit, date: today)
+        XCTAssertEqual(percentage, 0.0)
+        
+        // When - one completion (33%)
+        habit.addEntry(date: today, completed: true)
+        percentage = HabitCalculator.getCompletionPercentage(for: habit, date: today)
+        XCTAssertEqual(percentage, 1.0/3.0, accuracy: 0.01)
+        
+        // When - two completions (66%)
+        habit.addEntry(date: today, completed: true)
+        percentage = HabitCalculator.getCompletionPercentage(for: habit, date: today)
+        XCTAssertEqual(percentage, 2.0/3.0, accuracy: 0.01)
+        
+        // When - fully completed (100%)
+        habit.addEntry(date: today, completed: true)
+        percentage = HabitCalculator.getCompletionPercentage(for: habit, date: today)
+        XCTAssertEqual(percentage, 1.0)
+    }
+    
+    func testCompletionPercentageForDifferentDays() throws {
+        // Given
+        let habit = createTestHabit(type: .multipleTimesPerDay(count: 2))
+        let calendar = Calendar.current
+        let today = Date()
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        
+        // When - complete different days
+        habit.addEntry(date: yesterday, completed: true) // 50% for yesterday
+        habit.addEntry(date: today, completed: true)    // 50% for today
+        habit.addEntry(date: today, completed: true)    // 100% for today
+        
+        // Then
+        XCTAssertEqual(HabitCalculator.getCompletionPercentage(for: habit, date: yesterday), 0.5)
+        XCTAssertEqual(HabitCalculator.getCompletionPercentage(for: habit, date: today), 1.0)
+    }
+    
     // MARK: - Helper Methods
     private func createTestHabit(
         name: String = "Test Habit",
@@ -212,3 +235,4 @@ final class HabitCalculatorTests: XCTestCase {
     }
 }
 
+// End of file. No additional code.

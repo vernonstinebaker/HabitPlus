@@ -1,3 +1,4 @@
+// Your imports
 import SwiftUI
 
 struct MonthGridView: View {
@@ -13,8 +14,8 @@ struct MonthGridView: View {
     private let cellSize: CGFloat = 14
     private let cellSpacing: CGFloat = 1
     
+    // Body remains the same
     var body: some View {
-        // Previous view structure remains the same
         NavigationLink(destination: MonthDetailView(habit: habit, year: year, month: month)) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(monthName)
@@ -83,19 +84,26 @@ struct MonthGridView: View {
         return calendar.range(of: .day, in: .month, for: date)?.count ?? 0
     }
     
-    // Update dayView to use HabitCalculator
+    // Update dayView to show day number centered inside the completion box
     private func dayView(for day: Int) -> some View {
         let date = calendar.date(from: DateComponents(year: year, month: month, day: day))!
-        let isCompleted = HabitCalculator.getCompletedDaysForMonth(for: habit, year: year, month: month)
-            .contains(where: { calendar.isDate($0, inSameDayAs: date) })
+        let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
         
-        return RoundedRectangle(cornerRadius: 3)
-            .fill(isCompleted ? Color(hex: habit.color) : Color.clear)
-            .frame(width: cellSize, height: cellSize)
+        return RoundedRectangle(cornerRadius: 2)
+            .fill(Color(hex: habit.color).opacity(completionPercentage))
+            .frame(width: cellSize - 2, height: cellSize - 2)
             .overlay(
-                RoundedRectangle(cornerRadius: 3)
-                    .strokeBorder(Color.secondary.opacity(0.3), lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: 2)
+                    .strokeBorder(Color(hex: habit.color),
+                                lineWidth: completionPercentage == 0 ? 0.5 : 0)
             )
+            .overlay(
+                Text("\(day)")
+                    .font(.system(size: 6))
+                    .foregroundStyle(completionPercentage > 0.5 ? .white : .secondary)
+            )
+            .frame(width: cellSize, height: cellSize)
     }
 }
 
+// End of file. No additional code.

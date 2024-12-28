@@ -1,8 +1,8 @@
-// Imports remain the same
+// Your imports remain the same
 import Foundation
 
 struct HabitCalculator {
-    // Get longest streak considering only consecutive days
+    // Previous methods remain the same until getCompletionPercentage
     static func getLongestStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
         let calendar = Calendar.current
         let sortedHistory = habit.history
@@ -46,7 +46,6 @@ struct HabitCalculator {
         return (start: longestStart, end: longestEnd, length: longestLength)
     }
     
-    // Get current streak considering only consecutive days
     static func getCurrentStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -59,7 +58,6 @@ struct HabitCalculator {
         
         guard !sortedHistory.isEmpty else { return nil }
         
-        // Check if streak is current (today or yesterday)
         let mostRecent = sortedHistory[0]
         guard calendar.isDate(mostRecent, inSameDayAs: today) ||
               calendar.isDate(mostRecent, inSameDayAs: yesterday) else {
@@ -87,7 +85,6 @@ struct HabitCalculator {
         return (start: streakStart, end: streakEnd, length: streakLength)
     }
     
-    // Calendar methods remain the same
     static func getCompletedDaysForMonth(for habit: Habit, year: Int, month: Int) -> [Date] {
         let calendar = Calendar.current
         let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1))!
@@ -107,4 +104,27 @@ struct HabitCalculator {
             .filter { $0.completed && $0.date >= startDate && $0.date < endDate }
             .map { $0.date }
     }
+    
+    // Update completion percentage calculation
+    static func getCompletionPercentage(for habit: Habit, date: Date) -> Double {
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: date)
+        
+        if case let .multipleTimesPerDay(target) = habit.type {
+            let completions = habit.history
+                .filter { calendar.isDate($0.date, inSameDayAs: startOfDay) }
+            
+            let totalCompletions = completions.reduce(0) { sum, entry in
+                entry.completed ? sum + 1 : sum
+            }
+            
+            return min(Double(totalCompletions) / Double(target), 1.0)
+        } else {
+            let isCompleted = habit.history
+                .contains { calendar.isDate($0.date, inSameDayAs: startOfDay) && $0.completed }
+            return isCompleted ? 1.0 : 0.0
+        }
+    }
 }
+
+// End of file. No additional code.

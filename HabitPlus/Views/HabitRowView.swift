@@ -11,6 +11,7 @@ struct HabitRowView: View {
     let date: Date
 
     var body: some View {
+        // Use NavigationLink for the whole row but maintain swipe functionality
         NavigationLink(destination: HabitOverviewView(habit: habit)) {
             HStack(spacing: 16) {
                 Text(habit.name)
@@ -33,10 +34,16 @@ struct HabitRowView: View {
                             .disabled(getCompletedCount() == 0)
                             .simultaneousGesture(TapGesture().onEnded { })
                             
-                            // Counter indicator
+                            // Counter indicator with percentage-based opacity
                             RoundedRectangle(cornerRadius: 5)
-                                .fill(Color(hex: habit.color).opacity(0.2))
+                                .fill(Color(hex: habit.color))
+                                .opacity(Double(getCompletedCount()) / Double(target))
                                 .frame(width: 40, height: 40)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 5)
+                                        .strokeBorder(Color(hex: habit.color),
+                                                    lineWidth: getCompletedCount() == 0 ? 0.5 : 0)
+                                )
                                 .overlay(
                                     Text("\(getCompletedCount())/\(target)")
                                         .font(.subheadline)
@@ -87,8 +94,6 @@ struct HabitRowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .id("habit_cell_\(habit.name)")
-        .accessibilityIdentifier("habit_cell_\(habit.name)")
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
                 deleteHabit()
@@ -106,6 +111,8 @@ struct HabitRowView: View {
             HabitFormView(habit: habit)
         }
         .errorAlert(errorHandler: errorHandler)
+        .id("habit_cell_\(habit.name)")
+        .accessibilityIdentifier("habit_cell_\(habit.name)")
     }
     
     // Helper methods to handle completions
@@ -176,3 +183,4 @@ struct HabitRowView: View {
     }
 }
 
+// End of file. No additional code.

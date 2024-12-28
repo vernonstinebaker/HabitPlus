@@ -1,7 +1,8 @@
+// Your imports
 import SwiftUI
 
 struct MonthDetailView: View {
-    // Properties remain the same
+    // Properties
     let habit: Habit
     @State private var selectedYear: Int
     @State private var selectedMonth: Int
@@ -9,7 +10,7 @@ struct MonthDetailView: View {
     private let calendar = Calendar.current
     private let weekdaySymbols = Calendar.current.shortWeekdaySymbols
     
-    // Init remains the same
+    // Init
     init(habit: Habit, year: Int, month: Int) {
         self.habit = habit
         _selectedYear = State(initialValue: year)
@@ -19,7 +20,7 @@ struct MonthDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Year and month navigation remains the same
+                // Year and month navigation
                 HStack {
                     Button(action: { navigateMonth(forward: false) }) {
                         Image(systemName: "chevron.left")
@@ -81,7 +82,7 @@ struct MonthDetailView: View {
                 .background(Color.secondary.opacity(0.1))
                 .cornerRadius(12)
                 
-                // Calendar grid remains the same
+                // Calendar grid
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {
                     ForEach(weekdaySymbols, id: \.self) { symbol in
                         Text(symbol)
@@ -105,7 +106,7 @@ struct MonthDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
     
-    // Helper methods
+    // Helper methods remain the same
     private func calculateMaxSequence(from dates: [Date]) -> Int {
         let calendar = Calendar.current
         let sortedDates = dates.sorted()
@@ -127,7 +128,6 @@ struct MonthDetailView: View {
         return maxSequence
     }
     
-    // Rest of helper methods remain the same
     private func navigateMonth(forward: Bool) {
         let calendar = Calendar.current
         let currentComponents = DateComponents(year: selectedYear, month: selectedMonth)
@@ -161,24 +161,40 @@ struct MonthDetailView: View {
         return calendar.range(of: .day, in: .month, for: date)?.count ?? 0
     }
     
+    // Update dayView to show completion count for multiple-times-per-day habits
     private func dayView(for day: Int) -> some View {
         let date = calendar.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: day))!
-        let completedDays = HabitCalculator.getCompletedDaysForMonth(for: habit, year: selectedYear, month: selectedMonth)
-        let isCompleted = completedDays.contains(where: { Calendar.current.isDate($0, inSameDayAs: date) })
+        let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
+        let completedCount = habit.history.filter {
+            calendar.isDate($0.date, inSameDayAs: date) &&
+            $0.completed
+        }.count
         
-        return ZStack {
+        return VStack(spacing: 1) {
+            // Date number at the top
+            Text("\(day)")
+                .font(.system(size: 10))
+                .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
+            
+            if case let .multipleTimesPerDay(target) = habit.type {
+                // Show completion count for multiple times per day habits
+                Text("\(completedCount)/\(target)")
+                    .font(.system(size: 8))
+                    .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
             RoundedRectangle(cornerRadius: 4)
-                .fill(isCompleted ? Color(hex: habit.color) : Color.clear)
+                .fill(Color(hex: habit.color).opacity(completionPercentage))
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Color.secondary.opacity(0.3), lineWidth: 0.5)
+                        .strokeBorder(Color(hex: habit.color),
+                                    lineWidth: completionPercentage == 0 ? 0.5 : 0)
                 )
-            
-            Text("\(day)")
-                .font(.system(size: 12))
-                .foregroundStyle(isCompleted ? .white.opacity(0.8) : .secondary)
-        }
+        )
         .aspectRatio(1, contentMode: .fit)
     }
 }
 
+// End of file. No additional code.
