@@ -1,7 +1,9 @@
+// Your imports remain the same
 import SwiftUI
 import SwiftData
 
 struct HabitRowView: View {
+    // Properties remain the same
     @Bindable var habit: Habit
     @Environment(\.modelContext) private var modelContext
     @StateObject private var errorHandler = ErrorHandler()
@@ -17,7 +19,7 @@ struct HabitRowView: View {
                     .layoutPriority(1)
                 
                 Group {
-                    if habit.type == .multiplePerDay {
+                    if case let .multipleTimesPerDay(target) = habit.type {
                         HStack(spacing: 8) {
                             // Decrement button
                             Button {
@@ -28,7 +30,7 @@ struct HabitRowView: View {
                                     .foregroundColor(.blue)
                             }
                             .buttonStyle(.plain)
-                            .disabled(habit.completionCountForDate(date) == 0)
+                            .disabled(getCompletedCount() == 0)
                             .simultaneousGesture(TapGesture().onEnded { })
                             
                             // Counter indicator
@@ -36,7 +38,7 @@ struct HabitRowView: View {
                                 .fill(Color(hex: habit.color).opacity(0.2))
                                 .frame(width: 40, height: 40)
                                 .overlay(
-                                    Text("\(habit.completionCountForDate(date))/\(habit.targetPerDay)")
+                                    Text("\(getCompletedCount())/\(target)")
                                         .font(.subheadline)
                                         .foregroundColor(.primary)
                                 )
@@ -50,10 +52,10 @@ struct HabitRowView: View {
                                     .foregroundColor(.blue)
                             }
                             .buttonStyle(.plain)
-                            .disabled(habit.completionCountForDate(date) >= habit.targetPerDay)
+                            .disabled(getCompletedCount() >= target)
                             .simultaneousGesture(TapGesture().onEnded { })
                         }
-                        .padding(.trailing, 32) // Increased padding for navigation chevron
+                        .padding(.trailing, 32)
                     } else {
                         HStack {
                             Spacer()
@@ -62,10 +64,10 @@ struct HabitRowView: View {
                             } label: {
                                 RoundedRectangle(cornerRadius: 5)
                                     .fill(Color(hex: habit.color))
-                                    .opacity(habit.completionCountForDate(date) > 0 ? 1.0 : 0.3)
+                                    .opacity(isCompletedForToday() ? 1.0 : 0.3)
                                     .frame(width: 40, height: 40)
                                     .overlay {
-                                        if habit.completionCountForDate(date) > 0 {
+                                        if isCompletedForToday() {
                                             Image(systemName: "checkmark")
                                                 .foregroundStyle(.white)
                                                 .symbolEffect(.bounce)
@@ -106,26 +108,59 @@ struct HabitRowView: View {
         .errorAlert(errorHandler: errorHandler)
     }
     
+    // Helper methods to handle completions
+    private func getCompletedCount() -> Int {
+        // Get completions for the current date
+        return habit.history.filter {
+            Calendar.current.isDate($0.date, inSameDayAs: date) &&
+            $0.completed
+        }.count
+    }
+    
+    private func isCompletedForToday() -> Bool {
+        // Check if there's a completed entry for today
+        return habit.history.contains {
+            Calendar.current.isDate($0.date, inSameDayAs: date) &&
+            $0.completed
+        }
+    }
+    
     private func toggleCompletion() {
-        let currentCount = habit.completionCountForDate(date)
-        let newCount = currentCount > 0 ? 0 : 1
-        updateCompletion(to: newCount)
+        do {
+            // Create a new entry with opposite completion status
+            let newEntry = HabitEntry(date: date, completed: !isCompletedForToday())
+            habit.history.append(newEntry)
+            try modelContext.save()
+        } catch {
+            errorHandler.show(error)
+        }
     }
     
     private func incrementCompletion() {
-        let currentCount = habit.completionCountForDate(date)
-        updateCompletion(to: min(currentCount + 1, habit.targetPerDay))
+        guard case let .multipleTimesPerDay(target) = habit.type,
+              getCompletedCount() < target else { return }
+        do {
+            // Add a new completed entry
+            let newEntry = HabitEntry(date: date, completed: true)
+            habit.history.append(newEntry)
+            try modelContext.save()
+        } catch {
+            errorHandler.show(error)
+        }
     }
     
     private func decrementCompletion() {
-        let currentCount = habit.completionCountForDate(date)
-        updateCompletion(to: max(currentCount - 1, 0))
-    }
-    
-    private func updateCompletion(to newCount: Int) {
+        guard case .multipleTimesPerDay = habit.type,
+              getCompletedCount() > 0 else { return }
         do {
-            try habit.updateCompletionForDate(date, count: newCount)
-            try modelContext.save()
+            // Remove one completed entry for today
+            if let lastCompletedIndex = habit.history.lastIndex(where: {
+                Calendar.current.isDate($0.date, inSameDayAs: date) &&
+                $0.completed
+            }) {
+                habit.history.remove(at: lastCompletedIndex)
+                try modelContext.save()
+            }
         } catch {
             errorHandler.show(error)
         }
@@ -133,10 +168,11 @@ struct HabitRowView: View {
     
     private func deleteHabit() {
         do {
-            habit.deletionDate = date
+            modelContext.delete(habit)
             try modelContext.save()
         } catch {
             errorHandler.show(error)
         }
     }
 }
+

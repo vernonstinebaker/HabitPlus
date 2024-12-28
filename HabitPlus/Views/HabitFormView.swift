@@ -1,8 +1,9 @@
+// Your imports remain the same
 import SwiftUI
 import SwiftData
 
 struct HabitFormView: View {
-    // Environment properties
+    // Environment properties remain the same
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     
@@ -10,11 +11,11 @@ struct HabitFormView: View {
     @StateObject private var errorHandler = ErrorHandler()
     @State private var formData = FormData()
     
-    // View properties
+    // View properties remain the same
     private let habit: Habit?
     private let isEditing: Bool
     
-    // Initialization
+    // Init methods remain the same
     init() {
         self.habit = nil
         self.isEditing = false
@@ -28,16 +29,14 @@ struct HabitFormView: View {
     
     var body: some View {
         NavigationView {
-            // Form content
             Form {
                 basicInfoSection
                 configurationSection
-                if formData.type == .multiplePerDay {
+                if formData.isMultiplePerDay {
                     targetSection
                 }
                 additionalOptionsSection
             }
-            // Navigation styling
             .navigationTitle(isEditing ? "Edit Habit" : "Add Habit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -60,20 +59,15 @@ struct HabitFormView: View {
     
     private var configurationSection: some View {
         Section("Configuration") {
-            Picker("Type", selection: $formData.type) {
-                ForEach(HabitType.allCases, id: \.self) { type in
-                    Text(type.rawValue)
-                        .tag(type)
-                }
-            }
+            Toggle("Multiple times per day", isOn: $formData.isMultiplePerDay)
         }
     }
     
     private var targetSection: some View {
         Section("Daily Target") {
             Stepper(
-                "Target per day: \(formData.targetPerDay)",
-                value: $formData.targetPerDay,
+                "Target per day: \(formData.targetCount)",
+                value: $formData.targetCount,
                 in: 1...10
             )
         }
@@ -85,7 +79,7 @@ struct HabitFormView: View {
         }
     }
     
-    // Toolbar content
+    // Toolbar content remains the same
     private var toolbarButtons: some ToolbarContent {
         Group {
             ToolbarItem(placement: .confirmationAction) {
@@ -102,12 +96,11 @@ struct HabitFormView: View {
         }
     }
     
-    // Validation
+    // Validation and actions remain the same
     private var isValid: Bool {
         !formData.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
-    // Actions
     private func saveHabit() {
         do {
             if let existingHabit = habit {
@@ -131,36 +124,36 @@ struct HabitFormView: View {
     }
 }
 
-// Form data model
+// Updated FormData structure
 private struct FormData {
-    // Default values
     var name = ""
     var desc = ""
     var color = Color.blue
-    var type = HabitType.oncePerDay
-    var targetPerDay = 1
+    var isMultiplePerDay = false
+    var targetCount = 1
     var allowsNote = false
     
-    // Initialization
     init() {}
     
     init(from habit: Habit) {
         self.name = habit.name
         self.desc = habit.desc
         self.color = Color(hex: habit.color)
-        self.type = habit.type
-        self.targetPerDay = habit.targetPerDay
+        if case .multipleTimesPerDay(let count) = habit.type {
+            self.isMultiplePerDay = true
+            self.targetCount = count
+        }
         self.allowsNote = habit.allowsNote
     }
     
-    // Habit creation/update methods
     func createNewHabit() -> Habit {
-        Habit(
+        let type: HabitType = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
+        return Habit(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             desc: desc.trimmingCharacters(in: .whitespacesAndNewlines),
             color: color,
             type: type,
-            targetPerDay: targetPerDay,
+            targetPerDay: targetCount,
             allowsNote: allowsNote
         )
     }
@@ -169,8 +162,8 @@ private struct FormData {
         habit.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         habit.desc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
         habit.color = color.toHex() ?? "#000000"
-        habit.type = type
-        habit.targetPerDay = targetPerDay
+        habit.type = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
         habit.allowsNote = allowsNote
     }
 }
+

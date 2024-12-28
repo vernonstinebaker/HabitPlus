@@ -1,9 +1,11 @@
 import SwiftUI
 
 struct HabitOverviewView: View {
+    // MARK: - Properties
     let habit: Habit
     @State private var selectedYear: Int
     
+    // MARK: - Initialization
     init(habit: Habit) {
         self.habit = habit
         let calendar = Calendar.current
@@ -11,6 +13,7 @@ struct HabitOverviewView: View {
         _selectedYear = State(initialValue: currentYear)
     }
     
+    // MARK: - Body
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
@@ -30,10 +33,10 @@ struct HabitOverviewView: View {
                 }
                 .padding(.top, 8)
                 
-                // Quarter spacing remains at 4, month spacing increased to 6
-                VStack(spacing: 4) {  // Quarter spacing unchanged
+                // Monthly grid for entire year, arranged by quarters
+                VStack(spacing: 4) {
                     ForEach(0..<4) { quarterIndex in
-                        HStack(spacing: 6) {  // Increased spacing between months
+                        HStack(spacing: 6) {
                             ForEach(1...3, id: \.self) { monthOffset in
                                 let month = quarterIndex * 3 + monthOffset
                                 MonthGridView(habit: habit, year: selectedYear, month: month)
@@ -44,11 +47,11 @@ struct HabitOverviewView: View {
                 }
                 .padding(.horizontal, 2)
                 
-                // Streak information
+                // Overall streak information
                 VStack(spacing: 12) {
                     HStack(spacing: 40) {
                         VStack(spacing: 4) {
-                            Text("\(habit.calculateCurrentStreak())")
+                            Text("\(habit.currentStreak)")
                                 .font(.title)
                                 .fontWeight(.bold)
                             Text("Current Streak")
@@ -75,36 +78,4 @@ struct HabitOverviewView: View {
     }
 }
 
-// Extension remains unchanged
-extension Habit {
-    func calculateCurrentStreak() -> Int {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        
-        let completedDates = completions
-            .filter { $0.count >= targetPerDay }
-            .map { calendar.startOfDay(for: $0.date) }
-            .sorted(by: >)
-        
-        guard !completedDates.isEmpty else { return 0 }
-        
-        let lastCompletedDate = completedDates[0]
-        let daysSinceLastCompletion = calendar.dateComponents([.day], from: lastCompletedDate, to: today).day ?? 0
-        
-        if daysSinceLastCompletion > 1 { return 0 }
-        
-        var streak = 1
-        var previousDate = calendar.date(byAdding: .day, value: -1, to: lastCompletedDate)!
-        
-        for date in completedDates.dropFirst() {
-            if calendar.isDate(date, inSameDayAs: previousDate) {
-                streak += 1
-                previousDate = calendar.date(byAdding: .day, value: -1, to: date)!
-            } else {
-                break
-            }
-        }
-        
-        return streak
-    }
-}
+// End of file. No additional code.

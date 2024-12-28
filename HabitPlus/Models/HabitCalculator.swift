@@ -1,86 +1,93 @@
+// Imports remain the same
 import Foundation
 
 struct HabitCalculator {
+    // Get longest streak considering only consecutive days
     static func getLongestStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
-        let sortedHistory = habit.history.sorted { $0.date < $1.date }
-        var longestStreakStart: Date?
-        var longestStreakEnd: Date?
-        var currentStreakStart: Date?
-        var currentStreakEnd: Date?
-        var currentStreakLength = 0
-        var maxStreakLength = 0
+        let calendar = Calendar.current
+        let sortedHistory = habit.history
+            .filter { $0.completed }
+            .map { calendar.startOfDay(for: $0.date) }
+            .sorted()
         
-        for entry in sortedHistory {
-            if entry.completed {
-                if currentStreakStart == nil {
-                    currentStreakStart = entry.date
+        guard !sortedHistory.isEmpty else { return nil }
+        
+        var longestStart = sortedHistory[0]
+        var longestEnd = sortedHistory[0]
+        var longestLength = 1
+        
+        var currentStart = sortedHistory[0]
+        var currentLength = 1
+        
+        // Iterate through sorted dates to find consecutive sequences
+        for i in 1..<sortedHistory.count {
+            let currentDate = sortedHistory[i]
+            let previousDate = sortedHistory[i-1]
+            
+            // Check if dates are consecutive
+            if let nextDay = calendar.date(byAdding: .day, value: 1, to: previousDate),
+               calendar.isDate(currentDate, inSameDayAs: nextDay) {
+                // Part of current streak
+                currentLength += 1
+                
+                // Update longest if current is longer
+                if currentLength > longestLength {
+                    longestLength = currentLength
+                    longestStart = currentStart
+                    longestEnd = currentDate
                 }
-                currentStreakEnd = entry.date
-                currentStreakLength += 1
             } else {
-                if currentStreakLength > maxStreakLength {
-                    maxStreakLength = currentStreakLength
-                    longestStreakStart = currentStreakStart
-                    longestStreakEnd = currentStreakEnd
-                }
-                currentStreakStart = nil
-                currentStreakEnd = nil
-                currentStreakLength = 0
+                // Start new streak
+                currentStart = currentDate
+                currentLength = 1
             }
         }
         
-        // Check the last streak
-        if currentStreakLength > maxStreakLength {
-            maxStreakLength = currentStreakLength
-            longestStreakStart = currentStreakStart
-            longestStreakEnd = currentStreakEnd
-        }
+        return (start: longestStart, end: longestEnd, length: longestLength)
+    }
+    
+    // Get current streak considering only consecutive days
+    static func getCurrentStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
         
-        guard let start = longestStreakStart, let end = longestStreakEnd else {
+        let sortedHistory = habit.history
+            .filter { $0.completed }
+            .map { calendar.startOfDay(for: $0.date) }
+            .sorted(by: >)
+        
+        guard !sortedHistory.isEmpty else { return nil }
+        
+        // Check if streak is current (today or yesterday)
+        let mostRecent = sortedHistory[0]
+        guard calendar.isDate(mostRecent, inSameDayAs: today) ||
+              calendar.isDate(mostRecent, inSameDayAs: yesterday) else {
             return nil
         }
         
-        return (start: start, end: end, length: maxStreakLength)
-    }
-    
-    static func getCurrentStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
-        let sortedHistory = habit.history.sorted { $0.date > $1.date }
-        var currentStreakStart: Date?
-        var currentStreakEnd: Date?
-        var currentStreakLength = 0
+        let streakEnd = mostRecent
+        var streakStart = mostRecent
+        var streakLength = 1
         
-        // Check if today's habit is completed
-        let today = Calendar.current.startOfDay(for: Date())
-        if let todayEntry = sortedHistory.first(where: { Calendar.current.isDate($0.date, inSameDayAs: today) }), todayEntry.completed {
-            currentStreakStart = today
-            currentStreakEnd = today
-            currentStreakLength = 1
-        } else {
-            // Start from yesterday
-            let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
-            currentStreakStart = yesterday
-            currentStreakEnd = yesterday
-            currentStreakLength = 0
-        }
-        
-        // Traverse backward to find the streak
-        for entry in sortedHistory {
-            let entryDate = Calendar.current.startOfDay(for: entry.date)
-            if entryDate < currentStreakStart! && entry.completed {
-                currentStreakStart = entryDate
-                currentStreakLength += 1
-            } else if entryDate < currentStreakStart! && !entry.completed {
+        // Find consecutive days working backwards
+        for i in 1..<sortedHistory.count {
+            let currentDate = sortedHistory[i]
+            let previousDate = sortedHistory[i-1]
+            
+            if let previousDay = calendar.date(byAdding: .day, value: -1, to: previousDate),
+               calendar.isDate(currentDate, inSameDayAs: previousDay) {
+                streakLength += 1
+                streakStart = currentDate
+            } else {
                 break
             }
         }
         
-        guard currentStreakLength > 0 else {
-            return nil
-        }
-        
-        return (start: currentStreakStart!, end: currentStreakEnd!, length: currentStreakLength)
+        return (start: streakStart, end: streakEnd, length: streakLength)
     }
     
+    // Calendar methods remain the same
     static func getCompletedDaysForMonth(for habit: Habit, year: Int, month: Int) -> [Date] {
         let calendar = Calendar.current
         let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1))!

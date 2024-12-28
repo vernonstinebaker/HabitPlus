@@ -1,12 +1,13 @@
+// Your imports remain the same
 import SwiftUI
 import SwiftData
 
 @main
 struct HabitPlusApp: App {
-    // MARK: - Properties
+    // MARK: - Properties remain the same
     let container: ModelContainer
     
-    // MARK: - Initialization
+    // MARK: - Initialization remains the same
     init() {
         // Configure schema
         let schema = Schema([Habit.self])
@@ -32,7 +33,7 @@ struct HabitPlusApp: App {
     }
 }
 
-// MARK: - Preview Helper
+// MARK: - Preview Helper remains the same
 #if DEBUG
 @MainActor
 let previewContainer: ModelContainer = {

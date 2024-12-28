@@ -1,16 +1,20 @@
+// Your imports remain the same
 import SwiftUI
 import SwiftData
 
+// Remove private access level to allow initialization
 struct CalendarView: View {
-    // Environment & State
-    @Query(filter: #Predicate<Habit> { habit in
-        habit.deletionDate == nil
-    }, sort: [SortDescriptor(\.name)])
-    private var habits: [Habit]
+    // Break up the Query and specify the key path type explicitly
+    @Query(
+        sort: [SortDescriptor<Habit>(\.name, order: .forward)]
+    )
+    var habits: [Habit]
     
+    // State properties remain the same
     @State private var selectedDate = Self.defaultDate
     @StateObject private var errorHandler = ErrorHandler()
     
+    // Static property remains the same
     private static var defaultDate: Date {
         Calendar.current.startOfDay(for: .now)
     }
@@ -26,6 +30,7 @@ struct CalendarView: View {
         }
     }
     
+    // Body remains the same
     var body: some View {
         VStack(spacing: 0) {
             DatePicker(
@@ -49,7 +54,7 @@ struct CalendarView: View {
     }
 }
 
-// Sub-view for habit list
+// Sub-view for habit list remains the same
 struct CalendarHabitList: View {
     let habits: [Habit]
     let selectedDate: Date
@@ -75,9 +80,11 @@ struct CalendarHabitList: View {
     }
 }
 
+// Preview remains the same
 #Preview {
     NavigationStack {
         CalendarView()
     }
     .modelContainer(for: Habit.self, inMemory: true)
 }
+

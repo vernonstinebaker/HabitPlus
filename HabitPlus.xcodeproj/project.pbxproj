@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		3D65F77A2D15598200CA48E1 /* HabitPlusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */; };
+		3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */; };
 		3DD4997B2C3BBBED00174974 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997A2C3BBBED00174974 /* Assets.xcassets */; };
 		3DD4997E2C3BBBED00174974 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997D2C3BBBED00174974 /* Preview Assets.xcassets */; };
 		3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499872C3BBBED00174974 /* HabitPlusTests.swift */; };
@@ -33,6 +34,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCalculatorTests.swift; sourceTree = "<group>"; };
 		3DD499712C3BBBEB00174974 /* HabitPlus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HabitPlus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusApp.swift; sourceTree = "<group>"; };
 		3DD4997A2C3BBBED00174974 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -56,6 +58,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Habit.swift,
+				HabitCalculator.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};
@@ -68,6 +71,7 @@
 				HabitFormView.swift,
 				HabitOverviewView.swift,
 				HabitRowView.swift,
+				MonthDetailView.swift,
 				MonthGridView.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
@@ -150,6 +154,7 @@
 			isa = PBXGroup;
 			children = (
 				3DD499872C3BBBED00174974 /* HabitPlusTests.swift */,
+				3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */,
 				3DD4D07D2D1E7662000A8DD0 /* ColorExtensionTests.swift */,
 			);
 			path = HabitPlusTests;
@@ -302,6 +307,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */,
+				3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */,
 				3DD4D07E2D1E7662000A8DD0 /* ColorExtensionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
