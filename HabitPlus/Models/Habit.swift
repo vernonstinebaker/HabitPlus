@@ -20,14 +20,14 @@ final class Habit {
         HabitCalculator.getLongestStreak(for: self)?.length ?? 0
     }
     
-    init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool) {
+    init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool, creationDate: Date = Date()) {
         self.name = name
         self.desc = desc
         self.color = color.toHex() ?? "#000000"
         self.type = type
         self.allowsNote = allowsNote
         self.history = []
-        self.creationDate = Date()
+        self.creationDate = creationDate
     }
     
     func addEntry(date: Date, completed: Bool) {

@@ -1,9 +1,7 @@
-// Your imports remain the same
 import SwiftUI
 import SwiftData
 
 struct HabitRowView: View {
-    // Properties remain the same
     @Bindable var habit: Habit
     @Environment(\.modelContext) private var modelContext
     @StateObject private var errorHandler = ErrorHandler()
@@ -11,7 +9,6 @@ struct HabitRowView: View {
     let date: Date
 
     var body: some View {
-        // Use NavigationLink for the whole row but maintain swipe functionality
         NavigationLink(destination: HabitOverviewView(habit: habit)) {
             HStack(spacing: 16) {
                 Text(habit.name)
@@ -22,7 +19,6 @@ struct HabitRowView: View {
                 Group {
                     if case let .multipleTimesPerDay(target) = habit.type {
                         HStack(spacing: 8) {
-                            // Decrement button with accessibility
                             Button {
                                 decrementCompletion()
                             } label: {
@@ -31,11 +27,10 @@ struct HabitRowView: View {
                                     .foregroundColor(.blue)
                             }
                             .buttonStyle(.plain)
-                            .disabled(getCompletedCount() == 0)
+                            .disabled(getCompletedCount() == 0 || isFutureDate())
                             .simultaneousGesture(TapGesture().onEnded { })
                             .accessibility(identifier: "minus.circle")
                             
-                            // Counter indicator with percentage-based opacity
                             RoundedRectangle(cornerRadius: 5)
                                 .fill(Color(hex: habit.color))
                                 .opacity(Double(getCompletedCount()) / Double(target))
@@ -51,7 +46,6 @@ struct HabitRowView: View {
                                         .foregroundColor(.primary)
                                 )
                             
-                            // Increment button with accessibility
                             Button {
                                 incrementCompletion()
                             } label: {
@@ -60,7 +54,7 @@ struct HabitRowView: View {
                                     .foregroundColor(.blue)
                             }
                             .buttonStyle(.plain)
-                            .disabled(getCompletedCount() >= target)
+                            .disabled(getCompletedCount() >= target || isFutureDate())
                             .simultaneousGesture(TapGesture().onEnded { })
                             .accessibility(identifier: "plus.circle")
                         }
@@ -84,6 +78,7 @@ struct HabitRowView: View {
                                     }
                             }
                             .buttonStyle(.plain)
+                            .disabled(isFutureDate())
                             .simultaneousGesture(TapGesture().onEnded { })
                             Spacer()
                         }
@@ -95,7 +90,6 @@ struct HabitRowView: View {
             }
             .contentShape(Rectangle())
         }
-        // Rest of the view modifiers remain the same
         .buttonStyle(.plain)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
@@ -118,19 +112,22 @@ struct HabitRowView: View {
         .accessibilityIdentifier("habit_cell_\(habit.name)")
     }
 
-    // Helper methods remain exactly the same
     private func getCompletedCount() -> Int {
-        return habit.history.filter {
-            Calendar.current.isDate($0.date, inSameDayAs: date) &&
-            $0.completed
+        return habit.history.filter { entry in
+            Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+            entry.completed
         }.count
     }
     
     private func isCompletedForToday() -> Bool {
-        return habit.history.contains {
-            Calendar.current.isDate($0.date, inSameDayAs: date) &&
-            $0.completed
+        return habit.history.contains { entry in
+            Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+            entry.completed
         }
+    }
+    
+    private func isFutureDate() -> Bool {
+        return date > Date()
     }
     
     private func toggleCompletion() {
@@ -159,9 +156,9 @@ struct HabitRowView: View {
         guard case .multipleTimesPerDay = habit.type,
               getCompletedCount() > 0 else { return }
         do {
-            if let lastCompletedIndex = habit.history.lastIndex(where: {
-                Calendar.current.isDate($0.date, inSameDayAs: date) &&
-                $0.completed
+            if let lastCompletedIndex = habit.history.lastIndex(where: { entry in
+                Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+                entry.completed
             }) {
                 habit.history.remove(at: lastCompletedIndex)
                 try modelContext.save()
@@ -180,5 +177,3 @@ struct HabitRowView: View {
         }
     }
 }
-
-// End of file. No additional code.

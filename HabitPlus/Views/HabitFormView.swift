@@ -11,15 +11,18 @@ struct HabitFormView: View {
     
     private let habit: Habit?
     private let isEditing: Bool
+    private let startDate: Date?
     
-    init() {
+    init(startDate: Date? = nil) {
         self.habit = nil
         self.isEditing = false
+        self.startDate = startDate
     }
     
     init(habit: Habit) {
         self.habit = habit
         self.isEditing = true
+        self.startDate = nil
         _formData = State(initialValue: FormData(from: habit))
     }
     
@@ -103,6 +106,9 @@ struct HabitFormView: View {
                 formData.updateExistingHabit(existingHabit)
             } else {
                 let newHabit = formData.createNewHabit()
+                if let startDate = startDate {
+                    newHabit.creationDate = startDate
+                }
                 modelContext.insert(newHabit)
             }
             try modelContext.save()
@@ -161,4 +167,3 @@ private struct FormData {
         habit.allowsNote = allowsNote
     }
 }
-

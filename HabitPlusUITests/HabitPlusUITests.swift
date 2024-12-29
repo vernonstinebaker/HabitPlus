@@ -1,11 +1,8 @@
-// Your imports
 import XCTest
 
 final class HabitPlusUITests: XCTestCase {
-    // Properties remain the same
     var app: XCUIApplication!
     
-    // MARK: - Setup and Teardown remain the same
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
@@ -19,7 +16,6 @@ final class HabitPlusUITests: XCTestCase {
         app.terminate()
     }
     
-    // MARK: - Helper Methods
     private func createTestHabit(
         named name: String = "Test Habit",
         multiplePerDay: Bool = false,
@@ -28,7 +24,6 @@ final class HabitPlusUITests: XCTestCase {
         app.navigationBars["Habits"].buttons["Add Habit"].tap()
         XCTAssertTrue(app.navigationBars["Add Habit"].waitForExistence(timeout: 2))
         
-        // Use original text field labels
         let nameField = app.textFields["Habit Name"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 2))
         nameField.tap()
@@ -40,12 +35,20 @@ final class HabitPlusUITests: XCTestCase {
         descField.typeText("Test Description")
         
         if multiplePerDay {
-            app.switches["Multiple times per day"].tap()
+            let multiplePerDaySwitch = app.switches["Multiple times per day"]
+            XCTAssertTrue(multiplePerDaySwitch.waitForExistence(timeout: 2))
+            
+            // Ensure the switch is off before toggling
+            if multiplePerDaySwitch.value as? String == "0" {
+                multiplePerDaySwitch.tap()
+            }
+            
             XCTAssertTrue(app.staticTexts["Target per day: 1"].waitForExistence(timeout: 2))
             
-            // Increment to desired target
             let stepper = app.steppers.firstMatch
             XCTAssertTrue(stepper.waitForExistence(timeout: 2))
+            
+            // Increment to desired target
             for _ in 1..<targetCount {
                 stepper.buttons["Increment"].tap()
             }
@@ -55,7 +58,6 @@ final class HabitPlusUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 2))
     }
     
-    // MARK: - Basic Tests remain the same
     func testTabNavigation() throws {
         app.tabBars.buttons["Calendar"].tap()
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
@@ -106,54 +108,45 @@ final class HabitPlusUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Delete Test"].exists)
     }
     
-    // MARK: - Multiple Per Day Tests
     func testCreateMultiplePerDayHabit() throws {
         try createTestHabit(named: "Multiple Times Test", multiplePerDay: true, targetCount: 3)
         
-        // Verify the text directly
         XCTAssertTrue(app.staticTexts["Multiple Times Test"].exists)
         XCTAssertTrue(app.staticTexts["0/3"].exists)
     }
     
     func testMultiplePerDayHabitCompletion() throws {
-        // Create a habit with target of 3
         try createTestHabit(named: "Multiple Completion Test", multiplePerDay: true, targetCount: 3)
         
-        // Test incrementing using the direct images
-        let plusImage = app.buttons["plus.circle"].firstMatch
-        XCTAssertTrue(plusImage.waitForExistence(timeout: 2))
+        let plusButton = app.buttons["plus.circle"]
+        let minusButton = app.buttons["minus.circle"]
         
-        plusImage.tap()
+        XCTAssertTrue(plusButton.waitForExistence(timeout: 2))
+        XCTAssertTrue(minusButton.waitForExistence(timeout: 2))
+        
+        plusButton.tap()
         XCTAssertTrue(app.staticTexts["1/3"].exists)
         
-        plusImage.tap()
+        plusButton.tap()
         XCTAssertTrue(app.staticTexts["2/3"].exists)
         
-        plusImage.tap()
+        plusButton.tap()
         XCTAssertTrue(app.staticTexts["3/3"].exists)
         
-        // Test decrementing using the direct image
-        let minusImage = app.buttons["minus.circle"].firstMatch
-        XCTAssertTrue(minusImage.waitForExistence(timeout: 2))
-        minusImage.tap()
-        
+        minusButton.tap()
         XCTAssertTrue(app.staticTexts["2/3"].exists)
     }
     
     func testCalendarViewWithMultipleHabits() throws {
-        // Create both types of habits
         try createTestHabit(named: "Once Per Day Calendar")
         try createTestHabit(named: "Multiple Per Day Calendar", multiplePerDay: true, targetCount: 3)
         
-        // Switch to calendar view
         app.tabBars.buttons["Calendar"].tap()
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
         
-        // Verify both habits appear
         XCTAssertTrue(app.staticTexts["Once Per Day Calendar"].exists)
         XCTAssertTrue(app.staticTexts["Multiple Per Day Calendar"].exists)
         
-        // Tap into multiple per day habit
         app.staticTexts["Multiple Per Day Calendar"].tap()
         XCTAssertTrue(app.staticTexts["0/3"].exists)
     }
