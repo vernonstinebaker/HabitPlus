@@ -1,9 +1,8 @@
-// Your imports remain the same
 import SwiftUI
 import SwiftData
 
 struct HabitFormView: View {
-    // Properties remain the same
+    // Properties
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     
@@ -13,7 +12,6 @@ struct HabitFormView: View {
     private let habit: Habit?
     private let isEditing: Bool
     
-    // Init remains the same
     init() {
         self.habit = nil
         self.isEditing = false
@@ -26,7 +24,6 @@ struct HabitFormView: View {
     }
     
     var body: some View {
-        // Body remains the same
         NavigationView {
             Form {
                 basicInfoSection
@@ -47,7 +44,6 @@ struct HabitFormView: View {
     
     private var basicInfoSection: some View {
         Section("Basic Information") {
-            // Use exact labels the tests are looking for
             TextField("Habit Name", text: $formData.name)
                 .textInputAutocapitalization(.words)
             
@@ -60,8 +56,8 @@ struct HabitFormView: View {
     
     private var configurationSection: some View {
         Section("Configuration") {
-            // Use exact text that test expects
             Toggle("Multiple times per day", isOn: $formData.isMultiplePerDay)
+                .accessibilityIdentifier("Multiple times per day")
         }
     }
     
@@ -72,12 +68,9 @@ struct HabitFormView: View {
                 value: $formData.targetCount,
                 in: 1...10
             )
-            // Add accessibility identifier for UI tests
-            .accessibility(identifier: "target_stepper")
         }
     }
     
-    // Rest of the view remains the same
     private var additionalOptionsSection: some View {
         Section("Additional Options") {
             Toggle("Allow Notes", isOn: $formData.allowsNote)
@@ -127,7 +120,6 @@ struct HabitFormView: View {
     }
 }
 
-// FormData remains the same
 private struct FormData {
     var name = ""
     var desc = ""
@@ -170,4 +162,3 @@ private struct FormData {
     }
 }
 
-// End of file. No additional code.

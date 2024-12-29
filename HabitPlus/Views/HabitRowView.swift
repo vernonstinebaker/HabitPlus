@@ -22,7 +22,7 @@ struct HabitRowView: View {
                 Group {
                     if case let .multipleTimesPerDay(target) = habit.type {
                         HStack(spacing: 8) {
-                            // Decrement button
+                            // Decrement button with accessibility
                             Button {
                                 decrementCompletion()
                             } label: {
@@ -33,6 +33,7 @@ struct HabitRowView: View {
                             .buttonStyle(.plain)
                             .disabled(getCompletedCount() == 0)
                             .simultaneousGesture(TapGesture().onEnded { })
+                            .accessibility(identifier: "minus.circle")
                             
                             // Counter indicator with percentage-based opacity
                             RoundedRectangle(cornerRadius: 5)
@@ -50,7 +51,7 @@ struct HabitRowView: View {
                                         .foregroundColor(.primary)
                                 )
                             
-                            // Increment button
+                            // Increment button with accessibility
                             Button {
                                 incrementCompletion()
                             } label: {
@@ -61,6 +62,7 @@ struct HabitRowView: View {
                             .buttonStyle(.plain)
                             .disabled(getCompletedCount() >= target)
                             .simultaneousGesture(TapGesture().onEnded { })
+                            .accessibility(identifier: "plus.circle")
                         }
                         .padding(.trailing, 32)
                     } else {
@@ -93,6 +95,7 @@ struct HabitRowView: View {
             }
             .contentShape(Rectangle())
         }
+        // Rest of the view modifiers remain the same
         .buttonStyle(.plain)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
@@ -114,10 +117,9 @@ struct HabitRowView: View {
         .id("habit_cell_\(habit.name)")
         .accessibilityIdentifier("habit_cell_\(habit.name)")
     }
-    
-    // Helper methods to handle completions
+
+    // Helper methods remain exactly the same
     private func getCompletedCount() -> Int {
-        // Get completions for the current date
         return habit.history.filter {
             Calendar.current.isDate($0.date, inSameDayAs: date) &&
             $0.completed
@@ -125,7 +127,6 @@ struct HabitRowView: View {
     }
     
     private func isCompletedForToday() -> Bool {
-        // Check if there's a completed entry for today
         return habit.history.contains {
             Calendar.current.isDate($0.date, inSameDayAs: date) &&
             $0.completed
@@ -134,7 +135,6 @@ struct HabitRowView: View {
     
     private func toggleCompletion() {
         do {
-            // Create a new entry with opposite completion status
             let newEntry = HabitEntry(date: date, completed: !isCompletedForToday())
             habit.history.append(newEntry)
             try modelContext.save()
@@ -147,7 +147,6 @@ struct HabitRowView: View {
         guard case let .multipleTimesPerDay(target) = habit.type,
               getCompletedCount() < target else { return }
         do {
-            // Add a new completed entry
             let newEntry = HabitEntry(date: date, completed: true)
             habit.history.append(newEntry)
             try modelContext.save()
@@ -160,7 +159,6 @@ struct HabitRowView: View {
         guard case .multipleTimesPerDay = habit.type,
               getCompletedCount() > 0 else { return }
         do {
-            // Remove one completed entry for today
             if let lastCompletedIndex = habit.history.lastIndex(where: {
                 Calendar.current.isDate($0.date, inSameDayAs: date) &&
                 $0.completed

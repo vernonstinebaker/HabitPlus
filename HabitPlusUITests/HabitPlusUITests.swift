@@ -158,5 +158,3 @@ final class HabitPlusUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["0/3"].exists)
     }
 }
-
-// End of file. No additional code.
