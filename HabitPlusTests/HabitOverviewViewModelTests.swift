@@ -12,11 +12,11 @@ final class HabitOverviewViewModelTests: XCTestCase {
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        modelContainer = try await ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
         
         habit = createTestHabit()
-        viewModel = HabitOverviewViewModel(habit: habit)
+        viewModel = await HabitOverviewViewModel(habit: habit)
     }
     
     override func tearDown() async throws {
@@ -26,30 +26,35 @@ final class HabitOverviewViewModelTests: XCTestCase {
         viewModel = nil
     }
     
+    @MainActor
     func testInitialState() {
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
         XCTAssertEqual(viewModel.selectedYear, currentYear)
     }
     
+    @MainActor
     func testNavigateYearForward() {
         let initialYear = viewModel.selectedYear
         viewModel.navigateYear(forward: true)
         XCTAssertEqual(viewModel.selectedYear, initialYear + 1)
     }
     
+    @MainActor
     func testNavigateYearBackward() {
         let initialYear = viewModel.selectedYear
         viewModel.navigateYear(forward: false)
         XCTAssertEqual(viewModel.selectedYear, initialYear - 1)
     }
     
+    @MainActor
     func testGetStreakInfo() {
         let streakInfo = viewModel.getStreakInfo()
         XCTAssertEqual(streakInfo.currentStreak, 0)
         XCTAssertEqual(streakInfo.longestStreak, 0)
     }
     
+    @MainActor
     func testGetStreakInfoWithCompletions() {
         let today = Date()
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!

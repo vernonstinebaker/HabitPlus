@@ -12,14 +12,14 @@ final class MonthDetailViewModelTests: XCTestCase {
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        modelContainer = try await ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
         
         habit = createTestHabit()
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
         let currentMonth = calendar.component(.month, from: Date())
-        viewModel = MonthDetailViewModel(habit: habit, year: currentYear, month: currentMonth)
+        viewModel = await MonthDetailViewModel(habit: habit, year: currentYear, month: currentMonth)
     }
     
     override func tearDown() async throws {
@@ -29,6 +29,7 @@ final class MonthDetailViewModelTests: XCTestCase {
         viewModel = nil
     }
     
+    @MainActor
     func testInitialState() {
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
@@ -37,23 +38,56 @@ final class MonthDetailViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.selectedMonth, currentMonth)
     }
     
+    @MainActor
     func testNavigateMonthForward() {
+        // Ensure the ViewModel is properly initialized
+        let habit = createTestHabit()
+        let calendar = Calendar.current
+        let currentYear = calendar.component(.year, from: Date())
+        let currentMonth = calendar.component(.month, from: Date())
+        let viewModel = MonthDetailViewModel(habit: habit, year: currentYear, month: currentMonth)
+        
+        // Capture the initial month
         let initialMonth = viewModel.selectedMonth
+        
+        // Navigate forward
         viewModel.navigateMonth(forward: true)
-        XCTAssertEqual(viewModel.selectedMonth, initialMonth + 1)
+        
+        // Handle month wrap-around (December -> January)
+        let expectedMonth = initialMonth == 12 ? 1 : initialMonth + 1
+        
+        // Assert the month has incremented or wrapped around
+        XCTAssertEqual(viewModel.selectedMonth, expectedMonth)
     }
     
+    @MainActor
+    func testNavigateMonthForwardFromDecember() {
+        // Initialize ViewModel with December
+        let habit = createTestHabit()
+        let viewModel = MonthDetailViewModel(habit: habit, year: 2023, month: 12)
+        
+        // Navigate forward
+        viewModel.navigateMonth(forward: true)
+        
+        // Assert the month is January and the year has incremented
+        XCTAssertEqual(viewModel.selectedMonth, 1)
+        XCTAssertEqual(viewModel.selectedYear, 2024)
+    }
+    
+    @MainActor
     func testNavigateMonthBackward() {
         let initialMonth = viewModel.selectedMonth
         viewModel.navigateMonth(forward: false)
         XCTAssertEqual(viewModel.selectedMonth, initialMonth - 1)
     }
     
+    @MainActor
     func testGetCompletedDays() {
         let completedDays = viewModel.getCompletedDays()
         XCTAssertTrue(completedDays.isEmpty)
     }
     
+    @MainActor
     func testGetCompletedDaysWithCompletions() {
         let today = Date()
         habit.addCompletion(date: today)
@@ -62,6 +96,7 @@ final class MonthDetailViewModelTests: XCTestCase {
         XCTAssertEqual(completedDays.count, 1)
     }
     
+    @MainActor
     func testGetMaxSequence() {
         let today = Date()
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
@@ -73,6 +108,7 @@ final class MonthDetailViewModelTests: XCTestCase {
         XCTAssertEqual(maxSequence, 2)
     }
     
+    @MainActor
     func testMonthYearString() {
         let calendar = Calendar.current
         let dateComponents = DateComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth)
@@ -83,6 +119,7 @@ final class MonthDetailViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.monthYearString, expectedString)
     }
     
+    @MainActor
     func testFirstWeekdayOffset() {
         let calendar = Calendar.current
         let dateComponents = DateComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth)
@@ -91,6 +128,7 @@ final class MonthDetailViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.firstWeekdayOffset, firstWeekday - 1)
     }
     
+    @MainActor
     func testDaysInMonth() {
         let calendar = Calendar.current
         let dateComponents = DateComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth)

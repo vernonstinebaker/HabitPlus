@@ -1,24 +1,20 @@
-// Your imports
 import SwiftUI
 
 struct MonthGridView: View {
-    // Properties remain the same
-    let habit: Habit
-    let year: Int
-    let month: Int
-    
-    private let calendar = Calendar.current
-    private let daysInWeek = 7
-    private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
+    @StateObject private var viewModel: MonthGridViewModel
     
     private let cellSize: CGFloat = 14
     private let cellSpacing: CGFloat = 1
+    private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
     
-    // Body remains the same
+    init(habit: Habit, year: Int, month: Int) {
+        _viewModel = StateObject(wrappedValue: MonthGridViewModel(habit: habit, year: year, month: month))
+    }
+    
     var body: some View {
-        NavigationLink(destination: MonthDetailView(habit: habit, year: year, month: month)) {
+        NavigationLink(destination: MonthDetailView(habit: viewModel.habit, year: viewModel.year, month: viewModel.month)) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(monthName)
+                Text(viewModel.monthName)
                     .font(.caption)
                     .fontWeight(.medium)
                     .padding(.bottom, 1)
@@ -35,8 +31,7 @@ struct MonthGridView: View {
                     ForEach(0..<6) { week in
                         HStack(spacing: cellSpacing) {
                             ForEach(1...7, id: \.self) { weekday in
-                                let day = dayForWeekAndWeekday(week: week, weekday: weekday)
-                                if let day = day {
+                                if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
                                 } else {
                                     Color.clear.frame(width: cellSize, height: cellSize)
@@ -53,48 +48,15 @@ struct MonthGridView: View {
         .buttonStyle(.plain)
     }
     
-    // Helper methods remain the same
-    private var monthName: String {
-        let dateComponents = DateComponents(year: year, month: month)
-        let date = calendar.date(from: dateComponents)!
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM"
-        return formatter.string(from: date)
-    }
-    
-    private func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
-        let firstDay = DateComponents(year: year, month: month)
-        guard let date = calendar.date(from: firstDay),
-              let firstWeekday = calendar.dateComponents([.weekday], from: date).weekday else {
-            return nil
-        }
-        
-        let firstWeekdayOffset = firstWeekday - 1
-        let day = week * 7 + weekday - firstWeekdayOffset
-        
-        if day > 0 && day <= daysInMonth {
-            return day
-        }
-        return nil
-    }
-    
-    private var daysInMonth: Int {
-        let dateComponents = DateComponents(year: year, month: month)
-        let date = calendar.date(from: dateComponents)!
-        return calendar.range(of: .day, in: .month, for: date)?.count ?? 0
-    }
-    
-    // Update dayView to show day number centered inside the completion box
     private func dayView(for day: Int) -> some View {
-        let date = calendar.date(from: DateComponents(year: year, month: month, day: day))!
-        let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
+        let completionPercentage = viewModel.completionPercentage(for: day)
         
         return RoundedRectangle(cornerRadius: 2)
-            .fill(Color(hex: habit.color).opacity(completionPercentage))
+            .fill(Color(hex: viewModel.habit.color).opacity(completionPercentage))
             .frame(width: cellSize - 2, height: cellSize - 2)
             .overlay(
                 RoundedRectangle(cornerRadius: 2)
-                    .strokeBorder(Color(hex: habit.color),
+                    .strokeBorder(Color(hex: viewModel.habit.color),
                                 lineWidth: completionPercentage == 0 ? 0.5 : 0)
             )
             .overlay(
@@ -105,5 +67,3 @@ struct MonthGridView: View {
             .frame(width: cellSize, height: cellSize)
     }
 }
-
-// End of file. No additional code.

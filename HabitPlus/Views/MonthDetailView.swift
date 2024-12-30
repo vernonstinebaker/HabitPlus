@@ -1,4 +1,3 @@
-// Your imports
 import SwiftUI
 
 struct MonthDetailView: View {
@@ -106,9 +105,7 @@ struct MonthDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
     
-    // Helper methods remain the same
     private func calculateMaxSequence(from dates: [Date]) -> Int {
-        let calendar = Calendar.current
         let sortedDates = dates.sorted()
         var maxSequence = 0
         var currentSequence = 0
@@ -129,7 +126,6 @@ struct MonthDetailView: View {
     }
     
     private func navigateMonth(forward: Bool) {
-        let calendar = Calendar.current
         let currentComponents = DateComponents(year: selectedYear, month: selectedMonth)
         guard let currentDate = calendar.date(from: currentComponents),
               let newDate = calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
@@ -161,13 +157,12 @@ struct MonthDetailView: View {
         return calendar.range(of: .day, in: .month, for: date)?.count ?? 0
     }
     
-    // Update dayView to show completion count for multiple-times-per-day habits
     private func dayView(for day: Int) -> some View {
         let date = calendar.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: day))!
         let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
-        let completedCount = habit.completion.filter {
-            calendar.isDate($0.date, inSameDayAs: date) &&
-            $0.completed
+        let completedCount = habit.completion.filter { entry in
+            calendar.isDate(entry.date, inSameDayAs: date) &&
+            entry.completed
         }.count
         
         return VStack(spacing: 1) {
@@ -196,5 +191,3 @@ struct MonthDetailView: View {
         .aspectRatio(1, contentMode: .fit)
     }
 }
-
-// End of file. No additional code.

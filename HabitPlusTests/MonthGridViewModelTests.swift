@@ -19,12 +19,14 @@ final class MonthGridViewModelTests: XCTestCase {
         modelContext = nil
     }
     
+    @MainActor
     func testMonthName() throws {
         let habit = createTestHabit()
         let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
         XCTAssertEqual(viewModel.monthName, "December")
     }
     
+    @MainActor
     func testDayForWeekAndWeekday() throws {
         let habit = createTestHabit()
         let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
@@ -35,6 +37,7 @@ final class MonthGridViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 1)) // Out of range
     }
     
+    @MainActor
     func testDaysInMonth() throws {
         let habit = createTestHabit()
         let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 2)
@@ -44,6 +47,7 @@ final class MonthGridViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel2.daysInMonth, 29) // February 2024 (leap year)
     }
     
+    @MainActor
     func testCompletionPercentage() throws {
         let habit = createTestHabit()
         let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
