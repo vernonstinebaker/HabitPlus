@@ -47,6 +47,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3D1C5B302D22A9D800972544 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				HabitFormViewModel.swift,
+			);
+			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
+		};
 		3D65F77F2D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -79,6 +86,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		3D1C5B2D2D22A97A00972544 /* ViewModels */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D1C5B302D22A9D800972544 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ViewModels; sourceTree = "<group>"; };
 		3D7E76442C3D528700B0DD70 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F7812D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
 		3D7E76462C3D52A900B0DD70 /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F7802D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
 		3DF82A4E2C561ED600975E98 /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F77F2D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
@@ -132,6 +140,7 @@
 		3DD499732C3BBBEB00174974 /* HabitPlus */ = {
 			isa = PBXGroup;
 			children = (
+				3D1C5B2D2D22A97A00972544 /* ViewModels */,
 				3DF82A4E2C561ED600975E98 /* Extensions */,
 				3D7E76462C3D52A900B0DD70 /* Models */,
 				3D7E76442C3D528700B0DD70 /* Views */,
