@@ -9,8 +9,12 @@ final class Habit {
     var color: String
     var type: HabitType
     var allowsNote: Bool
-    var history: [HabitEntry]
+    var completion: [HabitEntry]
     var creationDate: Date
+    
+    var completed: Bool {
+        HabitCalculator.isCompleted(self, for: Date())
+    }
     
     var currentStreak: Int {
         HabitCalculator.getCurrentStreak(for: self)?.length ?? 0
@@ -26,26 +30,55 @@ final class Habit {
         self.color = color.toHex() ?? "#000000"
         self.type = type
         self.allowsNote = allowsNote
-        self.history = []
+        self.completion = []
         self.creationDate = creationDate
     }
     
-    func addEntry(date: Date, completed: Bool) {
+    func addCompletion(date: Date) {
+        let calendar = Calendar.current
+        let startOfDay = calendar.startOfDay(for: date)
+        
+        let todayCompletions = completion.filter { entry in
+            calendar.isDate(entry.date, inSameDayAs: startOfDay)
+        }
+        
+        switch type {
+        case .oncePerDay:
+            if todayCompletions.isEmpty {
+                let entry = HabitEntry(date: startOfDay, completed: true)
+                completion.append(entry)
+            }
+            
+        case .multipleTimesPerDay(let targetCount):
+            if todayCompletions.count < targetCount {
+                let entry = HabitEntry(date: startOfDay, completed: true)
+                completion.append(entry)
+            }
+        }
+    }
+    
+    func removeCompletion(date: Date) {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
         
         if case .oncePerDay = type {
-            history.removeAll { entry in
+            removeCompletionsForDay(startOfDay)
+        } else if case .multipleTimesPerDay = type {
+            let entriesForDay = completion.filter { entry in
                 calendar.isDate(entry.date, inSameDayAs: startOfDay)
             }
-        } else if let entry = history.first(where: { entry in
-            calendar.isDate(entry.date, inSameDayAs: startOfDay)
-        }) {
-            entry.completed = completed
+            
+            if let lastEntry = entriesForDay.last {
+                completion.removeAll { $0 === lastEntry }
+            }
         }
-        
-        let entry = HabitEntry(date: startOfDay, completed: completed)
-        history.append(entry)
+    }
+    
+    private func removeCompletionsForDay(_ date: Date) {
+        let calendar = Calendar.current
+        completion.removeAll { entry in
+            calendar.isDate(entry.date, inSameDayAs: date)
+        }
     }
 }
 

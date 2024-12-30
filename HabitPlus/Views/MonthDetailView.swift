@@ -165,7 +165,7 @@ struct MonthDetailView: View {
     private func dayView(for day: Int) -> some View {
         let date = calendar.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: day))!
         let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
-        let completedCount = habit.history.filter {
+        let completedCount = habit.completion.filter {
             calendar.isDate($0.date, inSameDayAs: date) &&
             $0.completed
         }.count

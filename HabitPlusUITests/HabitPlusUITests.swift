@@ -16,46 +16,30 @@ final class HabitPlusUITests: XCTestCase {
         app.terminate()
     }
     
-    private func createTestHabit(
-        named name: String = "Test Habit",
-        multiplePerDay: Bool = false,
-        targetCount: Int = 1
-    ) throws {
-        app.navigationBars["Habits"].buttons["Add Habit"].tap()
-        XCTAssertTrue(app.navigationBars["Add Habit"].waitForExistence(timeout: 2))
+    func testCompletingSingleHabit() throws {
+        try createTestHabit(named: "Single Test")
         
-        let nameField = app.textFields["Habit Name"]
-        XCTAssertTrue(nameField.waitForExistence(timeout: 2))
-        nameField.tap()
-        nameField.typeText(name)
+        let button = app.buttons["completion_button_Single Test"]
+        XCTAssertTrue(button.waitForExistence(timeout: 2))
         
-        let descField = app.textFields["Description"]
-        XCTAssertTrue(descField.waitForExistence(timeout: 2))
-        descField.tap()
-        descField.typeText("Test Description")
+        XCTAssertFalse(button.isSelected)
         
-        if multiplePerDay {
-            let multiplePerDaySwitch = app.switches["Multiple times per day"]
-            XCTAssertTrue(multiplePerDaySwitch.waitForExistence(timeout: 2))
-            
-            // Ensure the switch is off before toggling
-            if multiplePerDaySwitch.value as? String == "0" {
-                multiplePerDaySwitch.tap()
-            }
-            
-            XCTAssertTrue(app.staticTexts["Target per day: 1"].waitForExistence(timeout: 2))
-            
-            let stepper = app.steppers.firstMatch
-            XCTAssertTrue(stepper.waitForExistence(timeout: 2))
-            
-            // Increment to desired target
-            for _ in 1..<targetCount {
-                stepper.buttons["Increment"].tap()
-            }
-        }
+        button.tap()
         
-        app.navigationBars["Add Habit"].buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 2))
+        XCTAssertTrue(button.isSelected)
+    }
+    
+    func testRemovingSingleHabitCompletion() throws {
+        try createTestHabit(named: "Single Test")
+        
+        let button = app.buttons["completion_button_Single Test"]
+        XCTAssertTrue(button.waitForExistence(timeout: 2))
+        
+        button.tap()
+        XCTAssertTrue(button.isSelected)
+        
+        button.tap()
+        XCTAssertFalse(button.isSelected)
     }
     
     func testTabNavigation() throws {
@@ -108,32 +92,24 @@ final class HabitPlusUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Delete Test"].exists)
     }
     
-    func testCreateMultiplePerDayHabit() throws {
-        try createTestHabit(named: "Multiple Times Test", multiplePerDay: true, targetCount: 3)
+    func testMultipleHabitCompletion() throws {
+        try createTestHabit(named: "Multiple Test", multiplePerDay: true, targetCount: 3)
         
-        XCTAssertTrue(app.staticTexts["Multiple Times Test"].exists)
+        let habitText = app.staticTexts["Multiple Test"]
+        XCTAssertTrue(habitText.waitForExistence(timeout: 2))
+        
         XCTAssertTrue(app.staticTexts["0/3"].exists)
-    }
-    
-    func testMultiplePerDayHabitCompletion() throws {
-        try createTestHabit(named: "Multiple Completion Test", multiplePerDay: true, targetCount: 3)
         
-        let plusButton = app.buttons["plus.circle"]
-        let minusButton = app.buttons["minus.circle"]
-        
-        XCTAssertTrue(plusButton.waitForExistence(timeout: 2))
-        XCTAssertTrue(minusButton.waitForExistence(timeout: 2))
-        
-        plusButton.tap()
+        habitText.tap()
         XCTAssertTrue(app.staticTexts["1/3"].exists)
         
-        plusButton.tap()
+        habitText.tap()
         XCTAssertTrue(app.staticTexts["2/3"].exists)
         
-        plusButton.tap()
+        habitText.tap()
         XCTAssertTrue(app.staticTexts["3/3"].exists)
         
-        minusButton.tap()
+        habitText.tap()
         XCTAssertTrue(app.staticTexts["2/3"].exists)
     }
     
@@ -149,5 +125,115 @@ final class HabitPlusUITests: XCTestCase {
         
         app.staticTexts["Multiple Per Day Calendar"].tap()
         XCTAssertTrue(app.staticTexts["0/3"].exists)
+    }
+    
+    func testCalendarMonthNavigation() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
+        
+        let currentMonth = Date().formatted(.dateTime.year().month(.wide))
+        XCTAssertTrue(app.staticTexts[currentMonth].exists)
+        
+        app.buttons["chevron.left"].tap()
+        let previousMonth = Calendar.current.date(byAdding: .month, value: -1, to: Date())!
+        let previousMonthText = previousMonth.formatted(.dateTime.year().month(.wide))
+        XCTAssertTrue(app.staticTexts[previousMonthText].exists)
+        
+        app.buttons["chevron.right"].tap()
+        XCTAssertTrue(app.staticTexts[currentMonth].exists)
+        
+        XCTAssertTrue(app.buttons["chevron.right"].isEnabled == false)
+    }
+    
+    func testCalendarLongPressCreatesHabit() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
+        
+        let today = Calendar.current.component(.day, from: Date())
+        let todayCell = app.staticTexts[String(today)].firstMatch
+        XCTAssertTrue(todayCell.waitForExistence(timeout: 2))
+        
+        todayCell.press(forDuration: 1.0)
+        
+        XCTAssertTrue(app.navigationBars["Add Habit"].waitForExistence(timeout: 2))
+    }
+    
+    func testCalendarDateSelection() throws {
+        try createTestHabit(named: "Calendar Selection Test")
+        
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
+        
+        let today = Calendar.current.component(.day, from: Date())
+        let todayCell = app.staticTexts[String(today)].firstMatch
+        XCTAssertTrue(todayCell.waitForExistence(timeout: 2))
+        
+        todayCell.tap()
+        
+        XCTAssertTrue(app.staticTexts["Calendar Selection Test"].exists)
+    }
+    
+    func testCalendarFutureDatesDisabled() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 2))
+        
+        let lastDay = Calendar.current.range(of: .day, in: .month, for: Date())!.upperBound - 1
+        let lastDayCell = app.staticTexts[String(lastDay)].firstMatch
+        XCTAssertTrue(lastDayCell.waitForExistence(timeout: 2))
+        
+        if Calendar.current.date(byAdding: .day, value: lastDay - Calendar.current.component(.day, from: Date()), to: Date())! > Date() {
+            XCTAssertFalse(lastDayCell.isEnabled)
+        }
+    }
+    
+    private func createTestHabit(
+        named name: String = "Test Habit",
+        multiplePerDay: Bool = false,
+        targetCount: Int = 1,
+        allowNotes: Bool = false
+    ) throws {
+        app.navigationBars["Habits"].buttons["Add Habit"].tap()
+        XCTAssertTrue(app.navigationBars["Add Habit"].waitForExistence(timeout: 2))
+        
+        let nameField = app.textFields["Habit Name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 2))
+        nameField.tap()
+        nameField.typeText(name)
+        
+        let descField = app.textFields["Description"]
+        XCTAssertTrue(descField.waitForExistence(timeout: 2))
+        descField.tap()
+        descField.typeText("Test Description")
+        
+        if multiplePerDay {
+            let toggle = app.switches["multiple_times_switch"].firstMatch
+            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+            XCTAssertTrue(toggle.isEnabled)
+            XCTAssertTrue(toggle.isHittable)
+            
+            if toggle.value as? String == "0" {
+                toggle.tap()
+            }
+            
+            XCTAssertEqual(toggle.value as? String, "1")
+            
+            XCTAssertTrue(app.staticTexts["Target per day: 1"].waitForExistence(timeout: 2))
+            
+            let stepper = app.steppers.firstMatch
+            XCTAssertTrue(stepper.waitForExistence(timeout: 2))
+            
+            for _ in 1..<targetCount {
+                stepper.buttons["Increment"].tap()
+            }
+        }
+        
+        if allowNotes {
+            let allowNotesSwitch = app.switches["Allow Notes"]
+            XCTAssertTrue(allowNotesSwitch.waitForExistence(timeout: 2))
+            allowNotesSwitch.tap()
+        }
+        
+        app.navigationBars["Add Habit"].buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 2))
     }
 }

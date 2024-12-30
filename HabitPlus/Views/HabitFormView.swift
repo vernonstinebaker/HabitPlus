@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 
 struct HabitFormView: View {
-    // Properties
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
     
@@ -60,7 +59,9 @@ struct HabitFormView: View {
     private var configurationSection: some View {
         Section("Configuration") {
             Toggle("Multiple times per day", isOn: $formData.isMultiplePerDay)
-                .accessibilityIdentifier("Multiple times per day")
+                .id("multiple_times_switch")
+                .buttonStyle(.automatic)
+                .accessibilityIdentifier("multiple_times_switch")
         }
     }
     
@@ -77,6 +78,7 @@ struct HabitFormView: View {
     private var additionalOptionsSection: some View {
         Section("Additional Options") {
             Toggle("Allow Notes", isOn: $formData.allowsNote)
+                .accessibilityIdentifier("Allow Notes")
         }
     }
     

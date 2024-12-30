@@ -74,12 +74,14 @@ struct HabitRowView: View {
                                             Image(systemName: "checkmark")
                                                 .foregroundStyle(.white)
                                                 .symbolEffect(.bounce)
+                                                .accessibilityIdentifier("completion_checkmark")
                                         }
                                     }
                             }
                             .buttonStyle(.plain)
                             .disabled(isFutureDate())
                             .simultaneousGesture(TapGesture().onEnded { })
+                            .accessibilityIdentifier("completion_button_\(habit.name)")
                             Spacer()
                         }
                         .padding(.trailing, 24)
@@ -113,14 +115,14 @@ struct HabitRowView: View {
     }
 
     private func getCompletedCount() -> Int {
-        return habit.history.filter { entry in
+        return habit.completion.filter { entry in
             Calendar.current.isDate(entry.date, inSameDayAs: date) &&
             entry.completed
         }.count
     }
     
     private func isCompletedForToday() -> Bool {
-        return habit.history.contains { entry in
+        return habit.completion.contains { entry in
             Calendar.current.isDate(entry.date, inSameDayAs: date) &&
             entry.completed
         }
@@ -132,8 +134,15 @@ struct HabitRowView: View {
     
     private func toggleCompletion() {
         do {
-            let newEntry = HabitEntry(date: date, completed: !isCompletedForToday())
-            habit.history.append(newEntry)
+            if isCompletedForToday() {
+                habit.completion.removeAll { entry in
+                    Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+                    entry.completed
+                }
+            } else {
+                let newEntry = HabitEntry(date: date, completed: true)
+                habit.completion.append(newEntry)
+            }
             try modelContext.save()
         } catch {
             errorHandler.show(error)
@@ -145,7 +154,7 @@ struct HabitRowView: View {
               getCompletedCount() < target else { return }
         do {
             let newEntry = HabitEntry(date: date, completed: true)
-            habit.history.append(newEntry)
+            habit.completion.append(newEntry)
             try modelContext.save()
         } catch {
             errorHandler.show(error)
@@ -156,11 +165,11 @@ struct HabitRowView: View {
         guard case .multipleTimesPerDay = habit.type,
               getCompletedCount() > 0 else { return }
         do {
-            if let lastCompletedIndex = habit.history.lastIndex(where: { entry in
+            if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
                 Calendar.current.isDate(entry.date, inSameDayAs: date) &&
                 entry.completed
             }) {
-                habit.history.remove(at: lastCompletedIndex)
+                habit.completion.remove(at: lastCompletedIndex)
                 try modelContext.save()
             }
         } catch {
