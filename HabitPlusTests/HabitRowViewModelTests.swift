@@ -6,26 +6,37 @@ import SwiftData
 final class HabitRowViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
-    var errorHandler: ErrorHandler!
     
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
-        errorHandler = ErrorHandler()
     }
     
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
-        errorHandler = nil
     }
     
-    func testToggleCompletion() throws {
+    // MARK: - Initialization Tests
+    func testInitialization() {
         let habit = createTestHabit()
         let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext, errorHandler: errorHandler)
+        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
+        
+        XCTAssertEqual(viewModel.habit, habit)
+        XCTAssertEqual(viewModel.date, today)
+        XCTAssertEqual(viewModel.completedCount, 0)
+        XCTAssertFalse(viewModel.isCompletedForToday)
+        XCTAssertFalse(viewModel.isFutureDate)
+    }
+    
+    // MARK: - Toggle Completion Tests
+    func testToggleCompletion() {
+        let habit = createTestHabit()
+        let today = Date()
+        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
         
         XCTAssertFalse(viewModel.isCompletedForToday)
         
@@ -36,10 +47,22 @@ final class HabitRowViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.isCompletedForToday)
     }
     
-    func testIncrementCompletion() throws {
+    func testToggleCompletionOnFutureDate() {
+        let habit = createTestHabit()
+        let futureDate = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let viewModel = HabitRowViewModel(habit: habit, date: futureDate, modelContext: modelContext)
+        
+        XCTAssertTrue(viewModel.isFutureDate)
+        
+        viewModel.toggleCompletion()
+        XCTAssertFalse(viewModel.isCompletedForToday)
+    }
+    
+    // MARK: - Increment Completion Tests
+    func testIncrementCompletion() {
         let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
         let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext, errorHandler: errorHandler)
+        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
         
         XCTAssertEqual(viewModel.completedCount, 0)
         
@@ -56,10 +79,11 @@ final class HabitRowViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.completedCount, 3)
     }
     
-    func testDecrementCompletion() throws {
+    // MARK: - Decrement Completion Tests
+    func testDecrementCompletion() {
         let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
         let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext, errorHandler: errorHandler)
+        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
         
         viewModel.incrementCompletion()
         viewModel.incrementCompletion()
@@ -80,18 +104,20 @@ final class HabitRowViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.completedCount, 0)
     }
     
-    func testDeleteHabit() throws {
+    // MARK: - Delete Habit Tests
+    func testDeleteHabit() {
         let habit = createTestHabit()
         let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext, errorHandler: errorHandler)
+        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
         
         viewModel.deleteHabit()
         
         let fetchDescriptor = FetchDescriptor<Habit>()
-        let habits = try modelContext.fetch(fetchDescriptor)
-        XCTAssertTrue(habits.isEmpty)
+        let habits = try? modelContext.fetch(fetchDescriptor)
+        XCTAssertTrue(habits?.isEmpty ?? false)
     }
     
+    // MARK: - Helper Methods
     private func createTestHabit(
         name: String = "Test Habit",
         desc: String = "Test Description",

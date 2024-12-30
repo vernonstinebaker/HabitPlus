@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3D1C5B382D22B6BD00972544 /* CalendarViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B372D22B6BD00972544 /* CalendarViewModelTests.swift */; };
+		3D1C5B3C2D22B79600972544 /* HabitRowViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B3B2D22B79600972544 /* HabitRowViewModelTests.swift */; };
 		3D65F77A2D15598200CA48E1 /* HabitPlusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */; };
 		3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */; };
 		3DD4997B2C3BBBED00174974 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997A2C3BBBED00174974 /* Assets.xcassets */; };
@@ -34,6 +36,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		3D1C5B372D22B6BD00972544 /* CalendarViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarViewModelTests.swift; sourceTree = "<group>"; };
+		3D1C5B3B2D22B79600972544 /* HabitRowViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitRowViewModelTests.swift; sourceTree = "<group>"; };
 		3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCalculatorTests.swift; sourceTree = "<group>"; };
 		3DD499712C3BBBEB00174974 /* HabitPlus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HabitPlus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusApp.swift; sourceTree = "<group>"; };
@@ -50,7 +54,9 @@
 		3D1C5B302D22A9D800972544 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CalendarViewModel.swift,
 				HabitFormViewModel.swift,
+				HabitRowViewModel.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};
@@ -72,8 +78,10 @@
 		3D65F7812D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CalendarHabitList.swift,
 				CalendarView.swift,
 				ContentView.swift,
+				CustomCalendarView.swift,
 				ErrorHandler.swift,
 				HabitFormView.swift,
 				HabitOverviewView.swift,
@@ -162,6 +170,8 @@
 		3DD499862C3BBBED00174974 /* HabitPlusTests */ = {
 			isa = PBXGroup;
 			children = (
+				3D1C5B3B2D22B79600972544 /* HabitRowViewModelTests.swift */,
+				3D1C5B372D22B6BD00972544 /* CalendarViewModelTests.swift */,
 				3DD499872C3BBBED00174974 /* HabitPlusTests.swift */,
 				3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */,
 				3DD4D07D2D1E7662000A8DD0 /* ColorExtensionTests.swift */,
@@ -315,6 +325,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3D1C5B3C2D22B79600972544 /* HabitRowViewModelTests.swift in Sources */,
+				3D1C5B382D22B6BD00972544 /* CalendarViewModelTests.swift in Sources */,
 				3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */,
 				3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */,
 				3DD4D07E2D1E7662000A8DD0 /* ColorExtensionTests.swift in Sources */,
