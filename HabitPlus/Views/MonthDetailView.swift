@@ -1,15 +1,13 @@
 import SwiftUI
 
 struct MonthDetailView: View {
-    // Properties
     let habit: Habit
     @State private var selectedYear: Int
     @State private var selectedMonth: Int
     
-    private let calendar = Calendar.current
+    private let dateUtils = DateUtils.shared
     private let weekdaySymbols = Calendar.current.shortWeekdaySymbols
     
-    // Init
     init(habit: Habit, year: Int, month: Int) {
         self.habit = habit
         _selectedYear = State(initialValue: year)
@@ -113,7 +111,7 @@ struct MonthDetailView: View {
         
         for date in sortedDates {
             if let last = lastDate,
-               calendar.isDate(date, equalTo: calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
+               dateUtils.calendar.isDate(date, equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
                 currentSequence += 1
             } else {
                 currentSequence = 1
@@ -127,41 +125,32 @@ struct MonthDetailView: View {
     
     private func navigateMonth(forward: Bool) {
         let currentComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        guard let currentDate = calendar.date(from: currentComponents),
-              let newDate = calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
+        guard let currentDate = dateUtils.calendar.date(from: currentComponents),
+              let newDate = dateUtils.calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
             return
         }
         
-        selectedYear = calendar.component(.year, from: newDate)
-        selectedMonth = calendar.component(.month, from: newDate)
+        selectedYear = dateUtils.calendar.component(.year, from: newDate)
+        selectedMonth = dateUtils.calendar.component(.month, from: newDate)
     }
     
     private var monthYearString: String {
-        let dateComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM yyyy"
-        return formatter.string(from: date)
+        dateUtils.monthYearString(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     private var firstWeekdayOffset: Int {
-        let dateComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let firstWeekday = calendar.component(.weekday, from: date)
-        return firstWeekday - 1
+        dateUtils.firstWeekdayOffset(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     private var daysInMonth: Int {
-        let dateComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        return calendar.range(of: .day, in: .month, for: date)?.count ?? 0
+        dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     private func dayView(for day: Int) -> some View {
-        let date = calendar.date(from: DateComponents(year: selectedYear, month: selectedMonth, day: day))!
+        let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: day)!
         let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
         let completedCount = habit.completion.filter { entry in
-            calendar.isDate(entry.date, inSameDayAs: date) &&
+            dateUtils.isDate(entry.date, inSameDayAs: date) &&
             entry.completed
         }.count
         

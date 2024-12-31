@@ -11,6 +11,7 @@ class HabitRowViewModel: ObservableObject {
     
     private let modelContext: ModelContext
     private let errorHandler: ErrorHandler
+    private let dateUtils = DateUtils.shared
     
     init(habit: Habit, date: Date, modelContext: ModelContext) {
         self.habit = habit
@@ -26,7 +27,7 @@ class HabitRowViewModel: ObservableObject {
         do {
             if isCompletedForToday {
                 habit.completion.removeAll { entry in
-                    Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+                    dateUtils.isDate(entry.date, inSameDayAs: date) &&
                     entry.completed
                 }
             } else {
@@ -62,7 +63,7 @@ class HabitRowViewModel: ObservableObject {
         
         do {
             if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
-                Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+                dateUtils.isDate(entry.date, inSameDayAs: date) &&
                 entry.completed
             }) {
                 habit.completion.remove(at: lastCompletedIndex)
@@ -85,12 +86,12 @@ class HabitRowViewModel: ObservableObject {
     
     private func updateState() {
         completedCount = habit.completion.filter { entry in
-            Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+            dateUtils.isDate(entry.date, inSameDayAs: date) &&
             entry.completed
         }.count
         
         isCompletedForToday = habit.completion.contains { entry in
-            Calendar.current.isDate(entry.date, inSameDayAs: date) &&
+            dateUtils.isDate(entry.date, inSameDayAs: date) &&
             entry.completed
         }
         

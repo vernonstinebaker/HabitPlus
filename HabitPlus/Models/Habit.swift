@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 import Foundation
 
-/// Represents a streak period with start and end dates
 @Model
 final class StreakPeriod {
     var startDate: Date
@@ -16,24 +15,14 @@ final class StreakPeriod {
     }
 }
 
-/// A model representing a trackable habit with completion history and various metrics.
 @Model
 final class Habit {
-    // MARK: - Properties
-    
-    /// The name of the habit
     var name: String
-    /// Detailed description of the habit
     var desc: String
-    /// Color representation in hex format
     var color: String
-    /// Type of the habit (once per day or multiple times)
     var type: HabitType
-    /// Whether the habit allows additional notes
     var allowsNote: Bool
-    /// Array of completion entries
     var completion: [HabitEntry]
-    /// Date when the habit was created
     var creationDate: Date
     
     var completed: Bool {
@@ -67,11 +56,10 @@ final class Habit {
     }
     
     func addCompletion(date: Date) {
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
+        let startOfDay = DateUtils.shared.startOfDay(for: date)
         
         let todayCompletions = completion.filter { entry in
-            calendar.isDate(entry.date, inSameDayAs: startOfDay)
+            DateUtils.shared.isDate(entry.date, inSameDayAs: startOfDay)
         }
         
         switch type {
@@ -90,14 +78,13 @@ final class Habit {
     }
     
     func removeCompletion(date: Date) {
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
+        let startOfDay = DateUtils.shared.startOfDay(for: date)
         
         if case .oncePerDay = type {
             removeCompletionsForDay(startOfDay)
         } else if case .multipleTimesPerDay = type {
             let entriesForDay = completion.filter { entry in
-                calendar.isDate(entry.date, inSameDayAs: startOfDay)
+                DateUtils.shared.isDate(entry.date, inSameDayAs: startOfDay)
             }
             
             if let lastEntry = entriesForDay.last {
@@ -109,9 +96,8 @@ final class Habit {
     }
     
     private func removeCompletionsForDay(_ date: Date) {
-        let calendar = Calendar.current
         completion.removeAll { entry in
-            calendar.isDate(entry.date, inSameDayAs: date)
+            DateUtils.shared.isDate(entry.date, inSameDayAs: date)
         }
     }
 }

@@ -13,6 +13,7 @@
 		3D1C5B442D22BCE600972544 /* HabitOverviewViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */; };
 		3D1C5B462D22C1EC00972544 /* MonthGridViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B452D22C1EC00972544 /* MonthGridViewModelTests.swift */; };
 		3D65F77A2D15598200CA48E1 /* HabitPlusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */; };
+		3D71C9F02D2403C3000D5C4F /* DateUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */; };
 		3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */; };
 		3DD4997B2C3BBBED00174974 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997A2C3BBBED00174974 /* Assets.xcassets */; };
 		3DD4997E2C3BBBED00174974 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DD4997D2C3BBBED00174974 /* Preview Assets.xcassets */; };
@@ -44,6 +45,7 @@
 		3D1C5B412D22BCD700972544 /* MonthDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthDetailViewModelTests.swift; sourceTree = "<group>"; };
 		3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitOverviewViewModelTests.swift; sourceTree = "<group>"; };
 		3D1C5B452D22C1EC00972544 /* MonthGridViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthGridViewModelTests.swift; sourceTree = "<group>"; };
+		3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtilsTests.swift; sourceTree = "<group>"; };
 		3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCalculatorTests.swift; sourceTree = "<group>"; };
 		3DD499712C3BBBEB00174974 /* HabitPlus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HabitPlus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitPlusApp.swift; sourceTree = "<group>"; };
@@ -105,10 +107,18 @@
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};
+		3D71C9F42D240407000D5C4F /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DateUtils.swift,
+			);
+			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3D1C5B2D2D22A97A00972544 /* ViewModels */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D1C5B302D22A9D800972544 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ViewModels; sourceTree = "<group>"; };
+		3D71C9F12D2403D0000D5C4F /* Utilities */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D71C9F42D240407000D5C4F /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Utilities; sourceTree = "<group>"; };
 		3D7E76442C3D528700B0DD70 /* Views */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F7812D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Views; sourceTree = "<group>"; };
 		3D7E76462C3D52A900B0DD70 /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F7802D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
 		3DF82A4E2C561ED600975E98 /* Extensions */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D65F77F2D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Extensions; sourceTree = "<group>"; };
@@ -162,6 +172,7 @@
 		3DD499732C3BBBEB00174974 /* HabitPlus */ = {
 			isa = PBXGroup;
 			children = (
+				3D71C9F12D2403D0000D5C4F /* Utilities */,
 				3D1C5B2D2D22A97A00972544 /* ViewModels */,
 				3DF82A4E2C561ED600975E98 /* Extensions */,
 				3D7E76462C3D52A900B0DD70 /* Models */,
@@ -184,6 +195,7 @@
 		3DD499862C3BBBED00174974 /* HabitPlusTests */ = {
 			isa = PBXGroup;
 			children = (
+				3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */,
 				3D1C5B452D22C1EC00972544 /* MonthGridViewModelTests.swift */,
 				3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */,
 				3D1C5B412D22BCD700972544 /* MonthDetailViewModelTests.swift */,
@@ -350,6 +362,7 @@
 				3DD499882C3BBBED00174974 /* HabitPlusTests.swift in Sources */,
 				3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */,
 				3DD4D07E2D1E7662000A8DD0 /* ColorExtensionTests.swift in Sources */,
+				3D71C9F02D2403C3000D5C4F /* DateUtilsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

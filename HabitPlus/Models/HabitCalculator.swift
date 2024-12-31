@@ -2,10 +2,10 @@ import Foundation
 
 struct HabitCalculator {
     static func getLongestStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
-        let calendar = Calendar.current
+        let dateUtils = DateUtils.shared
         let sortedCompletions = habit.completion
             .filter { entry in entry.completed }
-            .map { entry in calendar.startOfDay(for: entry.date) }
+            .map { entry in dateUtils.startOfDay(for: entry.date) }
             .sorted()
         
         guard !sortedCompletions.isEmpty else { return nil }
@@ -21,8 +21,8 @@ struct HabitCalculator {
             let currentDate = sortedCompletions[i]
             let previousDate = sortedCompletions[i-1]
             
-            if let nextDay = calendar.date(byAdding: .day, value: 1, to: previousDate),
-               calendar.isDate(currentDate, inSameDayAs: nextDay) {
+            if let nextDay = dateUtils.calendar.date(byAdding: .day, value: 1, to: previousDate),
+               dateUtils.isDate(currentDate, inSameDayAs: nextDay) {
                 currentLength += 1
                 if currentLength > longestLength {
                     longestLength = currentLength
@@ -39,20 +39,20 @@ struct HabitCalculator {
     }
     
     static func getCurrentStreak(for habit: Habit) -> (start: Date, end: Date, length: Int)? {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        let dateUtils = DateUtils.shared
+        let today = dateUtils.startOfDay(for: Date())
+        let yesterday = dateUtils.calendar.date(byAdding: .day, value: -1, to: today)!
         
         let sortedCompletions = habit.completion
             .filter { entry in entry.completed }
-            .map { entry in calendar.startOfDay(for: entry.date) }
+            .map { entry in dateUtils.startOfDay(for: entry.date) }
             .sorted(by: >)
         
         guard !sortedCompletions.isEmpty else { return nil }
         
         let mostRecent = sortedCompletions[0]
-        guard calendar.isDate(mostRecent, inSameDayAs: today) ||
-              calendar.isDate(mostRecent, inSameDayAs: yesterday) else {
+        guard dateUtils.isDate(mostRecent, inSameDayAs: today) ||
+              dateUtils.isDate(mostRecent, inSameDayAs: yesterday) else {
             return nil
         }
         
@@ -64,8 +64,8 @@ struct HabitCalculator {
             let currentDate = sortedCompletions[i]
             let previousDate = sortedCompletions[i-1]
             
-            if let previousDay = calendar.date(byAdding: .day, value: -1, to: previousDate),
-               calendar.isDate(currentDate, inSameDayAs: previousDay) {
+            if let previousDay = dateUtils.calendar.date(byAdding: .day, value: -1, to: previousDate),
+               dateUtils.isDate(currentDate, inSameDayAs: previousDay) {
                 streakLength += 1
                 streakStart = currentDate
             } else {
@@ -77,32 +77,32 @@ struct HabitCalculator {
     }
     
     static func getCompletedDaysForMonth(for habit: Habit, year: Int, month: Int) -> [Date] {
-        let calendar = Calendar.current
-        let startDate = calendar.date(from: DateComponents(year: year, month: month, day: 1))!
-        let endDate = calendar.date(byAdding: .month, value: 1, to: startDate)!
+        let dateUtils = DateUtils.shared
+        let startDate = dateUtils.startOfMonth(for: dateUtils.dateFromComponents(year: year, month: month)!)
+        let endDate = dateUtils.endOfMonth(for: startDate)
         
         return habit.completion
-            .filter { entry in entry.completed && entry.date >= startDate && entry.date < endDate }
-            .map { entry in entry.date }
-    }
-    
-    static func getCompletedDaysForYear(for habit: Habit, year: Int) -> [Date] {
-        let calendar = Calendar.current
-        let startDate = calendar.date(from: DateComponents(year: year, month: 1, day: 1))!
-        let endDate = calendar.date(byAdding: .year, value: 1, to: startDate)!
-        
-        return habit.completion
-            .filter { entry in entry.completed && entry.date >= startDate && entry.date < endDate }
+            .filter { entry in entry.completed && entry.date >= startDate && entry.date <= endDate }
             .map { entry in entry.date }
     }
 
+    static func getCompletedDaysForYear(for habit: Habit, year: Int) -> [Date] {
+        let dateUtils = DateUtils.shared
+        let startDate = dateUtils.startOfYear(for: dateUtils.dateFromComponents(year: year, month: 1)!)
+        let endDate = dateUtils.endOfYear(for: startDate)
+        
+        return habit.completion
+            .filter { entry in entry.completed && entry.date >= startDate && entry.date <= endDate }
+            .map { entry in entry.date }
+    }
+    
     static func getCompletionPercentage(for habit: Habit, date: Date) -> Double {
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
+        let dateUtils = DateUtils.shared
+        let startOfDay = dateUtils.startOfDay(for: date)
         
         let completedCount = habit.completion
             .filter { entry in
-                calendar.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
             }
             .count
         
@@ -116,12 +116,12 @@ struct HabitCalculator {
     }
     
     static func isCompleted(_ habit: Habit, for date: Date) -> Bool {
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
+        let dateUtils = DateUtils.shared
+        let startOfDay = dateUtils.startOfDay(for: date)
         
         let completedCount = habit.completion
             .filter { entry in
-                calendar.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
             }
             .count
         

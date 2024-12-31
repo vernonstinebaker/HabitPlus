@@ -7,7 +7,6 @@ final class MonthDetailViewModel: ObservableObject {
     @Published var selectedMonth: Int
     
     let habit: Habit
-    private let calendar = Calendar.current
     
     init(habit: Habit, year: Int, month: Int) {
         self.habit = habit
@@ -16,15 +15,13 @@ final class MonthDetailViewModel: ObservableObject {
     }
     
     func navigateMonth(forward: Bool) {
-        let calendar = Calendar.current
-        let currentComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        guard let currentDate = calendar.date(from: currentComponents),
-              let newDate = calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
+        guard let currentDate = DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth),
+              let newDate = Calendar.current.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
             return
         }
         
-        selectedYear = calendar.component(.year, from: newDate)
-        selectedMonth = calendar.component(.month, from: newDate)
+        selectedYear = Calendar.current.component(.year, from: newDate)
+        selectedMonth = Calendar.current.component(.month, from: newDate)
     }
     
     func getCompletedDays() -> [Date] {
@@ -39,7 +36,7 @@ final class MonthDetailViewModel: ObservableObject {
         
         for date in sortedDates {
             if let last = lastDate,
-               calendar.isDate(date, equalTo: calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
+               Calendar.current.isDate(date, equalTo: Calendar.current.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
                 currentSequence += 1
             } else {
                 currentSequence = 1
@@ -52,23 +49,14 @@ final class MonthDetailViewModel: ObservableObject {
     }
     
     var monthYearString: String {
-        let dateComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM yyyy"
-        return formatter.string(from: date)
+        DateUtils.shared.monthYearString(for: DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     var firstWeekdayOffset: Int {
-        let dateComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let firstWeekday = calendar.component(.weekday, from: date)
-        return firstWeekday - 1
+        DateUtils.shared.firstWeekdayOffset(for: DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     var daysInMonth: Int {
-        let dateComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        return calendar.range(of: .day, in: .month, for: date)?.count ?? 0
+        DateUtils.shared.daysInMonth(for: DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
 }

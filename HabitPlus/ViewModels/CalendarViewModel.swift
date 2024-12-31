@@ -6,9 +6,9 @@ class CalendarViewModel: ObservableObject {
     @Published var selectedStartDate: Date?
     @Published var showingAddHabit = false
     
-    private let calendar = Calendar.current
+    private let dateUtils = DateUtils.shared
     
-    init(selectedDate: Date = Calendar.current.startOfDay(for: .now)) {
+    init(selectedDate: Date = DateUtils.shared.startOfDay(for: .now)) {
         self.selectedDate = selectedDate
     }
     
@@ -19,9 +19,9 @@ class CalendarViewModel: ObservableObject {
     }
     
     func filteredHabits(for habits: [Habit]) -> [Habit] {
-        let startOfSelectedDay = calendar.startOfDay(for: selectedDate)
+        let startOfSelectedDay = dateUtils.startOfDay(for: selectedDate)
         return habits.filter { habit in
-            let startOfCreationDay = calendar.startOfDay(for: habit.creationDate)
+            let startOfCreationDay = dateUtils.startOfDay(for: habit.creationDate)
             return startOfSelectedDay >= startOfCreationDay
         }
     }
