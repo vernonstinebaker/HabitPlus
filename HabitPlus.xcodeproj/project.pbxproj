@@ -60,6 +60,7 @@
 		3D1C5B302D22A9D800972544 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				CalendarHabitListViewModel.swift,
 				CalendarViewModel.swift,
 				HabitFormViewModel.swift,
 				HabitOverviewViewModel.swift,

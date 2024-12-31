@@ -12,7 +12,7 @@ final class HabitOverviewViewModelTests: XCTestCase {
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try await ModelContainer(for: schema, configurations: modelConfiguration)
+        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
         
         habit = createTestHabit()

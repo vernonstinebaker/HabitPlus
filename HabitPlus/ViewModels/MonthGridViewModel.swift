@@ -1,11 +1,3 @@
-//
-//  MonthGridViewModel.swift
-//  HabitPlus
-//
-//  Created by Vernon Stinebaker on 12/30/24.
-//
-
-
 import SwiftUI
 import SwiftData
 
@@ -32,20 +24,26 @@ final class MonthGridViewModel: ObservableObject {
     }
     
     func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
-        let firstDay = DateComponents(year: year, month: month)
-        guard let date = calendar.date(from: firstDay),
-              let firstWeekday = calendar.dateComponents([.weekday], from: date).weekday else {
-            return nil
-        }
+        // Create date components for the first of the month
+        let firstOfMonth = DateComponents(year: year, month: month, day: 1)
+        guard let date = calendar.date(from: firstOfMonth) else { return nil }
         
-        let firstWeekdayOffset = firstWeekday - 1
-        let day = week * 7 + weekday - firstWeekdayOffset
+        // Get the weekday of the first day (1 = Sunday)
+        guard let firstWeekday = calendar.dateComponents([.weekday], from: date).weekday else { return nil }
         
+        // Convert Sunday-based weekday (1-7) to Monday-based (1-7)
+        let firstMondayBased = firstWeekday == 1 ? 7 : firstWeekday - 1
+        
+        // Calculate the day in month
+        let day = (week * 7) + weekday - firstMondayBased + 1
+        
+        // Return the day if it's within the valid range
         if day > 0 && day <= daysInMonth {
             return day
         }
         return nil
     }
+
     
     var daysInMonth: Int {
         let dateComponents = DateComponents(year: year, month: month)

@@ -31,10 +31,16 @@ final class MonthGridViewModelTests: XCTestCase {
         let habit = createTestHabit()
         let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
         
-        // December 2023 starts on a Friday (weekday 6)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 6), 1) // First day
+        // December 2023 starts on a Friday (weekday 5)
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 5), 1) // First day
         XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 4, weekday: 7), 31) // Last day
         XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 1)) // Out of range
+        
+        // Additional test cases
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 6), 2)
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 7), 3)
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 4, weekday: 6), 30)
+        XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 2)) // Out of range
     }
     
     @MainActor
