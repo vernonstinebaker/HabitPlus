@@ -84,6 +84,8 @@
 				Habit.swift,
 				HabitCalculating.swift,
 				HabitCalculator.swift,
+				HabitEntry.swift,
+				HabitType.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};

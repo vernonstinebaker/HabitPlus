@@ -2,14 +2,38 @@ import SwiftUI
 import SwiftData
 import Foundation
 
+/// Represents a streak period with start and end dates
+@Model
+final class StreakPeriod {
+    var startDate: Date
+    var endDate: Date
+    var length: Int
+    
+    init(startDate: Date, endDate: Date, length: Int) {
+        self.startDate = startDate
+        self.endDate = endDate
+        self.length = length
+    }
+}
+
+/// A model representing a trackable habit with completion history and various metrics.
 @Model
 final class Habit {
+    // MARK: - Properties
+    
+    /// The name of the habit
     var name: String
+    /// Detailed description of the habit
     var desc: String
+    /// Color representation in hex format
     var color: String
+    /// Type of the habit (once per day or multiple times)
     var type: HabitType
+    /// Whether the habit allows additional notes
     var allowsNote: Bool
+    /// Array of completion entries
     var completion: [HabitEntry]
+    /// Date when the habit was created
     var creationDate: Date
     
     var completed: Bool {
@@ -89,21 +113,5 @@ final class Habit {
         completion.removeAll { entry in
             calendar.isDate(entry.date, inSameDayAs: date)
         }
-    }
-}
-
-enum HabitType: Codable, Hashable {
-    case oncePerDay
-    case multipleTimesPerDay(count: Int)
-}
-
-@Model
-final class HabitEntry {
-    var date: Date
-    var completed: Bool
-    
-    init(date: Date, completed: Bool) {
-        self.date = date
-        self.completed = completed
     }
 }
