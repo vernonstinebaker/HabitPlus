@@ -80,7 +80,9 @@
 		3D65F7802D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				DependencyContainer.swift,
 				Habit.swift,
+				HabitCalculating.swift,
 				HabitCalculator.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;

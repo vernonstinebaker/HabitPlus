@@ -24,7 +24,15 @@ final class Habit {
         HabitCalculator.getLongestStreak(for: self)?.length ?? 0
     }
     
-    init(name: String, desc: String, color: Color, type: HabitType, targetPerDay: Int, allowsNote: Bool, creationDate: Date = Date()) {
+    init(
+        name: String,
+        desc: String,
+        color: Color,
+        type: HabitType,
+        targetPerDay: Int,
+        allowsNote: Bool,
+        creationDate: Date = Date()
+    ) {
         self.name = name
         self.desc = desc
         self.color = color.toHex() ?? "#000000"
@@ -69,7 +77,9 @@ final class Habit {
             }
             
             if let lastEntry = entriesForDay.last {
-                completion.removeAll { $0 === lastEntry }
+                completion.removeAll { entry in
+                    entry === lastEntry
+                }
             }
         }
     }

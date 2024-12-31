@@ -1,11 +1,3 @@
-//
-//  CustomCalendarView.swift
-//  HabitPlus
-//
-//  Created by Vernon Stinebaker on 12/30/24.
-//
-
-
 import SwiftUI
 
 struct CustomCalendarView: View {

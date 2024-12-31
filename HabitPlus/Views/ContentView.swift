@@ -1,24 +1,13 @@
-// Your imports remain the same
 import SwiftUI
 import SwiftData
 
-// Remove private access level to allow initialization from HabitPlusApp
 struct ContentView: View {
-    // Environment remains the same
     @Environment(\.modelContext) private var modelContext
-    
-    // Specify the key path type explicitly
-    @Query(
-        sort: [SortDescriptor<Habit>(\.name, order: .forward)]
-    )
-    var habits: [Habit]
-    
-    // State properties remain the same
+    @Query(sort: [SortDescriptor<Habit>(\.name, order: .forward)]) var habits: [Habit]
     @State private var showingAddHabit = false
     @State private var selectedTab = 0
     @State private var date = Date()
-    
-    // Computed property remains the same
+
     var filteredHabits: [Habit] {
         habits.filter { habit in
             let creationDate = Calendar.current.startOfDay(for: habit.creationDate)
@@ -26,8 +15,7 @@ struct ContentView: View {
             return currentDate >= creationDate
         }
     }
-    
-    // Body remains the same
+
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
@@ -57,7 +45,7 @@ struct ContentView: View {
                 Label("Habits", systemImage: "list.bullet")
             }
             .tag(0)
-            
+
             NavigationStack {
                 CalendarView()
             }
@@ -73,10 +61,3 @@ struct ContentView: View {
         }
     }
 }
-
-// Preview remains the same
-#Preview {
-    ContentView()
-        .modelContainer(for: Habit.self, inMemory: true)
-}
-
