@@ -7,10 +7,12 @@ final class HabitOverviewViewModel: ObservableObject {
     @Published var habit: Habit
     
     private let calendar = Calendar.current
+    private let errorHandler: ErrorHandler
     
-    init(habit: Habit) {
+    init(habit: Habit, errorHandler: ErrorHandler) {
         self.habit = habit
         self.selectedYear = calendar.component(.year, from: Date())
+        self.errorHandler = errorHandler
     }
     
     func navigateYear(forward: Bool) {

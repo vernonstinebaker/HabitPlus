@@ -7,6 +7,8 @@ final class CalendarViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
     var viewModel: CalendarViewModel!
+    var errorHandler: ErrorHandler!
+    var dateUtils: DateUtils!
     
     override func setUp() async throws {
         let schema = Schema([Habit.self])
@@ -14,18 +16,22 @@ final class CalendarViewModelTests: XCTestCase {
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
         
-        viewModel = CalendarViewModel()
+        errorHandler = ErrorHandler()
+        dateUtils = DateUtils.shared
+        viewModel = CalendarViewModel(errorHandler: errorHandler, dateUtils: dateUtils)
     }
     
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
         viewModel = nil
+        errorHandler = nil
+        dateUtils = nil
     }
     
     // MARK: - Initialization Tests
     func testInitialization() {
-        XCTAssertEqual(viewModel.selectedDate, Calendar.current.startOfDay(for: .now))
+        XCTAssertEqual(viewModel.selectedDate, dateUtils.startOfDay(for: .now))
         XCTAssertNil(viewModel.selectedStartDate)
         XCTAssertFalse(viewModel.showingAddHabit)
     }

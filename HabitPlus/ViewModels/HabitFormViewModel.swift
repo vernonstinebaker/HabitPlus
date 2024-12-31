@@ -14,11 +14,14 @@ class HabitFormViewModel: ObservableObject {
     var isEditing: Bool { habit != nil }
     var isValid: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     
-    init(startDate: Date? = nil) {
+    private let errorHandler: ErrorHandler
+    
+    init(startDate: Date? = nil, errorHandler: ErrorHandler) {
         self.startDate = startDate
+        self.errorHandler = errorHandler
     }
     
-    init(habit: Habit) {
+    init(habit: Habit, errorHandler: ErrorHandler) {
         self.habit = habit
         self.name = habit.name
         self.desc = habit.desc
@@ -28,6 +31,7 @@ class HabitFormViewModel: ObservableObject {
             self.targetCount = count
         }
         self.allowsNote = habit.allowsNote
+        self.errorHandler = errorHandler
     }
     
     func save(modelContext: ModelContext) {

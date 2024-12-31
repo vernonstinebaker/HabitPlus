@@ -4,7 +4,7 @@ struct HabitOverviewView: View {
     @StateObject private var viewModel: HabitOverviewViewModel
     
     init(habit: Habit) {
-        _viewModel = StateObject(wrappedValue: HabitOverviewViewModel(habit: habit))
+        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit))
     }
     
     var body: some View {

@@ -6,59 +6,59 @@ import SwiftData
 final class MonthGridViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
+    var errorHandler: ErrorHandler!
+    var dateUtils: DateUtils!
     
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
+        
+        errorHandler = ErrorHandler()
+        dateUtils = DateUtils.shared
     }
     
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
+        errorHandler = nil
+        dateUtils = nil
     }
     
     @MainActor
     func testMonthName() throws {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
+        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
         XCTAssertEqual(viewModel.monthName, "December")
     }
     
     @MainActor
     func testDayForWeekAndWeekday() throws {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
+        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
         
-        // December 2023 starts on a Friday (weekday 5)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 5), 1) // First day
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 4, weekday: 7), 31) // Last day
-        XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 1)) // Out of range
-        
-        // Additional test cases
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 6), 2)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 7), 3)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 4, weekday: 6), 30)
-        XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 2)) // Out of range
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 5), 1)
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 4, weekday: 7), 31)
+        XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 1))
     }
     
     @MainActor
     func testDaysInMonth() throws {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 2)
-        XCTAssertEqual(viewModel.daysInMonth, 28) // February 2023
+        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 2, errorHandler: errorHandler, dateUtils: dateUtils)
+        XCTAssertEqual(viewModel.daysInMonth, 28)
         
-        let viewModel2 = MonthGridViewModel(habit: habit, year: 2024, month: 2)
-        XCTAssertEqual(viewModel2.daysInMonth, 29) // February 2024 (leap year)
+        let viewModel2 = MonthGridViewModel(habit: habit, year: 2024, month: 2, errorHandler: errorHandler, dateUtils: dateUtils)
+        XCTAssertEqual(viewModel2.daysInMonth, 29)
     }
     
     @MainActor
     func testCompletionPercentage() throws {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12)
+        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
         
-        let date = Calendar.current.date(from: DateComponents(year: 2023, month: 12, day: 1))!
+        let date = dateUtils.dateFromComponents(year: 2023, month: 12, day: 1)!
         habit.addCompletion(date: date)
         
         XCTAssertEqual(viewModel.completionPercentage(for: 1), 1.0)

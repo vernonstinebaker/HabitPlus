@@ -7,11 +7,11 @@ struct HabitFormView: View {
     @StateObject private var viewModel: HabitFormViewModel
     
     init(startDate: Date? = nil) {
-        _viewModel = StateObject(wrappedValue: HabitFormViewModel(startDate: startDate))
+        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHabitFormViewModel(startDate: startDate))
     }
     
     init(habit: Habit) {
-        _viewModel = StateObject(wrappedValue: HabitFormViewModel(habit: habit))
+        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHabitFormViewModel(habit: habit))
     }
     
     var body: some View {

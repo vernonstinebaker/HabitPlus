@@ -7,11 +7,15 @@ final class MonthDetailViewModel: ObservableObject {
     @Published var selectedMonth: Int
     
     let habit: Habit
-    
-    init(habit: Habit, year: Int, month: Int) {
+    let dateUtils: DateUtils
+    private let errorHandler: ErrorHandler
+
+    init(habit: Habit, year: Int, month: Int, errorHandler: ErrorHandler, dateUtils: DateUtils) {
         self.habit = habit
         self.selectedYear = year
         self.selectedMonth = month
+        self.errorHandler = errorHandler
+        self.dateUtils = dateUtils
     }
     
     func navigateMonth(forward: Bool) {
@@ -36,7 +40,7 @@ final class MonthDetailViewModel: ObservableObject {
         
         for date in sortedDates {
             if let last = lastDate,
-               Calendar.current.isDate(date, equalTo: Calendar.current.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
+               dateUtils.calendar.isDate(date, equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
                 currentSequence += 1
             } else {
                 currentSequence = 1
@@ -49,14 +53,14 @@ final class MonthDetailViewModel: ObservableObject {
     }
     
     var monthYearString: String {
-        DateUtils.shared.monthYearString(for: DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth)!)
+        dateUtils.monthYearString(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     var firstWeekdayOffset: Int {
-        DateUtils.shared.firstWeekdayOffset(for: DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth)!)
+        dateUtils.firstWeekdayOffset(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
     
     var daysInMonth: Int {
-        DateUtils.shared.daysInMonth(for: DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth)!)
+        dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
 }

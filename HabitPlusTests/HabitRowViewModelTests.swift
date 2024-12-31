@@ -3,121 +3,94 @@ import SwiftUI
 import SwiftData
 @testable import HabitPlus
 
-final class HabitRowViewModelTests: XCTestCase {
+final class HabitFormViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
+    var errorHandler: ErrorHandler!
     
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
+        
+        errorHandler = ErrorHandler()
     }
     
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
+        errorHandler = nil
     }
     
-    // MARK: - Initialization Tests
-    func testInitialization() {
+    func testInitializationWithStartDate() {
+        let startDate = Date()
+        let viewModel = HabitFormViewModel(startDate: startDate, errorHandler: errorHandler)
+        
+        XCTAssertEqual(viewModel.name, "")
+        XCTAssertEqual(viewModel.desc, "")
+        XCTAssertEqual(viewModel.color, Color.blue)
+        XCTAssertFalse(viewModel.isMultiplePerDay)
+        XCTAssertEqual(viewModel.targetCount, 1)
+        XCTAssertFalse(viewModel.allowsNote)
+        XCTAssertFalse(viewModel.isEditing)
+        XCTAssertFalse(viewModel.isValid)
+    }
+    
+    func testInitializationWithHabit() {
         let habit = createTestHabit()
-        let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
+        let viewModel = HabitFormViewModel(habit: habit, errorHandler: errorHandler)
         
-        XCTAssertEqual(viewModel.habit, habit)
-        XCTAssertEqual(viewModel.date, today)
-        XCTAssertEqual(viewModel.completedCount, 0)
-        XCTAssertFalse(viewModel.isCompletedForToday)
-        XCTAssertFalse(viewModel.isFutureDate)
+        XCTAssertEqual(viewModel.name, habit.name)
+        XCTAssertEqual(viewModel.desc, habit.desc)
+        XCTAssertEqual(viewModel.color, Color(hex: habit.color))
+        XCTAssertFalse(viewModel.isMultiplePerDay)
+        XCTAssertEqual(viewModel.targetCount, 1)
+        XCTAssertFalse(viewModel.allowsNote)
+        XCTAssertTrue(viewModel.isEditing)
+        XCTAssertTrue(viewModel.isValid)
     }
     
-    // MARK: - Toggle Completion Tests
-    func testToggleCompletion() {
-        let habit = createTestHabit()
-        let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
+    func testSaveNewHabit() {
+        let viewModel = HabitFormViewModel(startDate: Date(), errorHandler: errorHandler)
+        viewModel.name = "Test Habit"
+        viewModel.desc = "Test Description"
+        viewModel.color = .red
+        viewModel.isMultiplePerDay = true
+        viewModel.targetCount = 3
+        viewModel.allowsNote = true
         
-        XCTAssertFalse(viewModel.isCompletedForToday)
-        
-        viewModel.toggleCompletion()
-        XCTAssertTrue(viewModel.isCompletedForToday)
-        
-        viewModel.toggleCompletion()
-        XCTAssertFalse(viewModel.isCompletedForToday)
-    }
-    
-    func testToggleCompletionOnFutureDate() {
-        let habit = createTestHabit()
-        let futureDate = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
-        let viewModel = HabitRowViewModel(habit: habit, date: futureDate, modelContext: modelContext)
-        
-        XCTAssertTrue(viewModel.isFutureDate)
-        
-        viewModel.toggleCompletion()
-        XCTAssertFalse(viewModel.isCompletedForToday)
-    }
-    
-    // MARK: - Increment Completion Tests
-    func testIncrementCompletion() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
-        
-        XCTAssertEqual(viewModel.completedCount, 0)
-        
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 1)
-        
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 2)
-        
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 3)
-        
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 3)
-    }
-    
-    // MARK: - Decrement Completion Tests
-    func testDecrementCompletion() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
-        
-        viewModel.incrementCompletion()
-        viewModel.incrementCompletion()
-        viewModel.incrementCompletion()
-        
-        XCTAssertEqual(viewModel.completedCount, 3)
-        
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 2)
-        
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 1)
-        
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 0)
-        
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 0)
-    }
-    
-    // MARK: - Delete Habit Tests
-    func testDeleteHabit() {
-        let habit = createTestHabit()
-        let today = Date()
-        let viewModel = HabitRowViewModel(habit: habit, date: today, modelContext: modelContext)
-        
-        viewModel.deleteHabit()
+        viewModel.save(modelContext: modelContext)
         
         let fetchDescriptor = FetchDescriptor<Habit>()
         let habits = try? modelContext.fetch(fetchDescriptor)
-        XCTAssertTrue(habits?.isEmpty ?? false)
+        XCTAssertEqual(habits?.count, 1)
+        XCTAssertEqual(habits?.first?.name, "Test Habit")
+        XCTAssertEqual(habits?.first?.desc, "Test Description")
+        XCTAssertEqual(habits?.first?.color, Color.red.toHex())
+        XCTAssertEqual(habits?.first?.type, .multipleTimesPerDay(count: 3))
+        XCTAssertTrue(habits?.first?.allowsNote ?? false)
     }
     
-    // MARK: - Helper Methods
+    func testSaveEditedHabit() {
+        let habit = createTestHabit()
+        let viewModel = HabitFormViewModel(habit: habit, errorHandler: errorHandler)
+        viewModel.name = "Edited Habit"
+        viewModel.desc = "Edited Description"
+        viewModel.color = .green
+        viewModel.isMultiplePerDay = true
+        viewModel.targetCount = 2
+        viewModel.allowsNote = true
+        
+        viewModel.save(modelContext: modelContext)
+        
+        XCTAssertEqual(habit.name, "Edited Habit")
+        XCTAssertEqual(habit.desc, "Edited Description")
+        XCTAssertEqual(habit.color, Color.green.toHex())
+        XCTAssertEqual(habit.type, .multipleTimesPerDay(count: 2))
+        XCTAssertTrue(habit.allowsNote)
+    }
+    
     private func createTestHabit(
         name: String = "Test Habit",
         desc: String = "Test Description",

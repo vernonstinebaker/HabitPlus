@@ -1,17 +1,20 @@
 import SwiftUI
 
 struct MonthDetailView: View {
-    let habit: Habit
-    @State private var selectedYear: Int
-    @State private var selectedMonth: Int
+    @StateObject private var viewModel: MonthDetailViewModel
     
-    private let dateUtils = DateUtils.shared
     private let weekdaySymbols = Calendar.current.shortWeekdaySymbols
     
     init(habit: Habit, year: Int, month: Int) {
-        self.habit = habit
-        _selectedYear = State(initialValue: year)
-        _selectedMonth = State(initialValue: month)
+        _viewModel = StateObject(
+            wrappedValue: MonthDetailViewModel(
+                habit: habit,
+                year: year,
+                month: month,
+                errorHandler: DependencyContainer.shared.errorHandler,
+                dateUtils: DependencyContainer.shared.dateUtils
+            )
+        )
     }
     
     var body: some View {
@@ -19,26 +22,26 @@ struct MonthDetailView: View {
             VStack(spacing: 16) {
                 // Year and month navigation
                 HStack {
-                    Button(action: { navigateMonth(forward: false) }) {
+                    Button(action: { viewModel.navigateMonth(forward: false) }) {
                         Image(systemName: "chevron.left")
                     }
                     
                     Spacer()
                     
-                    Text(monthYearString)
+                    Text(viewModel.monthYearString)
                         .font(.title2)
                         .fontWeight(.bold)
                     
                     Spacer()
                     
-                    Button(action: { navigateMonth(forward: true) }) {
+                    Button(action: { viewModel.navigateMonth(forward: true) }) {
                         Image(systemName: "chevron.right")
                     }
                 }
                 .padding(.horizontal)
                 
                 // Monthly stats using HabitCalculator
-                let completedDays = HabitCalculator.getCompletedDaysForMonth(for: habit, year: selectedYear, month: selectedMonth)
+                let completedDays = viewModel.getCompletedDays()
                 let completedCount = completedDays.count
                 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
@@ -51,7 +54,7 @@ struct MonthDetailView: View {
                     }
                     
                     VStack(spacing: 4) {
-                        Text("\(String(format: "%.0f%%", Double(completedCount) / Double(daysInMonth) * 100))")
+                        Text("\(String(format: "%.0f%%", Double(completedCount) / Double(viewModel.daysInMonth) * 100))")
                             .font(.title)
                             .fontWeight(.bold)
                         Text("Success Rate")
@@ -59,7 +62,7 @@ struct MonthDetailView: View {
                     }
                     
                     VStack(spacing: 4) {
-                        let maxSequence = calculateMaxSequence(from: completedDays)
+                        let maxSequence = viewModel.getMaxSequence(from: completedDays)
                         Text("\(maxSequence)")
                             .font(.title)
                             .fontWeight(.bold)
@@ -68,7 +71,7 @@ struct MonthDetailView: View {
                     }
                     
                     VStack(spacing: 4) {
-                        Text("\(HabitCalculator.getLongestStreak(for: habit)?.length ?? 0)")
+                        Text("\(HabitCalculator.getLongestStreak(for: viewModel.habit)?.length ?? 0)")
                             .font(.title)
                             .fontWeight(.bold)
                         Text("Overall Best")
@@ -87,11 +90,11 @@ struct MonthDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    ForEach(0..<firstWeekdayOffset, id: \.self) { _ in
+                    ForEach(0..<viewModel.firstWeekdayOffset, id: \.self) { _ in
                         Color.clear
                     }
                     
-                    ForEach(1...daysInMonth, id: \.self) { day in
+                    ForEach(1...viewModel.daysInMonth, id: \.self) { day in
                         dayView(for: day)
                     }
                 }
@@ -103,54 +106,11 @@ struct MonthDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
     
-    private func calculateMaxSequence(from dates: [Date]) -> Int {
-        let sortedDates = dates.sorted()
-        var maxSequence = 0
-        var currentSequence = 0
-        var lastDate: Date?
-        
-        for date in sortedDates {
-            if let last = lastDate,
-               dateUtils.calendar.isDate(date, equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
-                currentSequence += 1
-            } else {
-                currentSequence = 1
-            }
-            maxSequence = max(maxSequence, currentSequence)
-            lastDate = date
-        }
-        
-        return maxSequence
-    }
-    
-    private func navigateMonth(forward: Bool) {
-        let currentComponents = DateComponents(year: selectedYear, month: selectedMonth)
-        guard let currentDate = dateUtils.calendar.date(from: currentComponents),
-              let newDate = dateUtils.calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
-            return
-        }
-        
-        selectedYear = dateUtils.calendar.component(.year, from: newDate)
-        selectedMonth = dateUtils.calendar.component(.month, from: newDate)
-    }
-    
-    private var monthYearString: String {
-        dateUtils.monthYearString(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
-    }
-    
-    private var firstWeekdayOffset: Int {
-        dateUtils.firstWeekdayOffset(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
-    }
-    
-    private var daysInMonth: Int {
-        dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
-    }
-    
     private func dayView(for day: Int) -> some View {
-        let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: day)!
-        let completionPercentage = HabitCalculator.getCompletionPercentage(for: habit, date: date)
-        let completedCount = habit.completion.filter { entry in
-            dateUtils.isDate(entry.date, inSameDayAs: date) &&
+        let date = viewModel.dateUtils.dateFromComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth, day: day)!
+        let completionPercentage = HabitCalculator.getCompletionPercentage(for: viewModel.habit, date: date)
+        let completedCount = viewModel.habit.completion.filter { entry in
+            viewModel.dateUtils.isDate(entry.date, inSameDayAs: date) &&
             entry.completed
         }.count
         
@@ -160,7 +120,7 @@ struct MonthDetailView: View {
                 .font(.system(size: 10))
                 .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
             
-            if case let .multipleTimesPerDay(target) = habit.type {
+            if case let .multipleTimesPerDay(target) = viewModel.habit.type {
                 // Show completion count for multiple times per day habits
                 Text("\(completedCount)/\(target)")
                     .font(.system(size: 8))
@@ -170,10 +130,10 @@ struct MonthDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 4)
-                .fill(Color(hex: habit.color).opacity(completionPercentage))
+                .fill(Color(hex: viewModel.habit.color).opacity(completionPercentage))
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Color(hex: habit.color),
+                        .strokeBorder(Color(hex: viewModel.habit.color),
                                     lineWidth: completionPercentage == 0 ? 0.5 : 0)
                 )
         )

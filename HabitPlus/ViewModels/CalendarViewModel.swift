@@ -6,10 +6,17 @@ class CalendarViewModel: ObservableObject {
     @Published var selectedStartDate: Date?
     @Published var showingAddHabit = false
     
-    private let dateUtils = DateUtils.shared
+    private let errorHandler: ErrorHandler
+    private let dateUtils: DateUtils
     
-    init(selectedDate: Date = DateUtils.shared.startOfDay(for: .now)) {
-        self.selectedDate = selectedDate
+    init(
+        selectedDate: Date = Date(),
+        errorHandler: ErrorHandler,
+        dateUtils: DateUtils
+    ) {
+        self.selectedDate = dateUtils.startOfDay(for: selectedDate)
+        self.errorHandler = errorHandler
+        self.dateUtils = dateUtils
     }
     
     func handleLongPress(_ date: Date) {

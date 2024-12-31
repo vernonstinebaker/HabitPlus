@@ -11,18 +11,19 @@ class HabitRowViewModel: ObservableObject {
     
     private let modelContext: ModelContext
     private let errorHandler: ErrorHandler
-    private let dateUtils = DateUtils.shared
+    private let dateUtils: DateUtils
     
-    init(habit: Habit, date: Date, modelContext: ModelContext) {
+    init(habit: Habit, date: Date, modelContext: ModelContext, errorHandler: ErrorHandler, dateUtils: DateUtils) {
         self.habit = habit
         self.date = date
         self.modelContext = modelContext
-        self.errorHandler = ErrorHandler()
+        self.errorHandler = errorHandler
+        self.dateUtils = dateUtils
         updateState()
     }
     
     func toggleCompletion() {
-        guard !isFutureDate else { return } // Prevent toggling for future dates
+        guard !isFutureDate else { return }
         
         do {
             if isCompletedForToday {
@@ -44,7 +45,7 @@ class HabitRowViewModel: ObservableObject {
     func incrementCompletion() {
         guard case let .multipleTimesPerDay(target) = habit.type,
               completedCount < target,
-              !isFutureDate else { return } // Prevent incrementing for future dates
+              !isFutureDate else { return }
         
         do {
             let newEntry = HabitEntry(date: date, completed: true)
@@ -59,7 +60,7 @@ class HabitRowViewModel: ObservableObject {
     func decrementCompletion() {
         guard case .multipleTimesPerDay = habit.type,
               completedCount > 0,
-              !isFutureDate else { return } // Prevent decrementing for future dates
+              !isFutureDate else { return }
         
         do {
             if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in

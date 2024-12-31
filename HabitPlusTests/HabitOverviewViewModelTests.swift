@@ -7,6 +7,7 @@ final class HabitOverviewViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
     var habit: Habit!
+    var errorHandler: ErrorHandler!
     var viewModel: HabitOverviewViewModel!
     
     override func setUp() async throws {
@@ -16,13 +17,15 @@ final class HabitOverviewViewModelTests: XCTestCase {
         modelContext = ModelContext(modelContainer)
         
         habit = createTestHabit()
-        viewModel = await HabitOverviewViewModel(habit: habit)
+        errorHandler = ErrorHandler()
+        viewModel = await HabitOverviewViewModel(habit: habit, errorHandler: errorHandler)
     }
     
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
         habit = nil
+        errorHandler = nil
         viewModel = nil
     }
     

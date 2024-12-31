@@ -8,6 +8,8 @@ final class MonthDetailViewModelTests: XCTestCase {
     var modelContext: ModelContext!
     var habit: Habit!
     var viewModel: MonthDetailViewModel!
+    var errorHandler: ErrorHandler!
+    var dateUtils: DateUtils!
     
     override func setUp() async throws {
         let schema = Schema([Habit.self])
@@ -16,10 +18,20 @@ final class MonthDetailViewModelTests: XCTestCase {
         modelContext = ModelContext(modelContainer)
         
         habit = createTestHabit()
+        errorHandler = ErrorHandler()
+        dateUtils = DateUtils.shared
+        
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
         let currentMonth = calendar.component(.month, from: Date())
-        viewModel = await MonthDetailViewModel(habit: habit, year: currentYear, month: currentMonth)
+        
+        viewModel = await MonthDetailViewModel(
+            habit: habit,
+            year: currentYear,
+            month: currentMonth,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
     }
     
     override func tearDown() async throws {
@@ -27,6 +39,8 @@ final class MonthDetailViewModelTests: XCTestCase {
         modelContext = nil
         habit = nil
         viewModel = nil
+        errorHandler = nil
+        dateUtils = nil
     }
     
     @MainActor
@@ -45,7 +59,13 @@ final class MonthDetailViewModelTests: XCTestCase {
         let calendar = Calendar.current
         let currentYear = calendar.component(.year, from: Date())
         let currentMonth = calendar.component(.month, from: Date())
-        let viewModel = MonthDetailViewModel(habit: habit, year: currentYear, month: currentMonth)
+        let viewModel = MonthDetailViewModel(
+            habit: habit,
+            year: currentYear,
+            month: currentMonth,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
         
         // Capture the initial month
         let initialMonth = viewModel.selectedMonth
@@ -64,7 +84,13 @@ final class MonthDetailViewModelTests: XCTestCase {
     func testNavigateMonthForwardFromDecember() {
         // Initialize ViewModel with December
         let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2023, month: 12)
+        let viewModel = MonthDetailViewModel(
+            habit: habit,
+            year: 2023,
+            month: 12,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
         
         // Navigate forward
         viewModel.navigateMonth(forward: true)

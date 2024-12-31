@@ -8,7 +8,7 @@ struct MonthGridView: View {
     private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
     
     init(habit: Habit, year: Int, month: Int) {
-        _viewModel = StateObject(wrappedValue: MonthGridViewModel(habit: habit, year: year, month: month))
+        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(habit: habit, year: year, month: month))
     }
     
     var body: some View {

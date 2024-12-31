@@ -4,7 +4,7 @@ import SwiftData
 struct HabitRowView: View {
     @Bindable var habit: Habit
     @Environment(\.modelContext) private var modelContext
-    @StateObject private var errorHandler = ErrorHandler()
+    @StateObject private var errorHandler = DependencyContainer.shared.errorHandler
     @State private var showingEditForm = false
     let date: Date
 

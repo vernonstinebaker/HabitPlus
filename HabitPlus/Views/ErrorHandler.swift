@@ -5,6 +5,9 @@ enum AppError: LocalizedError {
     case habitUpdateFailed(String)
     case dataAccessFailed(String)
     case invalidInput(String)
+    case networkError(String)
+    case validationError(String)
+    case persistenceError(String)
     
     var errorDescription: String? {
         switch self {
@@ -16,6 +19,12 @@ enum AppError: LocalizedError {
             return "Data access error: \(message)"
         case .invalidInput(let message):
             return "Invalid input: \(message)"
+        case .networkError(let message):
+            return "Network error: \(message)"
+        case .validationError(let message):
+            return "Validation error: \(message)"
+        case .persistenceError(let message):
+            return "Persistence error: \(message)"
         }
     }
     
@@ -27,6 +36,12 @@ enum AppError: LocalizedError {
             return "Please check your device's storage and permissions."
         case .invalidInput:
             return "Please check your input and try again."
+        case .networkError:
+            return "Please check your internet connection and try again."
+        case .validationError:
+            return "Please ensure all required fields are filled correctly."
+        case .persistenceError:
+            return "Please ensure your data is valid and try again."
         }
     }
 }
