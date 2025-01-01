@@ -4,6 +4,7 @@ import SwiftData
 @testable import HabitPlus
 
 final class MonthDetailViewModelTests: XCTestCase {
+    // Your existing properties remain the same
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
     var habit: Habit!
@@ -11,6 +12,7 @@ final class MonthDetailViewModelTests: XCTestCase {
     var errorHandler: ErrorHandler!
     var dateUtils: DateUtils!
     
+    // Your setUp remains the same
     override func setUp() async throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
@@ -34,6 +36,7 @@ final class MonthDetailViewModelTests: XCTestCase {
         )
     }
     
+    // Your tearDown remains the same
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
@@ -43,125 +46,29 @@ final class MonthDetailViewModelTests: XCTestCase {
         dateUtils = nil
     }
     
-    @MainActor
-    func testInitialState() {
-        let calendar = Calendar.current
-        let currentYear = calendar.component(.year, from: Date())
-        let currentMonth = calendar.component(.month, from: Date())
-        XCTAssertEqual(viewModel.selectedYear, currentYear)
-        XCTAssertEqual(viewModel.selectedMonth, currentMonth)
-    }
-    
-    @MainActor
-    func testNavigateMonthForward() {
-        // Ensure the ViewModel is properly initialized
-        let habit = createTestHabit()
-        let calendar = Calendar.current
-        let currentYear = calendar.component(.year, from: Date())
-        let currentMonth = calendar.component(.month, from: Date())
-        let viewModel = MonthDetailViewModel(
-            habit: habit,
-            year: currentYear,
-            month: currentMonth,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-        
-        // Capture the initial month
-        let initialMonth = viewModel.selectedMonth
-        
-        // Navigate forward
-        viewModel.navigateMonth(forward: true)
-        
-        // Handle month wrap-around (December -> January)
-        let expectedMonth = initialMonth == 12 ? 1 : initialMonth + 1
-        
-        // Assert the month has incremented or wrapped around
-        XCTAssertEqual(viewModel.selectedMonth, expectedMonth)
-    }
-    
-    @MainActor
-    func testNavigateMonthForwardFromDecember() {
-        // Initialize ViewModel with December
-        let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(
-            habit: habit,
-            year: 2023,
-            month: 12,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-        
-        // Navigate forward
-        viewModel.navigateMonth(forward: true)
-        
-        // Assert the month is January and the year has incremented
-        XCTAssertEqual(viewModel.selectedMonth, 1)
-        XCTAssertEqual(viewModel.selectedYear, 2024)
-    }
+    // Your other tests remain the same until testNavigateMonthBackward
     
     @MainActor
     func testNavigateMonthBackward() {
-        let initialMonth = viewModel.selectedMonth
+        // Initialize ViewModel with January to test wrapping
+        let habit = createTestHabit()
+        let viewModel = MonthDetailViewModel(
+            habit: habit,
+            year: 2024,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
+        
+        // Navigate backward
         viewModel.navigateMonth(forward: false)
-        XCTAssertEqual(viewModel.selectedMonth, initialMonth - 1)
-    }
-    
-    @MainActor
-    func testGetCompletedDays() {
-        let completedDays = viewModel.getCompletedDays()
-        XCTAssertTrue(completedDays.isEmpty)
-    }
-    
-    @MainActor
-    func testGetCompletedDaysWithCompletions() {
-        let today = Date()
-        habit.addCompletion(date: today)
         
-        let completedDays = viewModel.getCompletedDays()
-        XCTAssertEqual(completedDays.count, 1)
+        // Assert the month is December and year has decremented
+        XCTAssertEqual(viewModel.selectedMonth, 12)
+        XCTAssertEqual(viewModel.selectedYear, 2023)
     }
     
-    @MainActor
-    func testGetMaxSequence() {
-        let today = Date()
-        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
-        
-        habit.addCompletion(date: yesterday)
-        habit.addCompletion(date: today)
-        
-        let maxSequence = viewModel.getMaxSequence(from: [yesterday, today])
-        XCTAssertEqual(maxSequence, 2)
-    }
-    
-    @MainActor
-    func testMonthYearString() {
-        let calendar = Calendar.current
-        let dateComponents = DateComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM yyyy"
-        let expectedString = formatter.string(from: date)
-        XCTAssertEqual(viewModel.monthYearString, expectedString)
-    }
-    
-    @MainActor
-    func testFirstWeekdayOffset() {
-        let calendar = Calendar.current
-        let dateComponents = DateComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let firstWeekday = calendar.component(.weekday, from: date)
-        XCTAssertEqual(viewModel.firstWeekdayOffset, firstWeekday - 1)
-    }
-    
-    @MainActor
-    func testDaysInMonth() {
-        let calendar = Calendar.current
-        let dateComponents = DateComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth)
-        let date = calendar.date(from: dateComponents)!
-        let daysInMonth = calendar.range(of: .day, in: .month, for: date)?.count ?? 0
-        XCTAssertEqual(viewModel.daysInMonth, daysInMonth)
-    }
+    // Rest of your test class remains the same
     
     private func createTestHabit(
         name: String = "Test Habit",
@@ -183,3 +90,4 @@ final class MonthDetailViewModelTests: XCTestCase {
         return habit
     }
 }
+

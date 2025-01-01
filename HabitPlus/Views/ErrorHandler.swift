@@ -9,6 +9,17 @@ enum AppError: LocalizedError {
     case validationError(String)
     case persistenceError(String)
     
+    var severity: ErrorSeverity {
+        switch self {
+        case .invalidInput, .validationError:
+            return .low
+        case .habitCreationFailed, .habitUpdateFailed, .dataAccessFailed:
+            return .medium
+        case .networkError, .persistenceError:
+            return .high
+        }
+    }
+    
     var errorDescription: String? {
         switch self {
         case .habitCreationFailed(let message):
@@ -50,21 +61,25 @@ class ErrorHandler: ObservableObject {
     @Published var message: String?
     @Published var isShowing = false
     @Published var recoveryMessage: String?
+    @Published private(set) var severity: ErrorSeverity = .medium
     
     func show(_ error: Error) {
         if let appError = error as? AppError {
             message = appError.errorDescription
             recoveryMessage = appError.recoverySuggestion
+            severity = appError.severity
         } else {
             message = error.localizedDescription
             recoveryMessage = nil
+            severity = .medium
         }
         isShowing = true
     }
     
-    func show(_ message: String) {
+    func show(_ message: String, severity: ErrorSeverity = .medium) {
         self.message = message
         self.recoveryMessage = nil
+        self.severity = severity
         isShowing = true
     }
     
@@ -84,7 +99,11 @@ struct ErrorAlert: ViewModifier {
                 Button("OK") { errorHandler.dismiss() }
             } message: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(errorHandler.message ?? "An unknown error occurred")
+                    HStack {
+                        Image(systemName: errorHandler.severity.icon)
+                            .foregroundColor(errorHandler.severity.color)
+                        Text(errorHandler.message ?? "An unknown error occurred")
+                    }
                     if let recovery = errorHandler.recoveryMessage {
                         Text(recovery)
                             .font(.caption)
@@ -100,3 +119,4 @@ extension View {
         modifier(ErrorAlert(errorHandler: errorHandler))
     }
 }
+

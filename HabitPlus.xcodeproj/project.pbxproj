@@ -100,6 +100,7 @@
 				ContentView.swift,
 				CustomCalendarView.swift,
 				ErrorHandler.swift,
+				ErrorSeverity.swift,
 				HabitFormView.swift,
 				HabitOverviewView.swift,
 				HabitRowView.swift,
