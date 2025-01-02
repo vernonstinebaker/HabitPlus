@@ -6,17 +6,18 @@ final class HabitOverviewViewModel: ObservableObject {
     @Published var selectedYear: Int
     @Published var habit: Habit
     
-    private let calendar = Calendar.current
     private let errorHandler: ErrorHandler
+    private let dateUtils: DateUtils
     
-    init(habit: Habit, errorHandler: ErrorHandler) {
+    init(habit: Habit, errorHandler: ErrorHandler, dateUtils: DateUtils) {
         self.habit = habit
-        self.selectedYear = calendar.component(.year, from: Date())
+        self.selectedYear = dateUtils.calendar.component(.year, from: Date())
         self.errorHandler = errorHandler
+        self.dateUtils = dateUtils
     }
     
     func navigateYear(forward: Bool) {
-        selectedYear += forward ? 1 : -1
+        selectedYear = dateUtils.navigateYear(forward: forward, from: selectedYear)
     }
     
     func getStreakInfo() -> (currentStreak: Int, longestStreak: Int) {

@@ -19,13 +19,13 @@ final class MonthDetailViewModel: ObservableObject {
     }
     
     func navigateMonth(forward: Bool) {
-        guard let currentDate = DateUtils.shared.dateFromComponents(year: selectedYear, month: selectedMonth),
-              let newDate = Calendar.current.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
+        guard let currentDate = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth),
+              let newDate = dateUtils.calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else {
             return
         }
         
-        selectedYear = Calendar.current.component(.year, from: newDate)
-        selectedMonth = Calendar.current.component(.month, from: newDate)
+        selectedYear = dateUtils.calendar.component(.year, from: newDate)
+        selectedMonth = dateUtils.calendar.component(.month, from: newDate)
     }
     
     func getCompletedDays() -> [Date] {
@@ -33,23 +33,7 @@ final class MonthDetailViewModel: ObservableObject {
     }
     
     func getMaxSequence(from dates: [Date]) -> Int {
-        let sortedDates = dates.sorted()
-        var maxSequence = 0
-        var currentSequence = 0
-        var lastDate: Date?
-        
-        for date in sortedDates {
-            if let last = lastDate,
-               dateUtils.calendar.isDate(date, equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day) {
-                currentSequence += 1
-            } else {
-                currentSequence = 1
-            }
-            maxSequence = max(maxSequence, currentSequence)
-            lastDate = date
-        }
-        
-        return maxSequence
+        HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
     }
     
     var monthYearString: String {

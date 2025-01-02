@@ -4,7 +4,6 @@ import SwiftData
 @testable import HabitPlus
 
 final class MonthDetailViewModelTests: XCTestCase {
-    // Your existing properties remain the same
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
     var habit: Habit!
@@ -12,8 +11,9 @@ final class MonthDetailViewModelTests: XCTestCase {
     var errorHandler: ErrorHandler!
     var dateUtils: DateUtils!
     
-    // Your setUp remains the same
     override func setUp() async throws {
+        try await super.setUp()
+        
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
@@ -36,8 +36,9 @@ final class MonthDetailViewModelTests: XCTestCase {
         )
     }
     
-    // Your tearDown remains the same
     override func tearDown() async throws {
+        try await super.tearDown()
+        
         modelContainer = nil
         modelContext = nil
         habit = nil
@@ -46,11 +47,8 @@ final class MonthDetailViewModelTests: XCTestCase {
         dateUtils = nil
     }
     
-    // Your other tests remain the same until testNavigateMonthBackward
-    
     @MainActor
     func testNavigateMonthBackward() {
-        // Initialize ViewModel with January to test wrapping
         let habit = createTestHabit()
         let viewModel = MonthDetailViewModel(
             habit: habit,
@@ -60,15 +58,11 @@ final class MonthDetailViewModelTests: XCTestCase {
             dateUtils: dateUtils
         )
         
-        // Navigate backward
         viewModel.navigateMonth(forward: false)
         
-        // Assert the month is December and year has decremented
         XCTAssertEqual(viewModel.selectedMonth, 12)
         XCTAssertEqual(viewModel.selectedYear, 2023)
     }
-    
-    // Rest of your test class remains the same
     
     private func createTestHabit(
         name: String = "Test Habit",
@@ -87,7 +81,7 @@ final class MonthDetailViewModelTests: XCTestCase {
             allowsNote: allowsNote
         )
         habit.creationDate = creationDate
+        modelContext.insert(habit)
         return habit
     }
 }
-

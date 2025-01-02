@@ -3,7 +3,6 @@ import SwiftData
 
 @MainActor
 final class MonthGridViewModel: ObservableObject {
-    // Properties
     let habit: Habit
     let year: Int
     let month: Int
@@ -26,21 +25,7 @@ final class MonthGridViewModel: ObservableObject {
     }
     
     func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
-        guard let firstDayOfMonth = dateUtils.dateFromComponents(year: year, month: month, day: 1) else {
-            return nil
-        }
-        
-        let firstWeekday = dateUtils.calendar.component(.weekday, from: firstDayOfMonth)
-        
-
-        let dayOffset = (week * 7) + weekday - firstWeekday
-        
-        let day = dayOffset + 1
-        
-        if day > 0 && day <= daysInMonth {
-            return day
-        }
-        return nil
+        dateUtils.dayForWeekAndWeekday(week: week, weekday: weekday, year: year, month: month)
     }
     
     var daysInMonth: Int {
@@ -54,4 +39,3 @@ final class MonthGridViewModel: ObservableObject {
         return HabitCalculator.getCompletionPercentage(for: habit, date: date)
     }
 }
-

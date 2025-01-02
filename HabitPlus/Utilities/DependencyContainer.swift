@@ -27,7 +27,7 @@ final class DependencyContainer {
     
     @MainActor
     func makeHabitOverviewViewModel(habit: Habit) -> HabitOverviewViewModel {
-        HabitOverviewViewModel(habit: habit, errorHandler: errorHandler)
+        HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
     }
     
     @MainActor
@@ -41,7 +41,7 @@ final class DependencyContainer {
     }
     
     @MainActor
-        func makeMonthGridViewModel(habit: Habit, year: Int, month: Int) -> MonthGridViewModel {
-            MonthGridViewModel(habit: habit, year: year, month: month, errorHandler: ErrorHandler(), dateUtils: dateUtils)
-        }
+    func makeMonthGridViewModel(habit: Habit, year: Int, month: Int) -> MonthGridViewModel {
+        MonthGridViewModel(habit: habit, year: year, month: month, errorHandler: errorHandler, dateUtils: dateUtils)
+    }
 }

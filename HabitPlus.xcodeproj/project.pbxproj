@@ -114,6 +114,7 @@
 			membershipExceptions = (
 				DateUtils.swift,
 				DependencyContainer.swift,
+				HabitCompletionUtils.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};

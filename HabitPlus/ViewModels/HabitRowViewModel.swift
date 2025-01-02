@@ -26,15 +26,7 @@ class HabitRowViewModel: ObservableObject {
         guard !isFutureDate else { return }
         
         do {
-            if isCompletedForToday {
-                habit.completion.removeAll { entry in
-                    dateUtils.isDate(entry.date, inSameDayAs: date) &&
-                    entry.completed
-                }
-            } else {
-                let newEntry = HabitEntry(date: date, completed: true)
-                habit.completion.append(newEntry)
-            }
+            HabitCompletionUtils.toggleCompletion(for: habit, on: date)
             try modelContext.save()
             updateState()
         } catch {
@@ -43,13 +35,10 @@ class HabitRowViewModel: ObservableObject {
     }
     
     func incrementCompletion() {
-        guard case let .multipleTimesPerDay(target) = habit.type,
-              completedCount < target,
-              !isFutureDate else { return }
+        guard !isFutureDate else { return }
         
         do {
-            let newEntry = HabitEntry(date: date, completed: true)
-            habit.completion.append(newEntry)
+            HabitCompletionUtils.incrementCompletion(for: habit, on: date)
             try modelContext.save()
             updateState()
         } catch {
@@ -58,19 +47,12 @@ class HabitRowViewModel: ObservableObject {
     }
     
     func decrementCompletion() {
-        guard case .multipleTimesPerDay = habit.type,
-              completedCount > 0,
-              !isFutureDate else { return }
+        guard !isFutureDate else { return }
         
         do {
-            if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: date) &&
-                entry.completed
-            }) {
-                habit.completion.remove(at: lastCompletedIndex)
-                try modelContext.save()
-                updateState()
-            }
+            HabitCompletionUtils.decrementCompletion(for: habit, on: date)
+            try modelContext.save()
+            updateState()
         } catch {
             errorHandler.show(error)
         }
@@ -85,17 +67,15 @@ class HabitRowViewModel: ObservableObject {
         }
     }
     
-    private func updateState() {
+    func updateState() {
         completedCount = habit.completion.filter { entry in
-            dateUtils.isDate(entry.date, inSameDayAs: date) &&
-            entry.completed
+            dateUtils.isDate(entry.date, inSameDayAs: date) && entry.completed
         }.count
         
         isCompletedForToday = habit.completion.contains { entry in
-            dateUtils.isDate(entry.date, inSameDayAs: date) &&
-            entry.completed
+            dateUtils.isDate(entry.date, inSameDayAs: date) && entry.completed
         }
         
-        isFutureDate = date > Date()
+        isFutureDate = dateUtils.isFutureDate(date)
     }
 }

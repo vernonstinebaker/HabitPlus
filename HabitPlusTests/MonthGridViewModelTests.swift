@@ -42,10 +42,10 @@ final class MonthGridViewModelTests: XCTestCase {
         let firstDate = dateUtils.dateFromComponents(year: 2023, month: 12, day: 1)!
         let lastDate = dateUtils.dateFromComponents(year: 2023, month: 12, day: 31)!
         
-        let firstWeekOfMonth = calendar.component(.weekOfMonth, from: firstDate) - 1  // Convert to 0-based
+        let firstWeekOfMonth = calendar.component(.weekOfMonth, from: firstDate) - 1
         let firstWeekday = calendar.component(.weekday, from: firstDate)
         
-        let lastWeekOfMonth = calendar.component(.weekOfMonth, from: lastDate) - 1  // Convert to 0-based
+        let lastWeekOfMonth = calendar.component(.weekOfMonth, from: lastDate) - 1
         let lastWeekday = calendar.component(.weekday, from: lastDate)
         
         XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: firstWeekOfMonth, weekday: firstWeekday), 1)

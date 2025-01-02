@@ -38,6 +38,12 @@ final class DateUtils {
         
         return dates
     }
+    
+    func isFutureDate(_ date: Date) -> Bool {
+        let currentDate = startOfDay(for: Date())
+        let targetDate = startOfDay(for: date)
+        return targetDate > currentDate
+    }
 
     func isFutureMonth(_ date: Date) -> Bool {
         let currentMonth = calendar.component(.month, from: Date())
@@ -46,6 +52,30 @@ final class DateUtils {
         let targetYear = calendar.component(.year, from: date)
         
         return targetYear > currentYear || (targetYear == currentYear && targetMonth > currentMonth)
+    }
+    
+    func dayForWeekAndWeekday(week: Int, weekday: Int, year: Int, month: Int) -> Int? {
+        guard let firstDayOfMonth = dateFromComponents(year: year, month: month, day: 1) else {
+            return nil
+        }
+        
+        let firstWeekday = calendar.component(.weekday, from: firstDayOfMonth)
+        
+        let dayOffset = (week * 7) + weekday - firstWeekday
+        
+        let day = dayOffset + 1
+        
+        if day > 0 && day <= daysInMonth(for: firstDayOfMonth) {
+            return day
+        }
+        return nil
+    }
+    
+    func navigateYear(forward: Bool, from year: Int) -> Int {
+        let calendar = Calendar.current
+        let currentDate = calendar.date(from: DateComponents(year: year))!
+        let newDate = calendar.date(byAdding: .year, value: forward ? 1 : -1, to: currentDate)!
+        return calendar.component(.year, from: newDate)
     }
 
     func dateFromComponents(year: Int, month: Int, day: Int = 1) -> Date? {
