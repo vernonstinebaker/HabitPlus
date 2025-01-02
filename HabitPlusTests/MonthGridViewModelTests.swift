@@ -38,9 +38,19 @@ final class MonthGridViewModelTests: XCTestCase {
         let habit = createTestHabit()
         let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
         
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 5), 1)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 4, weekday: 7), 31)
-        XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 5, weekday: 1))
+        let calendar = Calendar.current
+        let firstDate = dateUtils.dateFromComponents(year: 2023, month: 12, day: 1)!
+        let lastDate = dateUtils.dateFromComponents(year: 2023, month: 12, day: 31)!
+        
+        let firstWeekOfMonth = calendar.component(.weekOfMonth, from: firstDate) - 1  // Convert to 0-based
+        let firstWeekday = calendar.component(.weekday, from: firstDate)
+        
+        let lastWeekOfMonth = calendar.component(.weekOfMonth, from: lastDate) - 1  // Convert to 0-based
+        let lastWeekday = calendar.component(.weekday, from: lastDate)
+        
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: firstWeekOfMonth, weekday: firstWeekday), 1)
+        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: lastWeekOfMonth, weekday: lastWeekday), 31)
+        XCTAssertNil(viewModel.dayForWeekAndWeekday(week: lastWeekOfMonth + 1, weekday: 1))
     }
     
     @MainActor

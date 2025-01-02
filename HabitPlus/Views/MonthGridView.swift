@@ -1,14 +1,18 @@
 import SwiftUI
 
 struct MonthGridView: View {
+    // Properties
     @StateObject private var viewModel: MonthGridViewModel
-    
     private let cellSize: CGFloat = 14
     private let cellSpacing: CGFloat = 1
     private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
     
     init(habit: Habit, year: Int, month: Int) {
-        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(habit: habit, year: year, month: month))
+        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(
+            habit: habit,
+            year: year,
+            month: month
+        ))
     }
     
     var body: some View {
@@ -33,6 +37,8 @@ struct MonthGridView: View {
                             ForEach(1...7, id: \.self) { weekday in
                                 if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
+                                        .accessibility(identifier: "day_cell_\(viewModel.month)_\(day)_\(viewModel.year)")
+                                        .accessibility(value: Text(weekdaySymbols[(weekday - 1) % 7]))
                                 } else {
                                     Color.clear.frame(width: cellSize, height: cellSize)
                                 }
@@ -44,6 +50,7 @@ struct MonthGridView: View {
             .padding(2)
             .background(Color.secondary.opacity(0.1))
             .cornerRadius(6)
+            .id("\(viewModel.year)_\(viewModel.month)")
         }
         .buttonStyle(.plain)
     }
@@ -67,3 +74,4 @@ struct MonthGridView: View {
             .frame(width: cellSize, height: cellSize)
     }
 }
+
