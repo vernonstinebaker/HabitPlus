@@ -3,6 +3,7 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: [SortDescriptor<Habit>(\.name, order: .forward)]) var habits: [Habit]
     @State private var showingAddHabit = false
     @State private var selectedTab = 0
@@ -59,5 +60,11 @@ struct ContentView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                date = Date()
+            }
+        }
     }
 }
+
