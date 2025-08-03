@@ -4,14 +4,14 @@ import SwiftData
 struct HabitFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
-    @StateObject private var viewModel: HabitFormViewModel
+    @State private var viewModel: HabitFormViewModel
     
     init(startDate: Date? = nil) {
-        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHabitFormViewModel(startDate: startDate))
+        _viewModel = State(initialValue: DependencyContainer.shared.makeHabitFormViewModel(startDate: startDate))
     }
     
     init(habit: Habit) {
-        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHabitFormViewModel(habit: habit))
+        _viewModel = State(initialValue: DependencyContainer.shared.makeHabitFormViewModel(habit: habit))
     }
     
     var body: some View {

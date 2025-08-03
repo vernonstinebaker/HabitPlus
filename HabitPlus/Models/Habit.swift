@@ -3,19 +3,6 @@ import SwiftData
 import Foundation
 
 @Model
-final class StreakPeriod {
-    var startDate: Date
-    var endDate: Date
-    var length: Int
-    
-    init(startDate: Date, endDate: Date, length: Int) {
-        self.startDate = startDate
-        self.endDate = endDate
-        self.length = length
-    }
-}
-
-@Model
 final class Habit {
     var name: String
     var desc: String

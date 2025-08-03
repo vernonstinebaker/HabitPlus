@@ -1,27 +1,25 @@
 import SwiftUI
 import SwiftData
 
-class HabitFormViewModel: ObservableObject {
-    @Published var name = ""
-    @Published var desc = ""
-    @Published var color = Color.blue
-    @Published var isMultiplePerDay = false
-    @Published var targetCount = 1
-    @Published var allowsNote = false
+@Observable
+class HabitFormViewModel {
+    var name = ""
+    var desc = ""
+    var color = Color.blue
+    var isMultiplePerDay = false
+    var targetCount = 1
+    var allowsNote = false
     
     private var habit: Habit?
     private var startDate: Date?
     var isEditing: Bool { habit != nil }
     var isValid: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    
-    private let errorHandler: ErrorHandler
-    
-    init(startDate: Date? = nil, errorHandler: ErrorHandler) {
+        
+    init(startDate: Date? = nil) {
         self.startDate = startDate
-        self.errorHandler = errorHandler
     }
     
-    init(habit: Habit, errorHandler: ErrorHandler) {
+    init(habit: Habit) {
         self.habit = habit
         self.name = habit.name
         self.desc = habit.desc
@@ -31,7 +29,6 @@ class HabitFormViewModel: ObservableObject {
             self.targetCount = count
         }
         self.allowsNote = habit.allowsNote
-        self.errorHandler = errorHandler
     }
     
     func save(modelContext: ModelContext) {

@@ -14,8 +14,7 @@ struct HabitPlusApp: App {
         do {
             container = try ModelContainer(for: schema, configurations: configuration)
         } catch {
-            print("Failed to initialize ModelContainer: \(error.localizedDescription)")
-            container = try! ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            fatalError("Failed to initialize ModelContainer: \(error.localizedDescription)")
         }
     }
     
@@ -40,10 +39,10 @@ let previewContainer: ModelContainer = {
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
     
     do {
-        return try ModelContainer(for: schema, configurations: config)
+        let container = try ModelContainer(for: schema, configurations: config)
+        return container
     } catch {
-        print("Failed to create preview container: \(error.localizedDescription)")
-        return try! ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        fatalError("Failed to create preview container: \(error.localizedDescription)")
     }
 }()
 #endif
