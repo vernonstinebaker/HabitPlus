@@ -90,12 +90,14 @@ struct MonthDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    ForEach(0..<viewModel.firstWeekdayOffset, id: \.self) { _ in
-                        Color.clear
-                    }
-                    
-                    ForEach(1...viewModel.daysInMonth, id: \.self) { day in
-                        dayView(for: day)
+                    ForEach(0..<6) { week in
+                        ForEach(0..<7, id: \.self) { weekday in
+                            if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
+                                dayView(for: day)
+                            } else {
+                                Color.clear
+                            }
+                        }
                     }
                 }
                 

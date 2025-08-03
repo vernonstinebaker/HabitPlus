@@ -34,11 +34,11 @@ struct MonthGridView: View {
                 VStack(spacing: cellSpacing) {
                     ForEach(0..<6) { week in
                         HStack(spacing: cellSpacing) {
-                            ForEach(1...7, id: \.self) { weekday in
+                            ForEach(0..<7, id: \.self) { weekday in
                                 if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
                                         .accessibility(identifier: "day_cell_\(viewModel.month)_\(day)_\(viewModel.year)")
-                                        .accessibility(value: Text(weekdaySymbols[(weekday - 1) % 7]))
+                                        .accessibility(value: Text(weekdaySymbols[weekday % 7]))
                                 } else {
                                     Color.clear.frame(width: cellSize, height: cellSize)
                                 }
@@ -74,4 +74,3 @@ struct MonthGridView: View {
             .frame(width: cellSize, height: cellSize)
     }
 }
-

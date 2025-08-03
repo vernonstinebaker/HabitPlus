@@ -59,11 +59,19 @@ final class DateUtils {
             return nil
         }
         
-        let firstWeekday = calendar.component(.weekday, from: firstDayOfMonth)
+        let firstWeekdayOfMonth = calendar.component(.weekday, from: firstDayOfMonth)
         
-        let dayOffset = (week * 7) + weekday - firstWeekday
+        // The weekday component for the first day of the month (e.g., Sunday is 1, Monday is 2)
+        // The calendar's first weekday (e.g., Sunday is 1, Monday is 2)
+        let firstDayOfWeek = calendar.firstWeekday
         
-        let day = dayOffset + 1
+        // Calculate the offset for the first day of the month.
+        // This determines how many empty cells to show before the 1st.
+        let offset = (firstWeekdayOfMonth - firstDayOfWeek + 7) % 7
+        
+        // Calculate the day for the given grid position.
+        // `weekday` is 0-indexed (0-6), so we don't need to subtract 1.
+        let day = week * 7 + weekday - offset + 1
         
         if day > 0 && day <= daysInMonth(for: firstDayOfMonth) {
             return day

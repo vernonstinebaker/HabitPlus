@@ -47,4 +47,8 @@ final class MonthDetailViewModel: ObservableObject {
     var daysInMonth: Int {
         dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
     }
+    
+    func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
+        dateUtils.dayForWeekAndWeekday(week: week, weekday: weekday, year: selectedYear, month: selectedMonth)
+    }
 }
