@@ -62,19 +62,18 @@ struct MonthDetailView: View {
                     }
                     
                     VStack(spacing: 4) {
-                        let maxSequence = viewModel.getMaxSequence(from: completedDays)
-                        Text("\(maxSequence)")
+                        Text("\(viewModel.currentStreak)")
                             .font(.title)
                             .fontWeight(.bold)
-                        Text("Max Streak")
+                        Text("Current Streak")
                             .font(.caption)
                     }
                     
                     VStack(spacing: 4) {
-                        Text("\(HabitCalculator.getLongestStreak(for: viewModel.habit)?.length ?? 0)")
+                        Text("\(viewModel.maxStreak)")
                             .font(.title)
                             .fontWeight(.bold)
-                        Text("Overall Best")
+                        Text("Max Streak")
                             .font(.caption)
                     }
                 }
@@ -140,5 +139,8 @@ struct MonthDetailView: View {
                 )
         )
         .aspectRatio(1, contentMode: .fit)
+        .onTapGesture {
+            viewModel.toggleCompletion(for: day)
+        }
     }
 }

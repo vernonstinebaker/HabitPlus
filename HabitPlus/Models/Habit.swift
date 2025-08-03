@@ -17,11 +17,11 @@ final class Habit {
     }
     
     var currentStreak: Int {
-        HabitCalculator.getCurrentStreak(for: self)?.length ?? 0
+        HabitCalculator.getCurrentStreak(for: self)
     }
     
     var longestStreak: Int {
-        HabitCalculator.getLongestStreak(for: self)?.length ?? 0
+        HabitCalculator.getLongestStreak(for: self)
     }
     
     init(

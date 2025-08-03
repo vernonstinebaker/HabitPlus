@@ -32,8 +32,46 @@ final class MonthDetailViewModel: ObservableObject {
         HabitCalculator.getCompletedDaysForMonth(for: habit, year: selectedYear, month: selectedMonth)
     }
     
-    func getMaxSequence(from dates: [Date]) -> Int {
-        HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
+    var currentStreak: Int {
+        HabitCalculator.getCurrentStreak(for: habit)
+    }
+    
+    var maxStreak: Int {
+        HabitCalculator.getLongestStreak(for: habit)
+    }
+    
+    func toggleCompletion(for day: Int) {
+        guard let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: day) else { return }
+        
+        if dateUtils.isFutureDate(date) {
+            return
+        }
+        
+        let startOfDay = dateUtils.startOfDay(for: date)
+        
+        switch habit.type {
+        case .oncePerDay:
+            if habit.completion.contains(where: { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }) {
+                habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
+            } else {
+                let newEntry = HabitEntry(date: startOfDay, completed: true)
+                habit.completion.append(newEntry)
+            }
+            
+        case .multipleTimesPerDay(let target):
+            let entriesForDay = habit.completion.filter { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
+            
+            if entriesForDay.count < target {
+                let newEntry = HabitEntry(date: startOfDay, completed: true)
+                habit.completion.append(newEntry)
+            } else {
+                habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
+            }
+        }
+    }
+    
+    func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
+        dateUtils.dayForWeekAndWeekday(week: week, weekday: weekday, year: selectedYear, month: selectedMonth)
     }
     
     var monthYearString: String {
@@ -46,9 +84,5 @@ final class MonthDetailViewModel: ObservableObject {
     
     var daysInMonth: Int {
         dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
-    }
-    
-    func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
-        dateUtils.dayForWeekAndWeekday(week: week, weekday: weekday, year: selectedYear, month: selectedMonth)
     }
 }
