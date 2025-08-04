@@ -144,9 +144,8 @@ final class HabitPlusUITests: XCTestCase {
         plusButton.tap()
         XCTAssertTrue(app.staticTexts["3/3"].waitForExistence(timeout: 2))
         
-        // Verify that the count wraps around to 0 after reaching the target.
-        plusButton.tap()
-        XCTAssertTrue(app.staticTexts["0/3"].waitForExistence(timeout: 2))
+        // Verify that the plus button is now disabled.
+        XCTAssertFalse(plusButton.isEnabled)
     }
     
     func testCalendarViewWithMultipleHabits() throws {
