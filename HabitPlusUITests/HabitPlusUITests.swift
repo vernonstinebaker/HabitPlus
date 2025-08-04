@@ -92,28 +92,61 @@ final class HabitPlusUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Delete Test"].exists)
     }
     
+    func testMultipleHabitDecrement() throws {
+        try createTestHabit(named: "Multiple Test", multiplePerDay: true, targetCount: 3)
+        
+        let habitRow = app.buttons["habit_cell_Multiple Test"]
+        XCTAssertTrue(habitRow.waitForExistence(timeout: 2))
+        
+        let plusButton = app.buttons["plus.circle"]
+        XCTAssertTrue(plusButton.exists)
+        
+        let minusButton = app.buttons["minus.circle"]
+        XCTAssertTrue(minusButton.exists)
+        
+        // Minus button should be disabled at 0
+        XCTAssertFalse(minusButton.isEnabled)
+        
+        // Increment to 1
+        plusButton.tap()
+        XCTAssertTrue(app.staticTexts["1/3"].waitForExistence(timeout: 2))
+        
+        // Minus button should now be enabled
+        XCTAssertTrue(minusButton.isEnabled)
+        
+        // Decrement back to 0
+        minusButton.tap()
+        XCTAssertTrue(app.staticTexts["0/3"].waitForExistence(timeout: 2))
+        
+        // Minus button should be disabled again
+        XCTAssertFalse(minusButton.isEnabled)
+    }
+    
     func testMultipleHabitCompletion() throws {
         try createTestHabit(named: "Multiple Test", multiplePerDay: true, targetCount: 3)
         
-        let habitText = app.staticTexts["Multiple Test"]
-        XCTAssertTrue(habitText.waitForExistence(timeout: 2))
+        let habitRow = app.buttons["habit_cell_Multiple Test"]
+        XCTAssertTrue(habitRow.waitForExistence(timeout: 2))
         
-        // Find the button by its label, which is the current completion count.
-        let completionButton = app.buttons["0/3"]
-//        XCTAssertTrue(completionButton.exists)
+        // The text "0/3" is a static text element, not a button.
+        XCTAssertTrue(app.staticTexts["0/3"].exists)
         
-        completionButton.tap()
-        XCTAssertTrue(app.buttons["1/3"].exists)
+        // The button to tap is the plus button.
+        let plusButton = app.buttons["plus.circle"]
+        XCTAssertTrue(plusButton.exists)
         
-        app.buttons["1/3"].tap()
-        XCTAssertTrue(app.buttons["2/3"].exists)
+        plusButton.tap()
+        XCTAssertTrue(app.staticTexts["1/3"].waitForExistence(timeout: 2))
         
-        app.buttons["2/3"].tap()
-        XCTAssertTrue(app.buttons["3/3"].exists)
+        plusButton.tap()
+        XCTAssertTrue(app.staticTexts["2/3"].waitForExistence(timeout: 2))
+        
+        plusButton.tap()
+        XCTAssertTrue(app.staticTexts["3/3"].waitForExistence(timeout: 2))
         
         // Verify that the count wraps around to 0 after reaching the target.
-        app.buttons["3/3"].tap()
-        XCTAssertTrue(app.buttons["0/3"].exists)
+        plusButton.tap()
+        XCTAssertTrue(app.staticTexts["0/3"].waitForExistence(timeout: 2))
     }
     
     func testCalendarViewWithMultipleHabits() throws {
@@ -127,7 +160,10 @@ final class HabitPlusUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Multiple Per Day Calendar"].exists)
         
         app.staticTexts["Multiple Per Day Calendar"].tap()
-        XCTAssertTrue(app.buttons["0/3"].exists)
+        
+        // After tapping, we should be on the detail view.
+        // The navigation bar should now be titled with the habit's name.
+        XCTAssertTrue(app.navigationBars["Multiple Per Day Calendar"].waitForExistence(timeout: 2))
     }
     
     func testCalendarMonthNavigation() throws {
