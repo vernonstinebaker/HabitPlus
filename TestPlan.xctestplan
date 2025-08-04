@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "A1ED18BD-4FC8-4FF5-8784-92FEA3FBAE63",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:HabitPlus.xcodeproj",
+        "identifier" : "3DD4998C2C3BBBED00174974",
+        "name" : "HabitPlusUITests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:HabitPlus.xcodeproj",
+        "identifier" : "3DD499822C3BBBED00174974",
+        "name" : "HabitPlusTests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -25,6 +25,7 @@ struct HabitFormView: View {
                 
                 Section("Configuration") {
                     Toggle("Multiple times per day", isOn: $viewModel.isMultiplePerDay)
+                        .accessibilityIdentifier("multiple_times_toggle")
                 }
                 
                 if viewModel.isMultiplePerDay {

@@ -3,10 +3,10 @@ import SwiftUI
 import SwiftData
 @testable import HabitPlus
 
+@MainActor
 final class HabitOverviewViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
-    var habit: Habit!
     var errorHandler: ErrorHandler!
     var dateUtils: DateUtils!
     
@@ -15,8 +15,6 @@ final class HabitOverviewViewModelTests: XCTestCase {
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
-        
-        habit = createTestHabit()
         errorHandler = ErrorHandler()
         dateUtils = DateUtils.shared
     }
@@ -24,63 +22,69 @@ final class HabitOverviewViewModelTests: XCTestCase {
     override func tearDown() async throws {
         modelContainer = nil
         modelContext = nil
-        habit = nil
         errorHandler = nil
         dateUtils = nil
     }
     
-    @MainActor
-    func testInitialization() {
-        let viewModel = HabitOverviewViewModel(
-            habit: habit,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+    // MARK: - Initialization Tests
+    
+    func testInitialization_SetsSelectedYearToCurrentYear() {
+        let habit = createTestHabit()
+        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
         
+        let currentYear = Calendar.current.component(.year, from: Date())
+        XCTAssertEqual(viewModel.selectedYear, currentYear)
         XCTAssertEqual(viewModel.habit, habit)
-        XCTAssertEqual(viewModel.selectedYear, dateUtils.calendar.component(.year, from: Date()))
     }
     
-    @MainActor
-    func testNavigateYearForward() {
-        let viewModel = HabitOverviewViewModel(
-            habit: habit,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-        
+    // MARK: - Navigation Tests
+    
+    func testNavigateYear_Forward() {
+        let habit = createTestHabit()
+        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
         let initialYear = viewModel.selectedYear
+        
         viewModel.navigateYear(forward: true)
         
         XCTAssertEqual(viewModel.selectedYear, initialYear + 1)
     }
     
-    @MainActor
-    func testNavigateYearBackward() {
-        let viewModel = HabitOverviewViewModel(
-            habit: habit,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-        
+    func testNavigateYear_Backward() {
+        let habit = createTestHabit()
+        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
         let initialYear = viewModel.selectedYear
+        
         viewModel.navigateYear(forward: false)
         
         XCTAssertEqual(viewModel.selectedYear, initialYear - 1)
     }
     
-    @MainActor
-    func testGetStreakInfo() {
-        let viewModel = HabitOverviewViewModel(
-            habit: habit,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+    // MARK: - Streak Info Tests
+    
+    func testGetStreakInfo_ReturnsCorrectStreaks() {
+        let habit = createTestHabit()
+        let today = Date()
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
         
+        // Create a 2-day current streak
+        habit.addCompletion(date: yesterday)
+        habit.addCompletion(date: today)
+        
+        // Create a longer, separate 5-day streak
+        var date = Calendar.current.date(byAdding: .day, value: -10, to: today)!
+        for _ in 0..<5 {
+            habit.addCompletion(date: date)
+            date = Calendar.current.date(byAdding: .day, value: -1, to: date)!
+        }
+        
+        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
         let streakInfo = viewModel.getStreakInfo()
-        XCTAssertEqual(streakInfo.currentStreak, habit.currentStreak)
-        XCTAssertEqual(streakInfo.longestStreak, habit.longestStreak)
+        
+        XCTAssertEqual(streakInfo.currentStreak, 2, "Current streak should be 2.")
+        XCTAssertEqual(streakInfo.longestStreak, 5, "Longest streak should be 5.")
     }
+    
+    // MARK: - Helper Methods
     
     private func createTestHabit(
         name: String = "Test Habit",
@@ -88,17 +92,22 @@ final class HabitOverviewViewModelTests: XCTestCase {
         color: Color = .blue,
         type: HabitType = .oncePerDay,
         allowsNote: Bool = false,
-        creationDate: Date = Date(timeIntervalSinceNow: -86400 * 30)
+        creationDate: Date = Date()
     ) -> Habit {
         let habit = Habit(
             name: name,
             desc: desc,
             color: color,
             type: type,
-            targetPerDay: 1,
-            allowsNote: allowsNote
+            targetPerDay: {
+                if case .multipleTimesPerDay(let count) = type {
+                    return count
+                }
+                return 1
+            }(),
+            allowsNote: allowsNote,
+            creationDate: creationDate
         )
-        habit.creationDate = creationDate
         modelContext.insert(habit)
         return habit
     }
