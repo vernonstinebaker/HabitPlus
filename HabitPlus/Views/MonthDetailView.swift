@@ -49,6 +49,7 @@ struct MonthDetailView: View {
                         Text("\(completedCount)")
                             .font(.title)
                             .fontWeight(.bold)
+                            .accessibilityIdentifier("days_completed_value")
                         Text("Days Completed")
                             .font(.caption)
                     }
@@ -57,6 +58,7 @@ struct MonthDetailView: View {
                         Text("\(String(format: "%.0f%%", Double(completedCount) / Double(viewModel.daysInMonth) * 100))")
                             .font(.title)
                             .fontWeight(.bold)
+                            .accessibilityIdentifier("success_rate_value")
                         Text("Success Rate")
                             .font(.caption)
                     }
@@ -65,6 +67,7 @@ struct MonthDetailView: View {
                         Text("\(viewModel.currentStreak)")
                             .font(.title)
                             .fontWeight(.bold)
+                            .accessibilityIdentifier("current_streak_value")
                         Text("Current Streak")
                             .font(.caption)
                     }
@@ -73,6 +76,7 @@ struct MonthDetailView: View {
                         Text("\(viewModel.maxStreak)")
                             .font(.title)
                             .fontWeight(.bold)
+                            .accessibilityIdentifier("max_streak_value")
                         Text("Max Streak")
                             .font(.caption)
                     }
@@ -115,32 +119,35 @@ struct MonthDetailView: View {
             entry.completed
         }.count
         
-        return VStack(spacing: 1) {
-            // Date number at the top
-            Text("\(day)")
-                .font(.system(size: 10))
-                .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
-            
-            if case let .multipleTimesPerDay(target) = viewModel.habit.type {
-                // Show completion count for multiple times per day habits
-                Text("\(completedCount)/\(target)")
-                    .font(.system(size: 8))
-                    .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color(hex: viewModel.habit.color).opacity(completionPercentage))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Color(hex: viewModel.habit.color),
-                                    lineWidth: completionPercentage == 0 ? 0.5 : 0)
-                )
-        )
-        .aspectRatio(1, contentMode: .fit)
-        .onTapGesture {
+        return Button(action: {
             viewModel.toggleCompletion(for: day)
+        }) {
+            VStack(spacing: 1) {
+                // Date number at the top
+                Text("\(day)")
+                    .font(.system(size: 10))
+                    .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
+                
+                if case let .multipleTimesPerDay(target) = viewModel.habit.type {
+                    // Show completion count for multiple times per day habits
+                    Text("\(completedCount)/\(target)")
+                        .font(.system(size: 8))
+                        .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color(hex: viewModel.habit.color).opacity(completionPercentage))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4)
+                            .strokeBorder(Color(hex: viewModel.habit.color),
+                                        lineWidth: completionPercentage == 0 ? 0.5 : 0)
+                    )
+            )
+            .aspectRatio(1, contentMode: .fit)
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("day_cell_\(day)_\(viewModel.selectedMonth)_\(viewModel.selectedYear)")
     }
 }

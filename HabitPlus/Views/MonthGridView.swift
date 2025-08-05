@@ -51,6 +51,8 @@ struct MonthGridView: View {
             .background(Color.secondary.opacity(0.1))
             .cornerRadius(6)
             .id("\(viewModel.year)_\(viewModel.month)")
+            .accessibilityElement(children: .combine)
+            .accessibility(identifier: "month_grid_\(viewModel.month)_\(viewModel.year)")
         }
         .buttonStyle(.plain)
     }

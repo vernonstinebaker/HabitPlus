@@ -1,0 +1,137 @@
+import XCTest
+
+final class CalendarViewUITests: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["UITesting"]
+        app.launch()
+    }
+
+    override func tearDownWithError() throws {
+        app.terminate()
+    }
+
+    func testCalendarViewWithMultipleHabits() throws {
+        try createTestHabit(named: "Once Per Day Calendar")
+        try createTestHabit(named: "Multiple Per Day Calendar", multiplePerDay: true, targetCount: 3)
+        
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].exists)
+        
+        XCTAssertTrue(app.staticTexts["Once Per Day Calendar"].exists)
+        XCTAssertTrue(app.staticTexts["Multiple Per Day Calendar"].exists)
+        
+        app.staticTexts["Multiple Per Day Calendar"].tap()
+        
+        XCTAssertTrue(app.navigationBars["Multiple Per Day Calendar"].exists)
+    }
+    
+    func testCalendarMonthNavigation() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].exists)
+        
+        let currentMonth = Date().formatted(.dateTime.year().month(.wide))
+        XCTAssertTrue(app.staticTexts[currentMonth].exists)
+        
+        app.buttons["chevron.left"].tap()
+        let previousMonth = Calendar.current.date(byAdding: .month, value: -1, to: Date())!
+        let previousMonthText = previousMonth.formatted(.dateTime.year().month(.wide))
+        XCTAssertTrue(app.staticTexts[previousMonthText].exists)
+        
+        app.buttons["chevron.right"].tap()
+        XCTAssertTrue(app.staticTexts[currentMonth].exists)
+        
+        XCTAssertTrue(app.buttons["chevron.right"].isEnabled == false)
+    }
+    
+    func testCalendarLongPressCreatesHabit() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].exists)
+        
+        let today = Calendar.current.component(.day, from: Date())
+        let todayCell = app.staticTexts[String(today)].firstMatch
+        XCTAssertTrue(todayCell.exists)
+        
+        todayCell.press(forDuration: 1.0)
+        
+        XCTAssertTrue(app.navigationBars["Add Habit"].exists)
+    }
+    
+    func testCalendarDateSelection() throws {
+        try createTestHabit(named: "Calendar Selection Test")
+        
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].exists)
+        
+        let today = Calendar.current.component(.day, from: Date())
+        let todayCell = app.staticTexts[String(today)].firstMatch
+        XCTAssertTrue(todayCell.exists)
+        
+        todayCell.tap()
+        
+        XCTAssertTrue(app.staticTexts["Calendar Selection Test"].exists)
+    }
+    
+    func testCalendarFutureDatesDisabled() throws {
+        app.tabBars.buttons["Calendar"].tap()
+        XCTAssertTrue(app.navigationBars["Calendar"].exists)
+        
+        let lastDay = Calendar.current.range(of: .day, in: .month, for: Date())!.upperBound - 1
+        let lastDayCell = app.staticTexts[String(lastDay)].firstMatch
+        XCTAssertTrue(lastDayCell.exists)
+        
+        if Calendar.current.date(byAdding: .day, value: lastDay - Calendar.current.component(.day, from: Date()), to: Date())! > Date() {
+            XCTAssertFalse(lastDayCell.isEnabled)
+        }
+    }
+
+    private func createTestHabit(
+        named name: String = "Test Habit",
+        multiplePerDay: Bool = false,
+        targetCount: Int = 1,
+        allowNotes: Bool = false
+    ) throws {
+        app.navigationBars["Habits"].buttons["Add Habit"].tap()
+        XCTAssertTrue(app.navigationBars["Add Habit"].exists)
+        
+        let nameField = app.textFields["Habit Name"]
+        XCTAssertTrue(nameField.exists)
+        nameField.tap()
+        nameField.typeText(name)
+        
+        let descField = app.textFields["Description"]
+        XCTAssertTrue(descField.exists)
+        descField.tap()
+        descField.typeText("Test Description")
+        
+        if multiplePerDay {
+            let multipleTimesSwitch = app.switches["Multiple times per day"]
+            XCTAssertTrue(multipleTimesSwitch.exists, "The 'Multiple times per day' switch was not found.")
+            
+            let coordinate = multipleTimesSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+            coordinate.tap()
+            
+            let stepperText = app.staticTexts["Target per day: 1"]
+            XCTAssertTrue(stepperText.exists, "The toggle was tapped, but the target stepper did not appear.")
+            
+            let stepper = app.steppers.firstMatch
+            XCTAssertTrue(stepper.exists)
+            
+            for _ in 1..<targetCount {
+                stepper.buttons["Increment"].tap()
+            }
+        }
+        
+        if allowNotes {
+            let allowNotesSwitch = app.switches["Allow Notes"]
+            XCTAssertTrue(allowNotesSwitch.exists)
+            allowNotesSwitch.tap()
+        }
+        
+        app.navigationBars["Add Habit"].buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts[name].exists)
+    }
+}

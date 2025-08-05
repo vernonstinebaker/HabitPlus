@@ -223,7 +223,8 @@ final class HabitRowViewModelTests: XCTestCase {
     
     func testDeleteHabitWithMultipleHabits() {
         let habit1 = createTestHabit(name: "Habit 1")
-        let habit2 = createTestHabit(name: "Habit 2")
+        let _ = createTestHabit(name: "Habit 2")
+
         let date = Date()
         let viewModel = HabitRowViewModel(
             habit: habit1,
@@ -240,6 +241,22 @@ final class HabitRowViewModelTests: XCTestCase {
         let habits = try? modelContext.fetch(fetchDescriptor)
         XCTAssertEqual(habits?.count, 1)
         XCTAssertEqual(habits?.first?.name, "Habit 2")
+    }
+    
+    func testHabitNotCreatedYet() {
+        let futureCreationDate = Calendar.current.date(byAdding: .day, value: 5, to: Date())!
+        let habit = createTestHabit(creationDate: futureCreationDate)
+        let dateBeforeCreation = Calendar.current.date(byAdding: .day, value: -1, to: futureCreationDate)!
+        
+        let viewModel = HabitRowViewModel(
+            habit: habit,
+            date: dateBeforeCreation,
+            modelContext: modelContext,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
+        
+        XCTAssertTrue(viewModel.isFutureDate, "A date before the habit's creation should be considered a future date for that habit.")
     }
     
     private func createTestHabit(
