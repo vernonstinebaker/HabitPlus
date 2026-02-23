@@ -46,3 +46,8 @@ struct ContentView: View {
         }
     }
 }
+
+#Preview {
+    ContentView()
+        .modelContainer(for: Habit.self, inMemory: true)
+}

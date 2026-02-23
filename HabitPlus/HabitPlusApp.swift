@@ -4,7 +4,7 @@ import SwiftData
 @main
 struct HabitPlusApp: App {
     let container: ModelContainer
-    @StateObject private var errorHandler = ErrorHandler()
+    @State private var errorHandler = ErrorHandler()
 
     init() {
         let schema = Schema([Habit.self])
@@ -22,7 +22,7 @@ struct HabitPlusApp: App {
         WindowGroup {
             ContentView()
                 .modelContainer(container)
-                .environmentObject(errorHandler)
+                .environment(errorHandler)
                 .alert("Error", isPresented: $errorHandler.isShowing) {
                     Button("OK") { errorHandler.isShowing = false }
                 } message: {

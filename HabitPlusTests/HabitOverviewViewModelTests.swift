@@ -1,67 +1,57 @@
-import XCTest
+import Testing
 import SwiftUI
 import SwiftData
-@testable import HabitPlus
+@testable import HabitPlus // Replace with your app's module name
 
+@Suite("Habit Overview ViewModel Tests")
 @MainActor
-final class HabitOverviewViewModelTests: XCTestCase {
+struct HabitOverviewViewModelTests {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
     var errorHandler: ErrorHandler!
     var dateUtils: DateUtils!
     
-    override func setUp() async throws {
+    init() {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        modelContainer = try! ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
         errorHandler = ErrorHandler()
         dateUtils = DateUtils.shared
     }
     
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
-        errorHandler = nil
-        dateUtils = nil
-    }
-    
-    // MARK: - Initialization Tests
-    
-    func testInitialization_SetsSelectedYearToCurrentYear() {
+    @Test("Initialization sets selected year to current year")
+    func initialization() async throws {
         let habit = createTestHabit()
-        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit)
         
         let currentYear = Calendar.current.component(.year, from: Date())
-        XCTAssertEqual(viewModel.selectedYear, currentYear)
-        XCTAssertEqual(viewModel.habit, habit)
+        #expect(viewModel.selectedYear == currentYear)
+        #expect(viewModel.habit == habit)
     }
     
-    // MARK: - Navigation Tests
-    
-    func testNavigateYear_Forward() {
+    @Test("Navigate year forward")
+    func navigateForward() async throws {
         let habit = createTestHabit()
-        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit)
         let initialYear = viewModel.selectedYear
         
         viewModel.navigateYear(forward: true)
-        
-        XCTAssertEqual(viewModel.selectedYear, initialYear + 1)
+        #expect(viewModel.selectedYear == initialYear + 1)
     }
     
-    func testNavigateYear_Backward() {
+    @Test("Navigate year backward")
+    func navigateBackward() async throws {
         let habit = createTestHabit()
-        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit)
         let initialYear = viewModel.selectedYear
         
         viewModel.navigateYear(forward: false)
-        
-        XCTAssertEqual(viewModel.selectedYear, initialYear - 1)
+        #expect(viewModel.selectedYear == initialYear - 1)
     }
     
-    // MARK: - Streak Info Tests
-    
-    func testGetStreakInfo_ReturnsCorrectStreaks() {
+    @Test("Get streak info returns correct streaks")
+    func streakInfo() async throws {
         let habit = createTestHabit()
         let today = Date()
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
@@ -77,36 +67,23 @@ final class HabitOverviewViewModelTests: XCTestCase {
             date = Calendar.current.date(byAdding: .day, value: -1, to: date)!
         }
         
-        let viewModel = HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit)
         let streakInfo = viewModel.getStreakInfo()
         
-        XCTAssertEqual(streakInfo.currentStreak, 2, "Current streak should be 2.")
-        XCTAssertEqual(streakInfo.longestStreak, 5, "Longest streak should be 5.")
+        #expect(streakInfo.currentStreak == 2, "Current streak should be 2.")
+        #expect(streakInfo.longestStreak == 5, "Longest streak should be 5.")
     }
     
-    // MARK: - Helper Methods
-    
-    private func createTestHabit(
-        name: String = "Test Habit",
-        desc: String = "Test Description",
-        color: Color = .blue,
-        type: HabitType = .oncePerDay,
-        allowsNote: Bool = false,
-        creationDate: Date = Date()
-    ) -> Habit {
+    // Helper (assumes this exists in the view model or model)
+    private func createTestHabit() -> Habit {
         let habit = Habit(
-            name: name,
-            desc: desc,
-            color: color,
-            type: type,
-            targetPerDay: {
-                if case .multipleTimesPerDay(let count) = type {
-                    return count
-                }
-                return 1
-            }(),
-            allowsNote: allowsNote,
-            creationDate: creationDate
+            name: "Test Habit",
+            desc: "Test Description",
+            color: Color("#0000FF"),
+            type: .oncePerDay,
+            targetPerDay: 1,
+            allowsNote: false,
+            creationDate: Date()
         )
         modelContext.insert(habit)
         return habit

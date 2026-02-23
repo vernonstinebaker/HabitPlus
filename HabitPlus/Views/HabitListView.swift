@@ -30,3 +30,10 @@ struct HabitListView: View {
         .navigationTitle("Habits")
     }
 }
+
+#Preview {
+    NavigationStack {
+        HabitListView(date: Date())
+    }
+    .modelContainer(for: Habit.self, inMemory: true)
+}

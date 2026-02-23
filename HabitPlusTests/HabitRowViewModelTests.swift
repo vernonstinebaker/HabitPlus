@@ -3,6 +3,7 @@ import SwiftUI
 import SwiftData
 @testable import HabitPlus
 
+@MainActor
 final class HabitRowViewModelTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!

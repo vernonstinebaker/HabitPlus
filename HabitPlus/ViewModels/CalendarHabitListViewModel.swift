@@ -9,8 +9,9 @@
 import SwiftUI
 import SwiftData
 
-class CalendarHabitListViewModel: ObservableObject {
-    @Published var habits: [Habit]
+@Observable @MainActor
+class CalendarHabitListViewModel {
+    var habits: [Habit]
     let selectedDate: Date
     let errorHandler: ErrorHandler
     

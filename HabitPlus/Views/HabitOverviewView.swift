@@ -1,10 +1,11 @@
 import SwiftUI
+import SwiftData
 
 struct HabitOverviewView: View {
-    @StateObject private var viewModel: HabitOverviewViewModel
+    @State private var viewModel: HabitOverviewViewModel
     
     init(habit: Habit) {
-        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit))
+        _viewModel = State(wrappedValue: DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit))
     }
     
     var body: some View {

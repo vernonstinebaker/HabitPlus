@@ -1,10 +1,11 @@
 import SwiftUI
 import SwiftData
 
-class CalendarViewModel: ObservableObject {
-    @Published var selectedDate: Date
-    @Published var selectedStartDate: Date?
-    @Published var showingAddHabit = false
+@Observable @MainActor
+class CalendarViewModel {
+    var selectedDate: Date
+    var selectedStartDate: Date?
+    var showingAddHabit = false
     
     private let errorHandler: ErrorHandler
     private let dateUtils: DateUtils

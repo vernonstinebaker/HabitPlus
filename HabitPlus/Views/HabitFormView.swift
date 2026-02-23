@@ -59,3 +59,8 @@ struct HabitFormView: View {
         }
     }
 }
+
+#Preview {
+    HabitFormView()
+        .modelContainer(for: Habit.self, inMemory: true)
+}

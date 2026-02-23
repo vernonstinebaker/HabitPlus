@@ -1,10 +1,10 @@
 import SwiftUI
 import SwiftData
 
-@MainActor
-final class HabitOverviewViewModel: ObservableObject {
-    @Published var selectedYear: Int
-    @Published var habit: Habit
+@Observable @MainActor
+final class HabitOverviewViewModel {
+    var selectedYear: Int
+    var habit: Habit
     
     private let errorHandler: ErrorHandler
     private let dateUtils: DateUtils

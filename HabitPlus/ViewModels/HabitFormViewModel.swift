@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-@Observable
+@Observable @MainActor
 class HabitFormViewModel {
     var name = ""
     var desc = ""

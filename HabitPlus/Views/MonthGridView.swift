@@ -2,13 +2,13 @@ import SwiftUI
 
 struct MonthGridView: View {
     // Properties
-    @StateObject private var viewModel: MonthGridViewModel
+    @State private var viewModel: MonthGridViewModel
     private let cellSize: CGFloat = 14
     private let cellSpacing: CGFloat = 1
     private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
     
     init(habit: Habit, year: Int, month: Int) {
-        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(
+        _viewModel = State(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(
             habit: habit,
             year: year,
             month: month

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 
+@MainActor
 final class DependencyContainer {
     static let shared = DependencyContainer()
     

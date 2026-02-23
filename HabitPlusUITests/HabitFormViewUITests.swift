@@ -1,6 +1,7 @@
 import XCTest
 @testable import HabitPlus
 
+@MainActor
 final class HabitFormViewUITests: XCTestCase {
 
     override func setUpWithError() throws {

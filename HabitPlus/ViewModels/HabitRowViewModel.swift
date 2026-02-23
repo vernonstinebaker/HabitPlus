@@ -1,13 +1,14 @@
 import SwiftUI
 import SwiftData
 
-class HabitRowViewModel: ObservableObject {
-    @Bindable var habit: Habit
+@Observable @MainActor
+class HabitRowViewModel {
+    var habit: Habit
     let date: Date
     
-    @Published private(set) var completedCount: Int = 0
-    @Published private(set) var isCompletedForToday: Bool = false
-    @Published private(set) var isFutureDate: Bool = false
+    private(set) var completedCount: Int = 0
+    private(set) var isCompletedForToday: Bool = false
+    private(set) var isFutureDate: Bool = false
     
     private let modelContext: ModelContext
     private let errorHandler: ErrorHandler

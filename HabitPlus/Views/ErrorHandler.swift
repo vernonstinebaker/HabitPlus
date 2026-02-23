@@ -57,11 +57,12 @@ enum AppError: LocalizedError {
     }
 }
 
-class ErrorHandler: ObservableObject {
-    @Published var message: String?
-    @Published var isShowing = false
-    @Published var recoveryMessage: String?
-    @Published private(set) var severity: ErrorSeverity = .medium
+@Observable @MainActor
+class ErrorHandler {
+    var message: String?
+    var isShowing = false
+    var recoveryMessage: String?
+    private(set) var severity: ErrorSeverity = .medium
     
     func show(_ error: Error) {
         if let appError = error as? AppError {
@@ -91,7 +92,7 @@ class ErrorHandler: ObservableObject {
 }
 
 struct ErrorAlert: ViewModifier {
-    @ObservedObject var errorHandler: ErrorHandler
+    @Bindable var errorHandler: ErrorHandler
 
     func body(content: Content) -> some View {
         content

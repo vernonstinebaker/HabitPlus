@@ -1,6 +1,7 @@
 import XCTest
 @testable import HabitPlus
 
+@MainActor
 final class ErrorHandlerTests: XCTestCase {
     var errorHandler: ErrorHandler!
     

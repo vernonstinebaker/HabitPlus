@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class HabitListViewUITests: XCTestCase {
     var app: XCUIApplication!
 

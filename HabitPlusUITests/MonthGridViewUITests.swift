@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class MonthGridViewUITests: XCTestCase {
     var app: XCUIApplication!
 

@@ -5,12 +5,12 @@ struct CalendarView: View {
     @Query(sort: [SortDescriptor<Habit>(\.name, order: .forward)])
     var habits: [Habit]
 
-    @StateObject private var viewModel: CalendarViewModel
-    @StateObject private var errorHandler = ErrorHandler()
+    @State private var viewModel: CalendarViewModel
+    @State private var errorHandler = ErrorHandler()
 
     init() {
         let dependencyContainer = DependencyContainer.shared
-        _viewModel = StateObject(
+        _viewModel = State(
             wrappedValue: dependencyContainer.makeCalendarViewModel()
         )
     }

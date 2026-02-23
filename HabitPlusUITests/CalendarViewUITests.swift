@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class CalendarViewUITests: XCTestCase {
     var app: XCUIApplication!
 

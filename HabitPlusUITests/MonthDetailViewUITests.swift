@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class MonthDetailViewUITests: XCTestCase {
     var app: XCUIApplication!
 

@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct MonthDetailView: View {
-    @StateObject private var viewModel: MonthDetailViewModel
+    @State private var viewModel: MonthDetailViewModel
     
     private let weekdaySymbols = Calendar.current.shortWeekdaySymbols
     
     init(habit: Habit, year: Int, month: Int) {
-        _viewModel = StateObject(
+        _viewModel = State(
             wrappedValue: MonthDetailViewModel(
                 habit: habit,
                 year: year,
