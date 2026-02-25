@@ -19,6 +19,11 @@ struct DaySelection: OptionSet, Codable {
     static let weekends: DaySelection = [.saturday, .sunday]
     static let none: DaySelection = []
     
+    /// Number of selected days
+    var count: Int {
+        selectedDays.count
+    }
+    
     /// Check if a specific date is selected
     func contains(_ date: Date) -> Bool {
         let weekday = Calendar.current.component(.weekday, from: date)
@@ -174,6 +179,18 @@ final class Habit {
     private func removeCompletionsForDay(_ date: Date) {
         completion.removeAll { entry in
             DateUtils.shared.isDate(entry.date, inSameDayAs: date)
+        }
+    }
+}
+
+// MARK: - DaySelection Extensions for UI
+
+extension DaySelection {
+    mutating func toggle(_ day: DaySelection) {
+        if contains(day) {
+            remove(day)
+        } else {
+            insert(day)
         }
     }
 }

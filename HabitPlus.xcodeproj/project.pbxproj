@@ -57,7 +57,6 @@
 		3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitOverviewViewModelTests.swift; sourceTree = "<group>"; };
 		3D1C5B452D22C1EC00972544 /* MonthGridViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthGridViewModelTests.swift; sourceTree = "<group>"; };
 		3D235C6C2D24258D00961FF3 /* ErrorHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorHandlerTests.swift; sourceTree = "<group>"; };
-
 		3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtilsTests.swift; sourceTree = "<group>"; };
 		3D924C282E3F87670053304A /* TestPlan.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = TestPlan.xctestplan; sourceTree = SOURCE_ROOT; };
 		3D924C2C2E409EA30053304A /* CalendarHabitListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHabitListViewModelTests.swift; sourceTree = "<group>"; };
@@ -128,6 +127,7 @@
 				HabitRowView.swift,
 				MonthDetailView.swift,
 				MonthGridView.swift,
+				WeekdayPicker.swift,
 			);
 			target = 3DD499702C3BBBEB00174974 /* HabitPlus */;
 		};
@@ -182,7 +182,6 @@
 				3DD499862C3BBBED00174974 /* HabitPlusTests */,
 				3DD499902C3BBBED00174974 /* HabitPlusUITests */,
 				3DD499722C3BBBEB00174974 /* Products */,
-
 			);
 			sourceTree = "<group>";
 		};

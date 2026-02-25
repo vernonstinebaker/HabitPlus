@@ -23,6 +23,10 @@ struct HabitFormView: View {
                     ColorPicker("Color", selection: $viewModel.color)
                 }
                 
+                Section("Schedule") {
+                    WeekdayPicker(selectedDays: $viewModel.selectedDays)
+                }
+                
                 Section("Configuration") {
                     Toggle("Multiple times per day", isOn: $viewModel.isMultiplePerDay)
                         .accessibilityIdentifier("multiple_times_toggle")
