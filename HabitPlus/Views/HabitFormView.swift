@@ -23,10 +23,6 @@ struct HabitFormView: View {
                     ColorPicker("Color", selection: $viewModel.color)
                 }
                 
-                Section("Schedule") {
-                    WeekdayPicker(selectedDays: $viewModel.selectedDays)
-                }
-                
                 Section("Configuration") {
                     Toggle("Multiple times per day", isOn: $viewModel.isMultiplePerDay)
                         .accessibilityIdentifier("multiple_times_toggle")
@@ -35,6 +31,16 @@ struct HabitFormView: View {
                 if viewModel.isMultiplePerDay {
                     Section("Daily Target") {
                         Stepper("Target per day: \(viewModel.targetCount)", value: $viewModel.targetCount, in: 1...10)
+                    }
+                }
+                
+                Section("Schedule") {
+                    Toggle("Specific days", isOn: $viewModel.hasSpecificDays)
+                }
+                
+                if viewModel.hasSpecificDays {
+                    Section {
+                        WeekdayPicker(selectedDays: $viewModel.selectedDays)
                     }
                 }
                 

@@ -15,12 +15,8 @@ struct WeekdayPicker: View {
     ]
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Scheduled Days")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            
-            HStack(spacing: 6) {
+        VStack(alignment: .center, spacing: 12) {
+            HStack(spacing: 8) {
                 ForEach(days, id: \.0.rawValue) { day, label, fullName in
                     DayButton(
                         label: label,
@@ -39,22 +35,23 @@ struct WeekdayPicker: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .center)
             
             if selectedDays != .all {
                 HStack {
+                    Spacer()
                     Text("\(selectedDays.count) days per week")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    
                     Spacer()
-                    
-                    Button("All Days") {
-                        selectedDays = .all
-                    }
-                    .font(.caption)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
                 }
+                
+                Button("All Days") {
+                    selectedDays = .all
+                }
+                .font(.caption)
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
             }
         }
     }
@@ -73,7 +70,7 @@ struct DayButton: View {
         Button(action: action) {
             Text(label)
                 .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .frame(width: 36, height: 36)
+                .frame(width: 40, height: 40)
                 .background(backgroundColor)
                 .foregroundStyle(foregroundColor)
                 .clipShape(Circle())

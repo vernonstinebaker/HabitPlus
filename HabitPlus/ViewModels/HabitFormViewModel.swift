@@ -9,6 +9,7 @@ class HabitFormViewModel {
     var isMultiplePerDay = false
     var targetCount = 1
     var allowsNote = false
+    var hasSpecificDays = false
     var selectedDays: DaySelection = .all
     
     private var habit: Habit?
@@ -31,10 +32,14 @@ class HabitFormViewModel {
         }
         self.allowsNote = habit.allowsNote
         self.selectedDays = habit.selectedDays
+        self.hasSpecificDays = habit.selectedDays != .all
     }
     
     func save(modelContext: ModelContext) {
         let type: HabitType = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
+        
+        // If no specific days selected, default to all days
+        let daysToSave = hasSpecificDays ? selectedDays : .all
         
         if let existingHabit = habit {
             existingHabit.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -42,7 +47,7 @@ class HabitFormViewModel {
             existingHabit.color = color.toHex() ?? "#000000"
             existingHabit.type = type
             existingHabit.allowsNote = allowsNote
-            existingHabit.selectedDays = selectedDays
+            existingHabit.selectedDays = daysToSave
         } else {
             let newHabit = Habit(
                 name: name.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -51,7 +56,7 @@ class HabitFormViewModel {
                 type: type,
                 targetPerDay: targetCount,
                 allowsNote: allowsNote,
-                selectedDays: selectedDays
+                selectedDays: daysToSave
             )
             if let startDate = startDate {
                 newHabit.creationDate = startDate
