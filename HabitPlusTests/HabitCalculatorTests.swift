@@ -224,6 +224,102 @@ final class HabitCalculatorTests: XCTestCase {
         XCTAssertEqual(completedDays.count, 2, "Should only count days where the target was met.")
     }
     
+    // MARK: - Selected Days Tests (NEW)
+    
+    func testHabitDefaultSelectedDays() throws {
+        let habit = createTestHabit()
+        XCTAssertEqual(habit.selectedDays, .all, "Default should be all days")
+        XCTAssertEqual(habit.selectedDaysRaw, 127, "Raw value should be 127 (0b1111111)")
+    }
+    
+    func testHabitWithSpecificDays() throws {
+        let habit = createTestHabit(selectedDays: .weekdays)
+        XCTAssertEqual(habit.selectedDays, .weekdays)
+        XCTAssertEqual(habit.selectedDays.count, 5)
+        XCTAssertTrue(habit.selectedDays.contains(.monday))
+        XCTAssertTrue(habit.selectedDays.contains(.friday))
+        XCTAssertFalse(habit.selectedDays.contains(.saturday))
+        XCTAssertFalse(habit.selectedDays.contains(.sunday))
+    }
+    
+    func testDaySelectionContainsDate() throws {
+        // Create a known Monday (Jan 6, 2025)
+        let monday = dateFrom(year: 2025, month: 1, day: 6)
+        let weekday = Calendar.current.component(.weekday, from: monday)
+        XCTAssertEqual(weekday, 2) // Monday is 2
+        
+        let weekdays = DaySelection.weekdays
+        XCTAssertTrue(weekdays.contains(monday))
+        
+        // Create a known Sunday (Jan 5, 2025)
+        let sunday = dateFrom(year: 2025, month: 1, day: 5)
+        XCTAssertFalse(weekdays.contains(sunday))
+    }
+    
+    func testStreakWithNonConsecutiveDays() throws {
+        // Create habit for Mon/Wed/Fri only
+        let habit = createTestHabit(selectedDays: [.monday, .wednesday, .friday])
+        
+        // Week of Jan 6, 2025: Mon(6), Tue(7), Wed(8), Thu(9), Fri(10), Sat(11), Sun(12)
+        let monday = dateFrom(year: 2025, month: 1, day: 6)
+        let wednesday = dateFrom(year: 2025, month: 1, day: 8)
+        let friday = dateFrom(year: 2025, month: 1, day: 10)
+        
+        // Complete Mon, Wed, Fri
+        habit.addCompletion(date: monday)
+        habit.addCompletion(date: wednesday)
+        habit.addCompletion(date: friday)
+        
+        // Current streak should be 3 (Mon→Wed→Fri, skipping Tue/Thu)
+        let streak = HabitCalculator.getLongestStreak(for: habit)
+        XCTAssertEqual(streak, 3, "Streak should count consecutive scheduled days, skipping non-scheduled days")
+    }
+    
+    func testStreakBreaksOnMissedScheduledDay() throws {
+        // Create habit for Mon/Wed/Fri only
+        let habit = createTestHabit(selectedDays: [.monday, .wednesday, .friday])
+        
+        // Complete Mon and Fri, but miss Wed
+        let monday = dateFrom(year: 2025, month: 1, day: 6)
+        let friday = dateFrom(year: 2025, month: 1, day: 10)
+        
+        habit.addCompletion(date: monday)
+        habit.addCompletion(date: friday)
+        
+        // Streak should be 1 (Wed was scheduled but missed, breaking the streak)
+        let streak = HabitCalculator.getLongestStreak(for: habit)
+        XCTAssertEqual(streak, 1, "Streak should break when a scheduled day is missed")
+    }
+    
+    func testDaySelectionPresets() throws {
+        XCTAssertEqual(DaySelection.all.count, 7)
+        XCTAssertEqual(DaySelection.weekdays.count, 5)
+        XCTAssertEqual(DaySelection.weekends.count, 2)
+        XCTAssertEqual(DaySelection.none.count, 0)
+    }
+    
+    func testDaySelectionToggle() throws {
+        var days: DaySelection = .weekdays
+        XCTAssertFalse(days.contains(.saturday))
+        
+        days.toggle(.saturday)
+        XCTAssertTrue(days.contains(.saturday))
+        XCTAssertEqual(days.count, 6)
+        
+        days.toggle(.saturday)
+        XCTAssertFalse(days.contains(.saturday))
+        XCTAssertEqual(days.count, 5)
+    }
+    
+    func testHabitIsScheduledForToday() throws {
+        let habit = createTestHabit(selectedDays: .all)
+        XCTAssertTrue(habit.isScheduledForToday)
+        
+        // Create habit with no days selected
+        let emptyHabit = createTestHabit(selectedDays: .none)
+        XCTAssertFalse(emptyHabit.isScheduledForToday)
+    }
+    
     // MARK: - Test Helper
     
     private func createTestHabit(
@@ -231,7 +327,8 @@ final class HabitCalculatorTests: XCTestCase {
         desc: String = "Test Description",
         color: Color = .blue,
         type: HabitType = .oncePerDay,
-        allowsNote: Bool = false
+        allowsNote: Bool = false,
+        selectedDays: DaySelection = .all
     ) -> Habit {
         let habit = Habit(
             name: name,
@@ -244,7 +341,8 @@ final class HabitCalculatorTests: XCTestCase {
                 }
                 return 1
             }(),
-            allowsNote: allowsNote
+            allowsNote: allowsNote,
+            selectedDays: selectedDays
         )
         return habit
     }
