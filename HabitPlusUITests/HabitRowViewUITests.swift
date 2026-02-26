@@ -350,4 +350,193 @@ final class HabitRowViewUITests: XCTestCase {
             XCTAssertTrue(streakLabel.isAccessibilityElement, "Streak label should be an accessibility element")
         }
     }
+}    
+    // MARK: - Allow Notes Feature Tests
+    
+    func testNoteAlertAppearsForAllowsNoteHabit() throws {
+        createTestHabitWithNote(name: "Note Alert Test")
+        
+        let completionButton = app.buttons["completion_button_Note_Alert_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2), "Note alert should appear for habits with allowsNote enabled")
+        }
+    }
+    
+    func testNoteAlertDoesNotAppearForNonAllowsNoteHabit() throws {
+        createTestHabit(name: "No Note Alert Test")
+        
+        let completionButton = app.buttons["completion_button_No_Note_Alert_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertFalse(noteAlert.exists, "Note alert should NOT appear for habits without allowsNote")
+            
+            // Verify completion still happened
+            let completedIndicator = app.images["completed_indicator_No_Note_Alert_Test"]
+            XCTAssertTrue(completedIndicator.waitForExistence(timeout: 2), "Habit should still complete without note alert")
+        }
+    }
+    
+    func testNoteAlertHasTextField() throws {
+        createTestHabitWithNote(name: "Note TextField Test")
+        
+        let completionButton = app.buttons["completion_button_Note_TextField_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2))
+            
+            let textField = noteAlert.textFields.firstMatch
+            XCTAssertTrue(textField.exists, "Note alert should have a text field")
+        }
+    }
+    
+    func testNoteAlertSkipButton() throws {
+        createTestHabitWithNote(name: "Note Skip Test")
+        
+        let completionButton = app.buttons["completion_button_Note_Skip_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2))
+            
+            let skipButton = noteAlert.buttons["Skip"]
+            XCTAssertTrue(skipButton.exists, "Note alert should have a Skip button")
+            
+            skipButton.tap()
+            
+            // Verify completion happened
+            let completedIndicator = app.images["completed_indicator_Note_Skip_Test"]
+            XCTAssertTrue(completedIndicator.waitForExistence(timeout: 2), "Habit should complete after skipping note")
+        }
+    }
+    
+    func testNoteAlertSaveButton() throws {
+        createTestHabitWithNote(name: "Note Save Test")
+        
+        let completionButton = app.buttons["completion_button_Note_Save_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2))
+            
+            let saveButton = noteAlert.buttons["Save"]
+            XCTAssertTrue(saveButton.exists, "Note alert should have a Save button")
+            
+            let textField = noteAlert.textFields.firstMatch
+            textField.tap()
+            textField.typeText("Test note content")
+            
+            saveButton.tap()
+            
+            // Verify completion happened
+            let completedIndicator = app.images["completed_indicator_Note_Save_Test"]
+            XCTAssertTrue(completedIndicator.waitForExistence(timeout: 2), "Habit should complete after saving note")
+        }
+    }
+    
+    func testNoteEntryWithSpecialCharacters() throws {
+        createTestHabitWithNote(name: "Special Chars Note Test")
+        
+        let completionButton = app.buttons["completion_button_Special_Chars_Note_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2))
+            
+            let textField = noteAlert.textFields.firstMatch
+            textField.tap()
+            textField.typeText("Note with émojis 🎉 and chars!")
+            
+            let saveButton = noteAlert.buttons["Save"]
+            saveButton.tap()
+            
+            let completedIndicator = app.images["completed_indicator_Special_Chars_Note_Test"]
+            XCTAssertTrue(completedIndicator.waitForExistence(timeout: 2))
+        }
+    }
+    
+    func testNoteEntryWithLongText() throws {
+        createTestHabitWithNote(name: "Long Note Test")
+        
+        let completionButton = app.buttons["completion_button_Long_Note_Test"]
+        if completionButton.waitForExistence(timeout: 2) {
+            completionButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2))
+            
+            let textField = noteAlert.textFields.firstMatch
+            textField.tap()
+            let longText = String(repeating: "A", count: 200)
+            textField.typeText(longText)
+            
+            let saveButton = noteAlert.buttons["Save"]
+            saveButton.tap()
+            
+            let completedIndicator = app.images["completed_indicator_Long_Note_Test"]
+            XCTAssertTrue(completedIndicator.waitForExistence(timeout: 2))
+        }
+    }
+    
+    func testMultiplePerDayWithNote() throws {
+        createTestHabitWithNote(name: "Multi Note Test", multiplePerDay: true, target: 3)
+        
+        let incrementButton = app.buttons["increment_button_Multi_Note_Test"]
+        if incrementButton.waitForExistence(timeout: 2) {
+            incrementButton.tap()
+            
+            let noteAlert = app.alerts["Add Note"]
+            XCTAssertTrue(noteAlert.waitForExistence(timeout: 2), "Note alert should appear for multiple per day increment")
+            
+            let skipButton = noteAlert.buttons["Skip"]
+            skipButton.tap()
+            
+            // Verify counter incremented
+            let counterLabel = app.staticTexts["counter_label_Multi_Note_Test"]
+            XCTAssertTrue(counterLabel.waitForExistence(timeout: 2))
+        }
+    }
+    
+    // MARK: - Helper Methods for Note Tests
+    
+    private func createTestHabitWithNote(name: String, multiplePerDay: Bool = false, target: Int = 1) {
+        let addHabitButton = app.buttons["add_habit_button"]
+        if addHabitButton.waitForExistence(timeout: 2) {
+            addHabitButton.tap()
+            
+            let nameField = app.textFields["habit_name_field"]
+            nameField.tap()
+            nameField.typeText(name)
+            
+            // Enable allowsNote toggle
+            let allowsNoteToggle = app.switches["allows_note_toggle"]
+            if allowsNoteToggle.exists {
+                allowsNoteToggle.tap()
+            }
+            
+            if multiplePerDay {
+                let multipleToggle = app.switches["multiple_per_day_toggle"]
+                if multipleToggle.exists {
+                    multipleToggle.tap()
+                    
+                    let targetStepper = app.steppers["target_stepper"]
+                    for _ in 1..<(target - 1) {
+                        targetStepper.buttons["Increment"].tap()
+                    }
+                }
+            }
+            
+            let saveButton = app.buttons["save_habit_button"]
+            saveButton.tap()
+        }
+    }
 }
