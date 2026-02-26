@@ -42,8 +42,10 @@ struct HabitOverviewView: View {
                                     .id("\(viewModel.selectedYear)_\(month)_\(viewModel.habit.id)")
                             }
                         }
+                        .frame(maxWidth: .infinity)
                     }
                 }
+                .padding(.horizontal, 4)
                 .animation(.easeInOut, value: viewModel.selectedYear)
                 
                 VStack(spacing: 12) {
@@ -70,6 +72,7 @@ struct HabitOverviewView: View {
                 }
                 .padding(.bottom, 8)
             }
+            .frame(maxWidth: .infinity)
         }
         .background {
             AppBackgroundGradient()
