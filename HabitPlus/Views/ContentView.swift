@@ -21,6 +21,7 @@ struct ContentView: View {
                         }
                     }
             }
+            .appBackground()
             .tabItem {
                 Label("Habits", systemImage: "list.bullet")
             }
@@ -29,6 +30,7 @@ struct ContentView: View {
             NavigationStack {
                 CalendarView()
             }
+            .appBackground()
             .tabItem {
                 Label("Calendar", systemImage: "calendar")
             }
