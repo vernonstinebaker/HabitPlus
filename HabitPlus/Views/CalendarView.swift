@@ -29,7 +29,7 @@ struct CalendarView: View {
                 errorHandler: errorHandler
             )
         }
-        .appBackground()
+        .background(Color.clear)
         .navigationTitle("Calendar")
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: $viewModel.showingAddHabit) {

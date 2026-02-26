@@ -9,32 +9,35 @@ struct ContentView: View {
     @State private var date = Date()
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationStack {
-                HabitListView(date: date)
-                    .navigationTitle("Habits")
-                    .toolbar {
-                        ToolbarItem(placement: .primaryAction) {
-                            Button(action: { showingAddHabit = true }) {
-                                Label("Add Habit", systemImage: "plus")
+        ZStack {
+            AppBackgroundGradient()
+                .ignoresSafeArea()
+
+            TabView(selection: $selectedTab) {
+                NavigationStack {
+                    HabitListView(date: date)
+                        .navigationTitle("Habits")
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button(action: { showingAddHabit = true }) {
+                                    Label("Add Habit", systemImage: "plus")
+                                }
                             }
                         }
-                    }
-            }
-            .appBackground()
-            .tabItem {
-                Label("Habits", systemImage: "list.bullet")
-            }
-            .tag(0)
+                }
+                .tabItem {
+                    Label("Habits", systemImage: "list.bullet")
+                }
+                .tag(0)
 
-            NavigationStack {
-                CalendarView()
+                NavigationStack {
+                    CalendarView()
+                }
+                .tabItem {
+                    Label("Calendar", systemImage: "calendar")
+                }
+                .tag(1)
             }
-            .appBackground()
-            .tabItem {
-                Label("Calendar", systemImage: "calendar")
-            }
-            .tag(1)
         }
         .sheet(isPresented: $showingAddHabit) {
             HabitFormView()

@@ -107,7 +107,7 @@ struct MonthDetailView: View {
             }
             .padding()
         }
-        .appBackground()
+        .background(Color.clear)
         .navigationBarTitleDisplayMode(.inline)
     }
     
