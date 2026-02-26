@@ -48,6 +48,7 @@ struct HabitFormView: View {
                     Toggle("Allow Notes", isOn: $viewModel.allowsNote)
                 }
             }
+            .appFormBackground()
             .navigationTitle(viewModel.isEditing ? "Edit Habit" : "Add Habit")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

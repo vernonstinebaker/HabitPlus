@@ -75,7 +75,7 @@ extension Color {
 }
 
 // MARK: - App Background Gradient
-// Matches the app icon gradient (emerald → teal → cyan) with visible intensity.
+// Vibrant gradient matching the app icon (spring green → jade → teal).
 
 extension View {
     /// Applies the app's signature background gradient matching the icon colors.
@@ -84,6 +84,13 @@ extension View {
             AppBackgroundGradient()
                 .ignoresSafeArea()
         }
+    }
+
+    /// Applies the gradient as a Form/sheet background, hiding the default Form chrome.
+    func appFormBackground() -> some View {
+        self
+            .scrollContentBackground(.hidden)
+            .appBackground()
     }
 
     /// Applies a translucent glass card style using iOS 26 Liquid Glass when available,
@@ -106,15 +113,15 @@ struct GlassCardModifier: ViewModifier {
     }
 }
 
-/// The app's signature background gradient, derived from the app icon's
-/// emerald-to-teal-to-cyan gradient at a comfortable background intensity.
+/// Vivid gradient derived from the app icon's spring-green → jade → teal palette.
 struct AppBackgroundGradient: View {
     var body: some View {
         LinearGradient(
-            colors: [
-                Color(red: 0.18, green: 0.70, blue: 0.35).opacity(0.28),  // Emerald green (icon top-left)
-                Color(red: 0.10, green: 0.60, blue: 0.50).opacity(0.22),  // Mid teal
-                Color(red: 0.08, green: 0.52, blue: 0.65).opacity(0.28)   // Cyan-teal (icon bottom-right)
+            stops: [
+                .init(color: Color(red: 0.47, green: 0.78, blue: 0.25).opacity(0.38), location: 0.0),   // Spring green (icon top-left)
+                .init(color: Color(red: 0.22, green: 0.68, blue: 0.42).opacity(0.30), location: 0.35),  // Jade green (icon mid)
+                .init(color: Color(red: 0.12, green: 0.58, blue: 0.55).opacity(0.32), location: 0.65),  // Teal (icon mid-right)
+                .init(color: Color(red: 0.10, green: 0.50, blue: 0.62).opacity(0.38), location: 1.0)    // Deep teal (icon bottom-right)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
