@@ -17,11 +17,10 @@ struct MonthGridView: View {
     
     var body: some View {
         NavigationLink(destination: MonthDetailView(habit: viewModel.habit, year: viewModel.year, month: viewModel.month)) {
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(spacing: 1) {
                 Text(viewModel.monthName)
                     .font(.caption)
                     .fontWeight(.medium)
-                    .frame(maxWidth: .infinity)
                     .padding(.bottom, 1)
                 
                 HStack(spacing: cellSpacing) {
