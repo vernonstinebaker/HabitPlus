@@ -44,7 +44,6 @@ struct HabitOverviewView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 4)
                 .animation(.easeInOut, value: viewModel.selectedYear)
                 
                 VStack(spacing: 12) {
@@ -71,7 +70,6 @@ struct HabitOverviewView: View {
                 }
                 .padding(.bottom, 8)
             }
-            .padding(.horizontal, 4)
         }
         .background {
             AppBackgroundGradient()
