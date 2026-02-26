@@ -54,6 +54,7 @@ struct MonthGridView: View {
             .accessibility(identifier: "month_grid_\(viewModel.month)_\(viewModel.year)")
         }
         .buttonStyle(.plain)
+        .background(Color.clear)
     }
     
     private func dayView(for day: Int) -> some View {

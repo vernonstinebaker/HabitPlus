@@ -49,6 +49,7 @@ struct HabitOverviewView: View {
                         }
                     }
                     .padding(.horizontal, 2)
+                    .background(Color.clear)
                     .animation(.easeInOut, value: viewModel.selectedYear)
                     
                     VStack(spacing: 12) {
