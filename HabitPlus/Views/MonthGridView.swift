@@ -21,6 +21,7 @@ struct MonthGridView: View {
                 Text(viewModel.monthName)
                     .font(.caption)
                     .fontWeight(.medium)
+                    .frame(maxWidth: .infinity)
                     .padding(.bottom, 1)
                 
                 HStack(spacing: cellSpacing) {
