@@ -7,10 +7,12 @@ import SwiftData
 final class HabitEntry {
     var date: Date
     var completed: Bool
+    var note: String?
     
-    init(date: Date, completed: Bool) {
+    init(date: Date, completed: Bool, note: String? = nil) {
         self.date = date
         self.completed = completed
+        self.note = note
     }
 }
 

@@ -136,7 +136,7 @@ final class Habit {
         self.creationDate = creationDate
     }
     
-    func addCompletion(date: Date) {
+    func addCompletion(date: Date, note: String? = nil) {
         let startOfDay = DateUtils.shared.startOfDay(for: date)
         
         let todayCompletions = completion.filter { entry in
@@ -146,13 +146,13 @@ final class Habit {
         switch type {
         case .oncePerDay:
             if todayCompletions.isEmpty {
-                let entry = HabitEntry(date: startOfDay, completed: true)
+                let entry = HabitEntry(date: startOfDay, completed: true, note: note)
                 completion.append(entry)
             }
             
         case .multipleTimesPerDay(let targetCount):
             if todayCompletions.count < targetCount {
-                let entry = HabitEntry(date: startOfDay, completed: true)
+                let entry = HabitEntry(date: startOfDay, completed: true, note: note)
                 completion.append(entry)
             }
         }

@@ -6,7 +6,15 @@ struct HabitRowView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var errorHandler = DependencyContainer.shared.errorHandler
     @State private var showingEditForm = false
+    @State private var showingNoteAlert = false
+    @State private var noteText = ""
+    @State private var pendingCompletionType: CompletionType?
     let date: Date
+    
+    enum CompletionType {
+        case toggle
+        case increment
+    }
 
     var body: some View {
         NavigationLink(destination: HabitOverviewView(habit: habit)) {
@@ -47,7 +55,7 @@ struct HabitRowView: View {
                                 )
                             
                             Button {
-                                incrementCompletion()
+                                handleIncrementCompletion()
                             } label: {
                                 Image(systemName: "plus.circle")
                                     .imageScale(.large)
@@ -63,7 +71,7 @@ struct HabitRowView: View {
                         HStack {
                             Spacer()
                             Button {
-                                toggleCompletion()
+                                handleToggleCompletion()
                             } label: {
                                 RoundedRectangle(cornerRadius: 5)
                                     .fill(Color(hex: habit.color))
@@ -109,6 +117,17 @@ struct HabitRowView: View {
         .sheet(isPresented: $showingEditForm) {
             HabitFormView(habit: habit)
         }
+        .alert("Add Note", isPresented: $showingNoteAlert) {
+            TextField("How did it go? (optional)", text: $noteText)
+            Button("Skip") {
+                completeWithNote(nil)
+            }
+            Button("Save") {
+                completeWithNote(noteText)
+            }
+        } message: {
+            Text("Add an optional note for this completion")
+        }
         .errorAlert(errorHandler: errorHandler)
         .id("habit_cell_\(habit.name)")
         .accessibilityIdentifier("habit_cell_\(habit.name)")
@@ -132,7 +151,50 @@ struct HabitRowView: View {
         return date > Date()
     }
     
-    private func toggleCompletion() {
+    private func handleToggleCompletion() {
+        if isCompletedForToday() {
+            // Uncompleting - no note needed
+            toggleCompletion()
+        } else {
+            // Completing - check if note is allowed
+            if habit.allowsNote {
+                pendingCompletionType = .toggle
+                noteText = ""
+                showingNoteAlert = true
+            } else {
+                toggleCompletion()
+            }
+        }
+    }
+    
+    private func handleIncrementCompletion() {
+        guard case let .multipleTimesPerDay(target) = habit.type,
+              getCompletedCount() < target else { return }
+        
+        if habit.allowsNote {
+            pendingCompletionType = .increment
+            noteText = ""
+            showingNoteAlert = true
+        } else {
+            incrementCompletion()
+        }
+    }
+    
+    private func completeWithNote(_ note: String?) {
+        guard let completionType = pendingCompletionType else { return }
+        
+        switch completionType {
+        case .toggle:
+            toggleCompletion(withNote: note)
+        case .increment:
+            incrementCompletion(withNote: note)
+        }
+        
+        pendingCompletionType = nil
+        noteText = ""
+    }
+    
+    private func toggleCompletion(withNote note: String? = nil) {
         do {
             if isCompletedForToday() {
                 habit.completion.removeAll { entry in
@@ -140,7 +202,7 @@ struct HabitRowView: View {
                     entry.completed
                 }
             } else {
-                let newEntry = HabitEntry(date: date, completed: true)
+                let newEntry = HabitEntry(date: date, completed: true, note: note)
                 habit.completion.append(newEntry)
             }
             try modelContext.save()
@@ -149,11 +211,11 @@ struct HabitRowView: View {
         }
     }
     
-    private func incrementCompletion() {
+    private func incrementCompletion(withNote note: String? = nil) {
         guard case let .multipleTimesPerDay(target) = habit.type,
               getCompletedCount() < target else { return }
         do {
-            let newEntry = HabitEntry(date: date, completed: true)
+            let newEntry = HabitEntry(date: date, completed: true, note: note)
             habit.completion.append(newEntry)
             try modelContext.save()
         } catch {
