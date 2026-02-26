@@ -82,8 +82,7 @@ struct MonthDetailView: View {
                     }
                 }
                 .padding()
-                .background(Color.secondary.opacity(0.1))
-                .cornerRadius(12)
+                .glassCard()
                 
                 // Calendar grid
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {

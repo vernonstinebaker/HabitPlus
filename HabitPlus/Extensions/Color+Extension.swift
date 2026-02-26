@@ -75,7 +75,7 @@ extension Color {
 }
 
 // MARK: - App Background Gradient
-// Matches the app icon gradient (green → teal) at a lighter, subtle opacity.
+// Matches the app icon gradient (emerald → teal → cyan) with visible intensity.
 
 extension View {
     /// Applies the app's signature background gradient matching the icon colors.
@@ -85,17 +85,36 @@ extension View {
                 .ignoresSafeArea()
         }
     }
+
+    /// Applies a translucent glass card style using iOS 26 Liquid Glass when available,
+    /// falling back to ultraThinMaterial on older versions.
+    func glassCard() -> some View {
+        self.modifier(GlassCardModifier())
+    }
 }
 
-/// The app's signature background gradient view, derived from the app icon's
-/// green-to-teal gradient but rendered at a lighter intensity.
+/// Glass card modifier: uses iOS 26 glassEffect with fallback.
+struct GlassCardModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 16))
+        } else {
+            content
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+}
+
+/// The app's signature background gradient, derived from the app icon's
+/// emerald-to-teal-to-cyan gradient at a comfortable background intensity.
 struct AppBackgroundGradient: View {
     var body: some View {
         LinearGradient(
             colors: [
-                Color(red: 0.56, green: 0.82, blue: 0.30).opacity(0.15),  // Light green (icon top-left)
-                Color(red: 0.30, green: 0.75, blue: 0.55).opacity(0.12),  // Mid green-teal
-                Color(red: 0.15, green: 0.65, blue: 0.60).opacity(0.15)   // Teal (icon bottom-right)
+                Color(red: 0.18, green: 0.70, blue: 0.35).opacity(0.28),  // Emerald green (icon top-left)
+                Color(red: 0.10, green: 0.60, blue: 0.50).opacity(0.22),  // Mid teal
+                Color(red: 0.08, green: 0.52, blue: 0.65).opacity(0.28)   // Cyan-teal (icon bottom-right)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

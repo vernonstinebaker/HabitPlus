@@ -67,8 +67,7 @@ struct HabitOverviewView: View {
                         }
                     }
                     .padding()
-                    .background(Color.secondary.opacity(0.1))
-                    .cornerRadius(12)
+                    .glassCard()
                 }
                 .padding(.bottom, 8)
             }
