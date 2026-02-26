@@ -98,6 +98,11 @@ extension View {
     func glassCard() -> some View {
         self.modifier(GlassCardModifier())
     }
+
+    /// Makes a List/Form row background translucent so the gradient shows through.
+    func glassRow() -> some View {
+        self.listRowBackground(Color.white.opacity(0.45))
+    }
 }
 
 /// Glass card modifier: uses iOS 26 glassEffect with fallback.

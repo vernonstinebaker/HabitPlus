@@ -19,33 +19,41 @@ struct HabitFormView: View {
             Form {
                 Section("Basic Information") {
                     TextField("Habit Name", text: $viewModel.name)
+                        .glassRow()
                     TextField("Description", text: $viewModel.desc)
+                        .glassRow()
                     ColorPicker("Color", selection: $viewModel.color)
+                        .glassRow()
                 }
                 
                 Section("Configuration") {
                     Toggle("Multiple times per day", isOn: $viewModel.isMultiplePerDay)
                         .accessibilityIdentifier("multiple_times_toggle")
+                        .glassRow()
                 }
                 
                 if viewModel.isMultiplePerDay {
                     Section("Daily Target") {
                         Stepper("Target per day: \(viewModel.targetCount)", value: $viewModel.targetCount, in: 1...10)
+                            .glassRow()
                     }
                 }
                 
                 Section("Schedule") {
                     Toggle("Specific days", isOn: $viewModel.hasSpecificDays)
+                        .glassRow()
                 }
                 
                 if viewModel.hasSpecificDays {
                     Section {
                         WeekdayPicker(selectedDays: $viewModel.selectedDays)
+                            .glassRow()
                     }
                 }
                 
                 Section("Additional Options") {
                     Toggle("Allow Notes", isOn: $viewModel.allowsNote)
+                        .glassRow()
                 }
             }
             .appFormBackground()

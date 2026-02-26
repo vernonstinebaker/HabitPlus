@@ -24,6 +24,7 @@ struct HabitListView: View {
             } else {
                 ForEach(filteredHabits) { habit in
                     HabitRowView(habit: habit, date: date)
+                        .glassRow()
                 }
             }
         }

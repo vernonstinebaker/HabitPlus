@@ -26,8 +26,10 @@ struct CalendarHabitList: View {
             } else {
                 List(habits) { habit in
                     HabitRowView(habit: habit, date: selectedDate)
+                        .glassRow()
                         .transition(.slide)
                 }
+                .scrollContentBackground(.hidden)
                 .animation(.easeInOut, value: habits)
             }
         }
