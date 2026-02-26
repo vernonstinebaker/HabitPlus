@@ -30,7 +30,7 @@ class CalendarViewModel {
         let startOfSelectedDay = dateUtils.startOfDay(for: selectedDate)
         return habits.filter { habit in
             let startOfCreationDay = dateUtils.startOfDay(for: habit.creationDate)
-            return startOfSelectedDay >= startOfCreationDay
+            return startOfSelectedDay >= startOfCreationDay && habit.selectedDays.contains(selectedDate)
         }
     }
 }

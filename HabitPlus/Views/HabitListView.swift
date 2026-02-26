@@ -9,7 +9,7 @@ struct HabitListView: View {
         habits.filter { habit in
             let creationDate = Calendar.current.startOfDay(for: habit.creationDate)
             let currentDate = Calendar.current.startOfDay(for: date)
-            return currentDate >= creationDate
+            return currentDate >= creationDate && habit.selectedDays.contains(date)
         }
     }
 
