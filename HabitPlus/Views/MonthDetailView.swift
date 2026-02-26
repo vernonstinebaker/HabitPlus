@@ -18,96 +18,100 @@ struct MonthDetailView: View {
     }
     
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                // Year and month navigation
-                HStack {
-                    Button(action: { viewModel.navigateMonth(forward: false) }) {
-                        Image(systemName: "chevron.left")
-                    }
-                    
-                    Spacer()
-                    
-                    Text(viewModel.monthYearString)
-                        .font(.title2)
-                        .fontWeight(.bold)
-                    
-                    Spacer()
-                    
-                    Button(action: { viewModel.navigateMonth(forward: true) }) {
-                        Image(systemName: "chevron.right")
-                    }
-                }
-                .padding(.horizontal)
-                
-                // Monthly stats using HabitCalculator
-                let completedDays = viewModel.getCompletedDays()
-                let completedCount = completedDays.count
-                
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
-                    VStack(spacing: 4) {
-                        Text("\(completedCount)")
-                            .font(.title)
+        ZStack {
+            AppBackgroundGradient()
+                .ignoresSafeArea()
+
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Year and month navigation
+                    HStack {
+                        Button(action: { viewModel.navigateMonth(forward: false) }) {
+                            Image(systemName: "chevron.left")
+                        }
+                        
+                        Spacer()
+                        
+                        Text(viewModel.monthYearString)
+                            .font(.title2)
                             .fontWeight(.bold)
-                            .accessibilityIdentifier("days_completed_value")
-                        Text("Days Completed")
-                            .font(.caption)
+                        
+                        Spacer()
+                        
+                        Button(action: { viewModel.navigateMonth(forward: true) }) {
+                            Image(systemName: "chevron.right")
+                        }
                     }
+                    .padding(.horizontal)
                     
-                    VStack(spacing: 4) {
-                        Text("\(String(format: "%.0f%%", Double(completedCount) / Double(viewModel.daysInMonth) * 100))")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .accessibilityIdentifier("success_rate_value")
-                        Text("Success Rate")
-                            .font(.caption)
-                    }
+                    // Monthly stats using HabitCalculator
+                    let completedDays = viewModel.getCompletedDays()
+                    let completedCount = completedDays.count
                     
-                    VStack(spacing: 4) {
-                        Text("\(viewModel.currentStreak)")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .accessibilityIdentifier("current_streak_value")
-                        Text("Current Streak")
-                            .font(.caption)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
+                        VStack(spacing: 4) {
+                            Text("\(completedCount)")
+                                .font(.title)
+                                .fontWeight(.bold)
+                                .accessibilityIdentifier("days_completed_value")
+                            Text("Days Completed")
+                                .font(.caption)
+                        }
+                        
+                        VStack(spacing: 4) {
+                            Text("\(String(format: "%.0f%%", Double(completedCount) / Double(viewModel.daysInMonth) * 100))")
+                                .font(.title)
+                                .fontWeight(.bold)
+                                .accessibilityIdentifier("success_rate_value")
+                            Text("Success Rate")
+                                .font(.caption)
+                        }
+                        
+                        VStack(spacing: 4) {
+                            Text("\(viewModel.currentStreak)")
+                                .font(.title)
+                                .fontWeight(.bold)
+                                .accessibilityIdentifier("current_streak_value")
+                            Text("Current Streak")
+                                .font(.caption)
+                        }
+                        
+                        VStack(spacing: 4) {
+                            Text("\(viewModel.maxStreak)")
+                                .font(.title)
+                                .fontWeight(.bold)
+                                .accessibilityIdentifier("max_streak_value")
+                            Text("Max Streak")
+                                .font(.caption)
+                        }
                     }
+                    .padding()
+                    .glassCard()
                     
-                    VStack(spacing: 4) {
-                        Text("\(viewModel.maxStreak)")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .accessibilityIdentifier("max_streak_value")
-                        Text("Max Streak")
-                            .font(.caption)
-                    }
-                }
-                .padding()
-                .glassCard()
-                
-                // Calendar grid
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {
-                    ForEach(weekdaySymbols, id: \.self) { symbol in
-                        Text(symbol)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    
-                    ForEach(0..<6) { week in
-                        ForEach(0..<7, id: \.self) { weekday in
-                            if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
-                                dayView(for: day)
-                            } else {
-                                Color.clear
+                    // Calendar grid
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {
+                        ForEach(weekdaySymbols, id: \.self) { symbol in
+                            Text(symbol)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        
+                        ForEach(0..<6) { week in
+                            ForEach(0..<7, id: \.self) { weekday in
+                                if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
+                                    dayView(for: day)
+                                } else {
+                                    Color.clear
+                                }
                             }
                         }
                     }
+                    
+                    Spacer()
                 }
-                
-                Spacer()
+                .padding()
             }
-            .padding()
         }
-        .background(Color.clear)
         .navigationBarTitleDisplayMode(.inline)
     }
     

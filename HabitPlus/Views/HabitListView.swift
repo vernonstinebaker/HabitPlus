@@ -28,7 +28,7 @@ struct HabitListView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
+        .appFormBackground()
         .navigationTitle("Habits")
     }
 }
