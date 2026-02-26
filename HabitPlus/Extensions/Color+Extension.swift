@@ -74,6 +74,35 @@ extension Color {
     }
 }
 
+// MARK: - App Background Gradient
+// Matches the app icon gradient (green → teal) at a lighter, subtle opacity.
+
+extension View {
+    /// Applies the app's signature background gradient matching the icon colors.
+    func appBackground() -> some View {
+        self.background {
+            AppBackgroundGradient()
+                .ignoresSafeArea()
+        }
+    }
+}
+
+/// The app's signature background gradient view, derived from the app icon's
+/// green-to-teal gradient but rendered at a lighter intensity.
+struct AppBackgroundGradient: View {
+    var body: some View {
+        LinearGradient(
+            colors: [
+                Color(red: 0.56, green: 0.82, blue: 0.30).opacity(0.15),  // Light green (icon top-left)
+                Color(red: 0.30, green: 0.75, blue: 0.55).opacity(0.12),  // Mid green-teal
+                Color(red: 0.15, green: 0.65, blue: 0.60).opacity(0.15)   // Teal (icon bottom-right)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+}
+
 #if DEBUG
 struct ColorExtension_Previews: PreviewProvider {
     static var previews: some View {

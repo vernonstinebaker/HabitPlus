@@ -74,6 +74,7 @@ struct HabitOverviewView: View {
             }
             .padding(2)
         }
+        .appBackground()
         .navigationTitle(viewModel.habit.name)
     }
 }
