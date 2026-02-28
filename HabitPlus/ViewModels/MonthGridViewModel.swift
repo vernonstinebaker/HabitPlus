@@ -18,7 +18,7 @@ final class MonthGridViewModel {
     }
     
     var monthName: String {
-        let date = dateUtils.dateFromComponents(year: year, month: month)!
+        guard let date = dateUtils.dateFromComponents(year: year, month: month) else { return "" }
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM"
         return formatter.string(from: date)
@@ -29,7 +29,8 @@ final class MonthGridViewModel {
     }
     
     var daysInMonth: Int {
-        dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: year, month: month)!)
+        guard let date = dateUtils.dateFromComponents(year: year, month: month) else { return 0 }
+        return dateUtils.daysInMonth(for: date)
     }
     
     func completionPercentage(for day: Int) -> Double {

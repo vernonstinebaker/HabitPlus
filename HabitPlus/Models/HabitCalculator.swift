@@ -8,10 +8,9 @@ struct HabitCalculator {
         switch habit.type {
         case .oncePerDay:
             completedDays = habit.completion
-                .filter { $0.completed }
                 .map { dateUtils.startOfDay(for: $0.date) }
         case .multipleTimesPerDay(let target):
-            let groupedByDay = Dictionary(grouping: habit.completion.filter { $0.completed }) {
+            let groupedByDay = Dictionary(grouping: habit.completion) {
                 dateUtils.startOfDay(for: $0.date)
             }
             completedDays = groupedByDay.filter { $1.count >= target }.map { $0.key }
@@ -64,10 +63,9 @@ struct HabitCalculator {
         switch habit.type {
         case .oncePerDay:
             completedDays = habit.completion
-                .filter { $0.completed }
                 .map { dateUtils.startOfDay(for: $0.date) }
         case .multipleTimesPerDay(let target):
-            let groupedByDay = Dictionary(grouping: habit.completion.filter { $0.completed }) {
+            let groupedByDay = Dictionary(grouping: habit.completion) {
                 dateUtils.startOfDay(for: $0.date)
             }
             completedDays = groupedByDay.filter { $1.count >= target }.map { $0.key }
@@ -184,7 +182,7 @@ struct HabitCalculator {
         let endDate = dateUtils.endOfYear(for: startDate)
         
         return habit.completion
-            .filter { entry in entry.completed && entry.date >= startDate && entry.date <= endDate }
+            .filter { entry in entry.date >= startDate && entry.date <= endDate }
             .map { entry in entry.date }
     }
     
@@ -194,7 +192,7 @@ struct HabitCalculator {
         
         let completedCount = habit.completion
             .filter { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
             }
             .count
         
@@ -213,7 +211,7 @@ struct HabitCalculator {
         
         let completedCount = habit.completion
             .filter { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
             }
             .count
         

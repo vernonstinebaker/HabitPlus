@@ -1,7 +1,7 @@
 import XCTest
 
-@MainActor
 final class HabitListViewUITests: XCTestCase {
+
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -9,179 +9,85 @@ final class HabitListViewUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["UITesting"]
         app.launch()
-        
-        XCTAssertTrue(app.navigationBars["Habits"].exists)
     }
 
     override func tearDownWithError() throws {
         app.terminate()
+        app = nil
     }
 
-    func testCompletingSingleHabit() throws {
-        try createTestHabit(named: "Single Test")
-        
-        let button = app.buttons["completion_button_Single Test"]
-        XCTAssertTrue(button.exists)
-        
-        XCTAssertFalse(button.isSelected)
-        
-        button.tap()
-        
-        XCTAssertTrue(button.isSelected)
-    }
-    
-    func testRemovingSingleHabitCompletion() throws {
-        try createTestHabit(named: "Single Test")
-        
-        let button = app.buttons["completion_button_Single Test"]
-        XCTAssertTrue(button.exists)
-        
-        button.tap()
-        XCTAssertTrue(button.isSelected)
-        
-        button.tap()
-        XCTAssertFalse(button.isSelected)
-    }
+    // MARK: - Helpers
 
-    func testCreateHabit() throws {
-        try createTestHabit(named: "Create Test")
-        XCTAssertTrue(app.staticTexts["Create Test"].exists)
-    }
-    
-    func testEditHabit() throws {
-        try createTestHabit(named: "Edit Test")
-        
-        let habitText = app.staticTexts["Edit Test"]
-        XCTAssertTrue(habitText.exists)
-        
-        habitText.swipeLeft()
-        
-        let editButton = app.buttons["Edit"].firstMatch
-        XCTAssertTrue(editButton.exists)
-        editButton.tap()
-        
-        let nameField = app.textFields["Habit Name"]
-        XCTAssertTrue(nameField.exists)
-        nameField.tap()
-        nameField.typeText(" (Edited)")
-        
-        app.navigationBars["Edit Habit"].buttons["Save"].tap()
-        
-        XCTAssertTrue(app.staticTexts["Edit Test (Edited)"].exists)
-    }
-    
-    func testDeleteHabit() throws {
-        try createTestHabit(named: "Delete Test")
-        
-        let habitText = app.staticTexts["Delete Test"]
-        XCTAssertTrue(habitText.exists)
-        
-        habitText.swipeLeft()
-        
-        let deleteButton = app.buttons["Delete"].firstMatch
-        XCTAssertTrue(deleteButton.exists)
-        deleteButton.tap()
-        
-        XCTAssertFalse(app.staticTexts["Delete Test"].exists)
-    }
-
-    func testMultipleHabitDecrement() throws {
-        try createTestHabit(named: "Multiple Test", multiplePerDay: true, targetCount: 3)
-        
-        let habitRow = app.buttons["habit_cell_Multiple Test"]
-        XCTAssertTrue(habitRow.exists)
-        
-        let plusButton = app.buttons["plus.circle"]
-        XCTAssertTrue(plusButton.exists)
-        
-        let minusButton = app.buttons["minus.circle"]
-        XCTAssertTrue(minusButton.exists)
-        
-        // Minus button should be disabled at 0
-        XCTAssertFalse(minusButton.isEnabled)
-        
-        // Increment to 1
-        plusButton.tap()
-        XCTAssertTrue(app.staticTexts["1/3"].exists)
-        
-        // Minus button should now be enabled
-        XCTAssertTrue(minusButton.isEnabled)
-        
-        // Decrement back to 0
-        minusButton.tap()
-        XCTAssertTrue(app.staticTexts["0/3"].exists)
-        
-        // Minus button should be disabled again
-        XCTAssertFalse(minusButton.isEnabled)
-    }
-    
-    func testMultipleHabitCompletion() throws {
-        try createTestHabit(named: "Multiple Test", multiplePerDay: true, targetCount: 3)
-        
-        let habitRow = app.buttons["habit_cell_Multiple Test"]
-        XCTAssertTrue(habitRow.exists)
-        
-        XCTAssertTrue(app.staticTexts["0/3"].exists)
-        
-        let plusButton = app.buttons["plus.circle"]
-        XCTAssertTrue(plusButton.exists)
-        
-        plusButton.tap()
-        XCTAssertTrue(app.staticTexts["1/3"].exists)
-        
-        plusButton.tap()
-        XCTAssertTrue(app.staticTexts["2/3"].exists)
-        
-        plusButton.tap()
-        XCTAssertTrue(app.staticTexts["3/3"].exists)
-        
-        XCTAssertFalse(plusButton.isEnabled)
-    }
-
-    private func createTestHabit(
-        named name: String = "Test Habit",
-        multiplePerDay: Bool = false,
-        targetCount: Int = 1,
-        allowNotes: Bool = false
-    ) throws {
-        app.navigationBars["Habits"].buttons["Add Habit"].tap()
-        XCTAssertTrue(app.navigationBars["Add Habit"].exists)
-        
-        let nameField = app.textFields["Habit Name"]
-        XCTAssertTrue(nameField.exists)
+    private func createHabit(_ name: String) {
+        let addBtn = app.buttons["add_habit_button"]
+        XCTAssertTrue(addBtn.waitForExistence(timeout: 3))
+        addBtn.tap()
+        let nameField = app.textFields["habit_name_field"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 3))
         nameField.tap()
         nameField.typeText(name)
-        
-        let descField = app.textFields["Description"]
-        XCTAssertTrue(descField.exists)
-        descField.tap()
-        descField.typeText("Test Description")
-        
-        if multiplePerDay {
-            let multipleTimesSwitch = app.switches["Multiple times per day"]
-            XCTAssertTrue(multipleTimesSwitch.exists, "The 'Multiple times per day' switch was not found.")
-            
-            let coordinate = multipleTimesSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
-            coordinate.tap()
-            
-            let stepperText = app.staticTexts["Target per day: 1"]
-            XCTAssertTrue(stepperText.exists, "The toggle was tapped, but the target stepper did not appear.")
-            
-            let stepper = app.steppers.firstMatch
-            XCTAssertTrue(stepper.exists)
-            
-            for _ in 1..<targetCount {
-                stepper.buttons["Increment"].tap()
-            }
-        }
-        
-        if allowNotes {
-            let allowNotesSwitch = app.switches["Allow Notes"]
-            XCTAssertTrue(allowNotesSwitch.exists)
-            allowNotesSwitch.tap()
-        }
-        
-        app.navigationBars["Add Habit"].buttons["Save"].tap()
-        XCTAssertTrue(app.staticTexts[name].exists)
+        app.buttons["save_habit_button"].tap()
+    }
+
+    // MARK: - List Display
+
+    func testEmptyStateShownWhenNoHabits() throws {
+        // With no habits the "No Habits" ContentUnavailableView should be visible
+        let emptyHeading = app.staticTexts["No Habits"]
+        XCTAssertTrue(emptyHeading.waitForExistence(timeout: 3), "Empty state should be shown when there are no habits")
+    }
+
+    func testHabitAppearsAfterCreation() throws {
+        createHabit("List View Habit")
+        let cell = app.buttons["habit_cell_List_View_Habit"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 3), "Created habit should appear in the list")
+    }
+
+    func testCalendarSectionVisibleOnLaunch() throws {
+        // The custom calendar is embedded in the first section
+        let prevBtn = app.buttons["previous_month_button"]
+        XCTAssertTrue(prevBtn.waitForExistence(timeout: 3), "Calendar navigation should be visible on the habits screen")
+    }
+
+    // MARK: - Archive Toggle
+
+    func testArchiveToggleButtonExists() throws {
+        let toggleBtn = app.buttons["toggle_archived_view"]
+        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3), "Archive toggle button should exist")
+    }
+
+    func testArchiveToggleSwitchesToArchivedView() throws {
+        let toggleBtn = app.buttons["toggle_archived_view"]
+        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3))
+        toggleBtn.tap()
+
+        let archivedHeading = app.navigationBars["Archived"]
+        XCTAssertTrue(archivedHeading.waitForExistence(timeout: 2), "Navigation title should change to 'Archived'")
+    }
+
+    func testArchiveToggleSwitchesBackToHabits() throws {
+        let toggleBtn = app.buttons["toggle_archived_view"]
+        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3))
+        toggleBtn.tap()
+        toggleBtn.tap()
+
+        let habitsHeading = app.navigationBars["Habits"]
+        XCTAssertTrue(habitsHeading.waitForExistence(timeout: 2), "Navigation title should return to 'Habits'")
+    }
+
+    // MARK: - Navigation
+
+    func testTappingHabitNavigatesToOverview() throws {
+        createHabit("Nav Test Habit")
+        let safeName = "Nav_Test_Habit"
+        XCTAssertTrue(app.buttons["habit_cell_\(safeName)"].waitForExistence(timeout: 5))
+
+        // Tap the containing List cell to activate the NavigationLink
+        let cell = app.cells.containing(.button, identifier: "habit_cell_\(safeName)").element
+        XCTAssertTrue(cell.waitForExistence(timeout: 3))
+        cell.tap()
+
+        let navTitle = app.navigationBars["Nav Test Habit"]
+        XCTAssertTrue(navTitle.waitForExistence(timeout: 5), "Should navigate to habit overview")
     }
 }

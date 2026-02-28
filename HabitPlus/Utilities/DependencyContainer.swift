@@ -17,16 +17,6 @@ final class DependencyContainer {
     }
     
     @MainActor
-    func makeHabitFormViewModel(startDate: Date? = nil) -> HabitFormViewModel {
-        HabitFormViewModel(startDate: startDate)
-    }
-
-    @MainActor
-    func makeHabitFormViewModel(habit: Habit) -> HabitFormViewModel {
-        HabitFormViewModel(habit: habit)
-    }
-    
-    @MainActor
     func makeHabitOverviewViewModel(habit: Habit) -> HabitOverviewViewModel {
         HabitOverviewViewModel(habit: habit, errorHandler: errorHandler, dateUtils: dateUtils)
     }

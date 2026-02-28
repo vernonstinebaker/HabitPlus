@@ -31,13 +31,12 @@ final class HabitCompletionUtilsTests: XCTestCase {
         HabitCompletionUtils.toggleCompletion(for: habit, on: date)
         
         XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertTrue(habit.completion.first?.completed ?? false)
     }
 
     func testToggleCompletion_RemovesEntryWhenOneExists() {
         let habit = createTestHabit()
         let date = Date()
-        habit.completion.append(HabitEntry(date: date, completed: true))
+        habit.completion.append(HabitEntry(date: date))
         
         HabitCompletionUtils.toggleCompletion(for: habit, on: date)
         
@@ -81,7 +80,7 @@ final class HabitCompletionUtilsTests: XCTestCase {
     func testDecrementCompletion_RemovesEntryForMultipleTimesHabit() {
         let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
         let date = Date()
-        habit.completion.append(HabitEntry(date: date, completed: true))
+        habit.completion.append(HabitEntry(date: date))
         
         HabitCompletionUtils.decrementCompletion(for: habit, on: date)
         
@@ -91,7 +90,7 @@ final class HabitCompletionUtilsTests: XCTestCase {
     func testDecrementCompletion_DoesNothingForSingleDayHabit() {
         let habit = createTestHabit(type: .oncePerDay)
         let date = Date()
-        habit.completion.append(HabitEntry(date: date, completed: true))
+        habit.completion.append(HabitEntry(date: date))
         
         HabitCompletionUtils.decrementCompletion(for: habit, on: date)
         

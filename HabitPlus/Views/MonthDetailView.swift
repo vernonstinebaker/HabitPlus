@@ -119,8 +119,7 @@ struct MonthDetailView: View {
         let date = viewModel.dateUtils.dateFromComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth, day: day)!
         let completionPercentage = HabitCalculator.getCompletionPercentage(for: viewModel.habit, date: date)
         let completedCount = viewModel.habit.completion.filter { entry in
-            viewModel.dateUtils.isDate(entry.date, inSameDayAs: date) &&
-            entry.completed
+            viewModel.dateUtils.isDate(entry.date, inSameDayAs: date)
         }.count
         
         return Button(action: {

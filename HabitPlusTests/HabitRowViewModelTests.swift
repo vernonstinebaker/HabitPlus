@@ -185,7 +185,7 @@ final class HabitRowViewModelTests: XCTestCase {
         )
         
         // Add a completion entry
-        let entry = HabitEntry(date: date, completed: true)
+        let entry = HabitEntry(date: date)
         habit.completion.append(entry)
         viewModel.updateState()
         

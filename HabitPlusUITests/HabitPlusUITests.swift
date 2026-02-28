@@ -24,5 +24,5 @@ final class HabitPlusUITests: XCTestCase {
         app.tabBars.buttons["Habits"].tap()
         XCTAssertTrue(app.navigationBars["Habits"].waitForExistence(timeout: 2))
     }
+    
 }
-

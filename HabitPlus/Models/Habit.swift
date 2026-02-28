@@ -82,6 +82,18 @@ struct DaySelection: OptionSet, Codable {
     static let allCases: [DaySelection] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
 }
 
+// MARK: - DaySelection Extensions for UI
+
+extension DaySelection {
+    mutating func toggle(_ day: DaySelection) {
+        if contains(day) {
+            remove(day)
+        } else {
+            insert(day)
+        }
+    }
+}
+
 @Model
 final class Habit {
     var name: String
@@ -95,9 +107,35 @@ final class Habit {
     // Store as Int for SwiftData compatibility, default to all days (127 = 0b1111111)
     var selectedDaysRaw: Int
     
+    // Optional reminder time for notifications (stored as seconds from midnight, -1 means no reminder)
+    var reminderTimeRaw: Int
+    
+    // Archiving - archived habits don't appear in daily list but data is preserved
+    var isArchived: Bool
+    
     var selectedDays: DaySelection {
         get { DaySelection(rawValue: selectedDaysRaw) }
         set { selectedDaysRaw = newValue.rawValue }
+    }
+    
+    var reminderTime: Date? {
+        get {
+            guard reminderTimeRaw >= 0 else { return nil }
+            let hours = reminderTimeRaw / 3600
+            let minutes = (reminderTimeRaw % 3600) / 60
+            var components = DateComponents()
+            components.hour = hours
+            components.minute = minutes
+            return Calendar.current.date(from: components)
+        }
+        set {
+            if let date = newValue {
+                let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+                reminderTimeRaw = (components.hour ?? 0) * 3600 + (components.minute ?? 0) * 60
+            } else {
+                reminderTimeRaw = -1
+            }
+        }
     }
     
     var completed: Bool {
@@ -124,6 +162,8 @@ final class Habit {
         targetPerDay: Int,
         allowsNote: Bool,
         selectedDays: DaySelection = .all,
+        reminderTime: Date? = nil,
+        isArchived: Bool = false,
         creationDate: Date = Date()
     ) {
         self.name = name
@@ -134,6 +174,14 @@ final class Habit {
         self.completion = []
         self.selectedDaysRaw = selectedDays.rawValue
         self.creationDate = creationDate
+        self.isArchived = isArchived
+        
+        if let date = reminderTime {
+            let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+            self.reminderTimeRaw = (components.hour ?? 0) * 3600 + (components.minute ?? 0) * 60
+        } else {
+            self.reminderTimeRaw = -1
+        }
     }
     
     func addCompletion(date: Date, note: String? = nil) {
@@ -146,13 +194,13 @@ final class Habit {
         switch type {
         case .oncePerDay:
             if todayCompletions.isEmpty {
-                let entry = HabitEntry(date: startOfDay, completed: true, note: note)
+                let entry = HabitEntry(date: startOfDay, note: note)
                 completion.append(entry)
             }
             
         case .multipleTimesPerDay(let targetCount):
             if todayCompletions.count < targetCount {
-                let entry = HabitEntry(date: startOfDay, completed: true, note: note)
+                let entry = HabitEntry(date: startOfDay, note: note)
                 completion.append(entry)
             }
         }
@@ -179,18 +227,6 @@ final class Habit {
     private func removeCompletionsForDay(_ date: Date) {
         completion.removeAll { entry in
             DateUtils.shared.isDate(entry.date, inSameDayAs: date)
-        }
-    }
-}
-
-// MARK: - DaySelection Extensions for UI
-
-extension DaySelection {
-    mutating func toggle(_ day: DaySelection) {
-        if contains(day) {
-            remove(day)
-        } else {
-            insert(day)
         }
     }
 }

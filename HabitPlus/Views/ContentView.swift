@@ -5,6 +5,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @State private var showingAddHabit = false
+    @State private var showingExport = false
     @State private var selectedTab = 0
     @State private var date = Date()
 
@@ -14,10 +15,18 @@ struct ContentView: View {
                 HabitListView(date: date)
                     .navigationTitle("Habits")
                     .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            Button(action: { showingExport = true }) {
+                                Label("Export", systemImage: "square.and.arrow.up")
+                            }
+                            .accessibilityIdentifier("export_button")
+                        }
+                        
                         ToolbarItem(placement: .primaryAction) {
                             Button(action: { showingAddHabit = true }) {
                                 Label("Add Habit", systemImage: "plus")
                             }
+                            .accessibilityIdentifier("add_habit_button")
                         }
                     }
             }
@@ -38,8 +47,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingAddHabit) {
             HabitFormView()
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showingExport) {
+            ExportView()
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {

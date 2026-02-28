@@ -33,6 +33,7 @@ struct WeekdayPicker: View {
                             hoveredDay.remove(day)
                         }
                     }
+                    .accessibilityIdentifier("day_button_\(fullName.lowercased())")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .center)
@@ -52,8 +53,10 @@ struct WeekdayPicker: View {
                 .font(.caption)
                 .buttonStyle(.plain)
                 .foregroundStyle(Color.accentColor)
+                .accessibilityIdentifier("day_button_all")
             }
         }
+        .accessibilityIdentifier("weekday_picker")
     }
 }
 

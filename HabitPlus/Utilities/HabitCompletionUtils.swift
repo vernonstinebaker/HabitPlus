@@ -6,13 +6,13 @@ struct HabitCompletionUtils {
         let startOfDay = dateUtils.startOfDay(for: date)
         
         if habit.completion.contains(where: { entry in
-            dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+            dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
         }) {
             habit.completion.removeAll { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
             }
         } else {
-            let newEntry = HabitEntry(date: startOfDay, completed: true)
+            let newEntry = HabitEntry(date: startOfDay)
             habit.completion.append(newEntry)
         }
     }
@@ -23,11 +23,11 @@ struct HabitCompletionUtils {
         
         if case let .multipleTimesPerDay(target) = habit.type {
             let completedCount = habit.completion.filter { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
             }.count
             
             if completedCount < target {
-                let newEntry = HabitEntry(date: startOfDay, completed: true)
+                let newEntry = HabitEntry(date: startOfDay)
                 habit.completion.append(newEntry)
             }
         }
@@ -39,7 +39,7 @@ struct HabitCompletionUtils {
         
         if case .multipleTimesPerDay = habit.type {
             if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay) && entry.completed
+                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
             }) {
                 habit.completion.remove(at: lastCompletedIndex)
             }

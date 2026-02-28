@@ -141,6 +141,7 @@ final class HabitOverviewViewUITests: XCTestCase {
     
     func testOverviewLoadPerformance() throws {
         measure {
+            app.terminate()
             app.launch()
             navigateToCalendarTab()
         }

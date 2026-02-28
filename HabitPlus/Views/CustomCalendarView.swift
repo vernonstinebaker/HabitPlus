@@ -15,11 +15,13 @@ struct CustomCalendarView: View {
                 }) {
                     Image(systemName: "chevron.left")
                 }
+                .accessibilityIdentifier("previous_month_button")
 
                 Spacer()
 
                 Text(dateUtils.monthYearString(for: selectedDate))
                     .font(.headline)
+                    .accessibilityIdentifier("month_year_label")
 
                 Spacer()
 
@@ -32,6 +34,7 @@ struct CustomCalendarView: View {
                     Image(systemName: "chevron.right")
                 }
                 .disabled(dateUtils.isFutureMonth(dateUtils.calendar.date(byAdding: .month, value: 1, to: selectedDate) ?? selectedDate))
+                .accessibilityIdentifier("next_month_button")
             }
             .padding(.bottom, 10)
 
@@ -67,7 +70,7 @@ struct DateCell: View {
     }
 
     private var isFutureDate: Bool {
-        date > Date()
+        dateUtils.isFutureDate(date)
     }
 
     var body: some View {

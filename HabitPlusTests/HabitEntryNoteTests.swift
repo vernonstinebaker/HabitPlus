@@ -24,37 +24,33 @@ final class HabitEntryNoteTests: XCTestCase {
     func testHabitEntryInitializationWithNote() {
         let date = Date()
         let note = "Great workout today!"
-        let entry = HabitEntry(date: date, completed: true, note: note)
+        let entry = HabitEntry(date: date, note: note)
         
         XCTAssertEqual(entry.date, date)
-        XCTAssertTrue(entry.completed)
         XCTAssertEqual(entry.note, note)
     }
     
     func testHabitEntryInitializationWithoutNote() {
         let date = Date()
-        let entry = HabitEntry(date: date, completed: true)
+        let entry = HabitEntry(date: date)
         
         XCTAssertEqual(entry.date, date)
-        XCTAssertTrue(entry.completed)
         XCTAssertNil(entry.note)
     }
     
     func testHabitEntryInitializationWithNilNote() {
         let date = Date()
-        let entry = HabitEntry(date: date, completed: true, note: nil)
+        let entry = HabitEntry(date: date, note: nil)
         
         XCTAssertEqual(entry.date, date)
-        XCTAssertTrue(entry.completed)
         XCTAssertNil(entry.note)
     }
     
     func testHabitEntryInitializationWithEmptyNote() {
         let date = Date()
-        let entry = HabitEntry(date: date, completed: true, note: "")
+        let entry = HabitEntry(date: date, note: "")
         
         XCTAssertEqual(entry.date, date)
-        XCTAssertTrue(entry.completed)
         XCTAssertEqual(entry.note, "")
     }
     
@@ -69,7 +65,6 @@ final class HabitEntryNoteTests: XCTestCase {
         
         XCTAssertEqual(habit.completion.count, 1)
         XCTAssertEqual(habit.completion.first?.note, note)
-        XCTAssertTrue(habit.completion.first?.completed ?? false)
     }
     
     func testAddCompletionWithoutNote() {
@@ -80,7 +75,6 @@ final class HabitEntryNoteTests: XCTestCase {
         
         XCTAssertEqual(habit.completion.count, 1)
         XCTAssertNil(habit.completion.first?.note)
-        XCTAssertTrue(habit.completion.first?.completed ?? false)
     }
     
     func testAddCompletionWithNilNote() {

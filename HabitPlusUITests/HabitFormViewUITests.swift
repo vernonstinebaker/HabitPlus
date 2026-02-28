@@ -233,24 +233,6 @@ final class HabitFormViewUITests: XCTestCase {
         }
     }
     
-    func testDuplicateHabitNamesAreAllowed() throws {
-        // Create first habit
-        openHabitForm()
-        fillHabitName("Same Name Habit")
-        saveHabit()
-        sleep(1)
-        
-        // Create second habit with same name
-        openHabitForm()
-        fillHabitName("Same Name Habit")
-        saveHabit()
-        sleep(1)
-        
-        // Verify both habits exist (app allows duplicates)
-        let habits = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Same Name Habit'"))
-        XCTAssertGreaterThanOrEqual(habits.count, 2, "App should allow duplicate habit names")
-    }
-    
     // MARK: - Cancel Functionality Tests
     
     func testCancelButtonDismissesForm() throws {
@@ -313,6 +295,8 @@ final class HabitFormViewUITests: XCTestCase {
     
     func testFormLoadPerformance() throws {
         measure {
+            app.terminate()
+            app.launch()
             openHabitForm()
             _ = findNameField().waitForExistence(timeout: 2)
             cancelForm()

@@ -15,18 +15,18 @@ struct HabitOverviewView: View {
                     Button(action: { viewModel.navigateYear(forward: false) }) {
                         Image(systemName: "chevron.left")
                     }
-                    .accessibility(identifier: "previous_year_button")
+                    .accessibilityIdentifier("previous_year_button")
                     
                     Text(String(viewModel.selectedYear))
                         .font(.title2)
                         .fontWeight(.bold)
-                        .accessibility(identifier: "year_label")
+                        .accessibilityIdentifier("year_label")
                     
                     Button(action: { viewModel.navigateYear(forward: true) }) {
                         Image(systemName: "chevron.right")
                     }
                     .disabled(viewModel.selectedYear >= Calendar.current.component(.year, from: Date()))
-                    .accessibility(identifier: "next_year_button")
+                    .accessibilityIdentifier("next_year_button")
                 }
                 .padding(.top, 8)
                 

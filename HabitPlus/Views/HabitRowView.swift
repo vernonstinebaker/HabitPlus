@@ -4,11 +4,13 @@ import SwiftData
 struct HabitRowView: View {
     @Bindable var habit: Habit
     @Environment(\.modelContext) private var modelContext
-    @State private var errorHandler = DependencyContainer.shared.errorHandler
+    @State private var viewModel: HabitRowViewModel?
     @State private var showingEditForm = false
     @State private var showingNoteAlert = false
     @State private var noteText = ""
     @State private var pendingCompletionType: CompletionType?
+    @State private var showingDeleteConfirmation = false
+    @State private var habitToDelete: Habit?
     let date: Date
     
     enum CompletionType {
@@ -17,102 +19,121 @@ struct HabitRowView: View {
     }
 
     var body: some View {
-        NavigationLink(destination: HabitOverviewView(habit: habit)) {
-            HStack(spacing: 16) {
-                Text(habit.name)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .layoutPriority(1)
-                
-                Group {
-                    if case let .multipleTimesPerDay(target) = habit.type {
-                        HStack(spacing: 8) {
-                            Button {
-                                decrementCompletion()
-                            } label: {
-                                Image(systemName: "minus.circle")
-                                    .imageScale(.large)
-                                    .foregroundColor(.blue)
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(getCompletedCount() == 0 || isFutureDate())
-                            .simultaneousGesture(TapGesture().onEnded { })
-                            .accessibility(identifier: "minus.circle")
-                            
-                            RoundedRectangle(cornerRadius: 5)
-                                .fill(Color(hex: habit.color))
-                                .opacity(Double(getCompletedCount()) / Double(target))
-                                .frame(width: 40, height: 40)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 5)
-                                        .strokeBorder(Color(hex: habit.color),
-                                                    lineWidth: getCompletedCount() == 0 ? 0.5 : 0)
-                                )
-                                .overlay(
-                                    Text("\(getCompletedCount())/\(target)")
-                                        .font(.subheadline)
-                                        .foregroundColor(.primary)
-                                )
-                            
-                            Button {
-                                handleIncrementCompletion()
-                            } label: {
-                                Image(systemName: "plus.circle")
-                                    .imageScale(.large)
-                                    .foregroundColor(.blue)
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(getCompletedCount() >= target || isFutureDate())
-                            .simultaneousGesture(TapGesture().onEnded { })
-                            .accessibility(identifier: "plus.circle")
+        HStack(spacing: 16) {
+            Text(habit.name)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+            
+            Group {
+                if case let .multipleTimesPerDay(target) = habit.type {
+                    HStack(spacing: 8) {
+                        Button {
+                            viewModel?.decrementCompletion()
+                        } label: {
+                            Image(systemName: "minus.circle")
+                                .imageScale(.large)
                         }
-                        .padding(.trailing, 32)
-                    } else {
-                        HStack {
-                            Spacer()
-                            Button {
-                                handleToggleCompletion()
-                            } label: {
-                                RoundedRectangle(cornerRadius: 5)
-                                    .fill(Color(hex: habit.color))
-                                    .opacity(isCompletedForToday() ? 1.0 : 0.3)
-                                    .frame(width: 40, height: 40)
-                                    .overlay {
-                                        if isCompletedForToday() {
-                                            Image(systemName: "checkmark")
-                                                .foregroundStyle(.white)
-                                                .symbolEffect(.bounce)
-                                                .accessibilityIdentifier("completion_checkmark")
-                                        }
-                                    }
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(isFutureDate())
-                            .simultaneousGesture(TapGesture().onEnded { })
-                            .accessibilityIdentifier("completion_button_\(habit.name)")
-                            Spacer()
+                        .buttonStyle(.borderless)
+                        .disabled(completedCount == 0 || isFuture)
+                        .tint(habitColor)
+                        
+                        completionIndicator(for: target)
+                        
+                        Button {
+                            handleIncrementCompletion()
+                        } label: {
+                            Image(systemName: "plus.circle")
+                                .imageScale(.large)
                         }
-                        .padding(.trailing, 24)
+                        .buttonStyle(.borderless)
+                        .disabled(completedCount >= target || isFuture)
+                        .tint(habitColor)
                     }
+                    .padding(.trailing, 32)
+                } else {
+                    HStack {
+                        Spacer()
+                        Button {
+                            handleToggleCompletion()
+                        } label: {
+                            completionButtonContent()
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(isFuture)
+                        .accessibilityIdentifier("completion_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
+                        Spacer()
+                    }
+                    .padding(.trailing, 24)
                 }
-                .frame(width: UIScreen.main.bounds.width * 0.15)
-                .allowsHitTesting(true)
             }
-            .contentShape(Rectangle())
+            .frame(width: UIScreen.main.bounds.width * 0.15)
+            .allowsHitTesting(true)
         }
-        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .padding(.vertical, 4)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
-                deleteHabit()
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if habit.isArchived {
+                Button {
+                    viewModel?.unarchiveHabit()
+                } label: {
+                    Label("Unarchive", systemImage: "arrow.up.bin")
+                }
+                .tint(.green)
+                .accessibilityIdentifier("unarchive_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
+                
+                Button(role: .destructive) {
+                    habitToDelete = habit
+                    showingDeleteConfirmation = true
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+                .accessibilityIdentifier("delete_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
+            } else {
+                Button {
+                    viewModel?.archiveHabit()
+                } label: {
+                    Label("Archive", systemImage: "archivebox")
+                }
+                .tint(.gray)
+                .accessibilityIdentifier("archive_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
+                
+                Button(role: .destructive) {
+                    habitToDelete = habit
+                    showingDeleteConfirmation = true
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+                .accessibilityIdentifier("delete_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
+                
+                Button {
+                    showingEditForm = true
+                } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
+                .tint(.blue)
+                .accessibilityIdentifier("edit_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
             }
-            Button {
-                showingEditForm = true
-            } label: {
-                Label("Edit", systemImage: "pencil")
+        }
+        .confirmationDialog(
+            "Delete Habit?",
+            isPresented: $showingDeleteConfirmation,
+            presenting: habitToDelete
+        ) { habit in
+            Button("Delete \"\(habit.name)\"", role: .destructive) {
+                viewModel?.deleteHabit()
             }
-            .tint(.blue)
+            .accessibilityIdentifier("confirm_delete_button")
+            Button("Cancel", role: .cancel) {
+                habitToDelete = nil
+            }
+            .accessibilityIdentifier("cancel_delete_button")
+        } message: { habit in
+            if habit.completion.isEmpty {
+                Text("This habit has no completion history.")
+            } else {
+                Text("This habit has \(habit.completion.count) completion(s). This cannot be undone.")
+            }
         }
         .sheet(isPresented: $showingEditForm) {
             HabitFormView(habit: habit)
@@ -128,55 +149,100 @@ struct HabitRowView: View {
         } message: {
             Text("Add an optional note for this completion")
         }
-        .errorAlert(errorHandler: errorHandler)
-        .id("habit_cell_\(habit.name)")
-        .accessibilityIdentifier("habit_cell_\(habit.name)")
-    }
-
-    private func getCompletedCount() -> Int {
-        return habit.completion.filter { entry in
-            Calendar.current.isDate(entry.date, inSameDayAs: date) &&
-            entry.completed
-        }.count
-    }
-    
-    private func isCompletedForToday() -> Bool {
-        return habit.completion.contains { entry in
-            Calendar.current.isDate(entry.date, inSameDayAs: date) &&
-            entry.completed
+        .onAppear {
+            if viewModel == nil {
+                viewModel = DependencyContainer.shared.makeHabitRowViewModel(
+                    habit: habit,
+                    date: date,
+                    modelContext: modelContext
+                )
+            }
         }
+        .id("habit_cell_\(habit.name)")
+        .accessibilityIdentifier("habit_cell_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
     }
     
-    private func isFutureDate() -> Bool {
-        return date > Date()
+    // MARK: - Computed Properties (delegated to ViewModel)
+    
+    private var completedCount: Int {
+        viewModel?.completedCount ?? 0
     }
+    
+    private var isCompleted: Bool {
+        viewModel?.isCompletedForToday ?? false
+    }
+    
+    private var isFuture: Bool {
+        viewModel?.isFutureDate ?? false
+    }
+    
+    private var habitColor: Color {
+        viewModel?.habitColor ?? .blue
+    }
+    
+    // MARK: - Components
+    
+    @ViewBuilder
+    private func completionIndicator(for target: Int) -> some View {
+        let progress = Double(completedCount) / Double(target)
+        
+        RoundedRectangle(cornerRadius: 5)
+            .fill(habitColor)
+            .opacity(progress)
+            .frame(width: 40, height: 40)
+            .overlay(
+                RoundedRectangle(cornerRadius: 5)
+                    .strokeBorder(habitColor, lineWidth: completedCount == 0 ? 0.5 : 0)
+            )
+            .overlay(
+                Text("\(completedCount)/\(target)")
+                    .font(.subheadline)
+                    .foregroundStyle(progress > 0.5 ? .white : .primary)
+            )
+    }
+    
+    @ViewBuilder
+    private func completionButtonContent() -> some View {
+        RoundedRectangle(cornerRadius: 5)
+            .fill(habitColor)
+            .opacity(isCompleted ? 1.0 : 0.3)
+            .frame(width: 40, height: 40)
+            .overlay {
+                if isCompleted {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.white)
+                        .symbolEffect(.bounce)
+                        .accessibilityIdentifier("completion_checkmark")
+                }
+            }
+    }
+    
+    // MARK: - UI Actions
     
     private func handleToggleCompletion() {
-        if isCompletedForToday() {
-            // Uncompleting - no note needed
-            toggleCompletion()
+        if isCompleted {
+            viewModel?.toggleCompletion()
         } else {
-            // Completing - check if note is allowed
             if habit.allowsNote {
                 pendingCompletionType = .toggle
                 noteText = ""
                 showingNoteAlert = true
             } else {
-                toggleCompletion()
+                viewModel?.toggleCompletion()
             }
         }
     }
     
     private func handleIncrementCompletion() {
         guard case let .multipleTimesPerDay(target) = habit.type,
-              getCompletedCount() < target else { return }
+              completedCount < target else { return }
         
         if habit.allowsNote {
             pendingCompletionType = .increment
             noteText = ""
             showingNoteAlert = true
         } else {
-            incrementCompletion()
+            viewModel?.incrementCompletion()
         }
     }
     
@@ -185,66 +251,12 @@ struct HabitRowView: View {
         
         switch completionType {
         case .toggle:
-            toggleCompletion(withNote: note)
+            viewModel?.toggleCompletion(withNote: note)
         case .increment:
-            incrementCompletion(withNote: note)
+            viewModel?.incrementCompletion(withNote: note)
         }
         
         pendingCompletionType = nil
         noteText = ""
-    }
-    
-    private func toggleCompletion(withNote note: String? = nil) {
-        do {
-            if isCompletedForToday() {
-                habit.completion.removeAll { entry in
-                    Calendar.current.isDate(entry.date, inSameDayAs: date) &&
-                    entry.completed
-                }
-            } else {
-                let newEntry = HabitEntry(date: date, completed: true, note: note)
-                habit.completion.append(newEntry)
-            }
-            try modelContext.save()
-        } catch {
-            errorHandler.show(error)
-        }
-    }
-    
-    private func incrementCompletion(withNote note: String? = nil) {
-        guard case let .multipleTimesPerDay(target) = habit.type,
-              getCompletedCount() < target else { return }
-        do {
-            let newEntry = HabitEntry(date: date, completed: true, note: note)
-            habit.completion.append(newEntry)
-            try modelContext.save()
-        } catch {
-            errorHandler.show(error)
-        }
-    }
-    
-    private func decrementCompletion() {
-        guard case .multipleTimesPerDay = habit.type,
-              getCompletedCount() > 0 else { return }
-        do {
-            if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
-                Calendar.current.isDate(entry.date, inSameDayAs: date) &&
-                entry.completed
-            }) {
-                habit.completion.remove(at: lastCompletedIndex)
-                try modelContext.save()
-            }
-        } catch {
-            errorHandler.show(error)
-        }
-    }
-    
-    private func deleteHabit() {
-        do {
-            modelContext.delete(habit)
-            try modelContext.save()
-        } catch {
-            errorHandler.show(error)
-        }
     }
 }

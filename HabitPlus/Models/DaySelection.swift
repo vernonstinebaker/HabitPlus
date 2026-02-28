@@ -17,6 +17,11 @@ struct DaySelection: OptionSet, Codable {
     static let weekends: DaySelection = [.saturday, .sunday]
     static let none: DaySelection = []
     
+    /// Number of selected days
+    var count: Int {
+        selectedDays.count
+    }
+    
     /// Check if a specific date is selected
     func contains(_ date: Date) -> Bool {
         let weekday = Calendar.current.component(.weekday, from: date)
@@ -73,4 +78,16 @@ struct DaySelection: OptionSet, Codable {
     
     /// All possible day values for iteration
     static let allCases: [DaySelection] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
+}
+
+// MARK: - DaySelection Extensions for UI
+
+extension DaySelection {
+    mutating func toggle(_ day: DaySelection) {
+        if contains(day) {
+            remove(day)
+        } else {
+            insert(day)
+        }
+    }
 }

@@ -54,7 +54,7 @@ final class MonthDetailViewModel {
             if habit.completion.contains(where: { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }) {
                 habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
             } else {
-                let newEntry = HabitEntry(date: startOfDay, completed: true)
+                let newEntry = HabitEntry(date: startOfDay)
                 habit.completion.append(newEntry)
             }
             
@@ -62,7 +62,7 @@ final class MonthDetailViewModel {
             let entriesForDay = habit.completion.filter { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
             
             if entriesForDay.count < target {
-                let newEntry = HabitEntry(date: startOfDay, completed: true)
+                let newEntry = HabitEntry(date: startOfDay)
                 habit.completion.append(newEntry)
             } else {
                 habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
@@ -75,14 +75,17 @@ final class MonthDetailViewModel {
     }
     
     var monthYearString: String {
-        dateUtils.monthYearString(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
+        guard let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth) else { return "" }
+        return dateUtils.monthYearString(for: date)
     }
     
     var firstWeekdayOffset: Int {
-        dateUtils.firstWeekdayOffset(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
+        guard let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth) else { return 0 }
+        return dateUtils.firstWeekdayOffset(for: date)
     }
     
     var daysInMonth: Int {
-        dateUtils.daysInMonth(for: dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth)!)
+        guard let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth) else { return 0 }
+        return dateUtils.daysInMonth(for: date)
     }
 }

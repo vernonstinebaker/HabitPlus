@@ -3,64 +3,84 @@ import SwiftData
 
 @Observable @MainActor
 class HabitFormViewModel {
-    var name = ""
-    var desc = ""
-    var color = Color.blue
-    var isMultiplePerDay = false
-    var targetCount = 1
-    var allowsNote = false
-    var hasSpecificDays = false
+    var name: String = ""
+    var desc: String = ""
+    var selectedColor: Color = .blue
     var selectedDays: DaySelection = .all
+    var isMultiplePerDay: Bool = false
+    var targetCount: Int = 3
+    var allowsNote: Bool = false
+    var hasReminder: Bool = false
+    var reminderTime: Date = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!
+    var isArchived: Bool = false
     
-    private var habit: Habit?
+    private(set) var isEditing: Bool = false
+    private var existingHabit: Habit?
     private var startDate: Date?
-    var isEditing: Bool { habit != nil }
-    var isValid: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        
+    
+    var isValid: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && selectedDays != .none
+    }
+    
     init(startDate: Date? = nil) {
         self.startDate = startDate
     }
     
     init(habit: Habit) {
-        self.habit = habit
+        self.existingHabit = habit
+        self.isEditing = true
         self.name = habit.name
         self.desc = habit.desc
-        self.color = Color(hex: habit.color)
-        if case let .multipleTimesPerDay(count) = habit.type {
+        self.selectedColor = Color(hex: habit.color)
+        self.selectedDays = habit.selectedDays
+        self.allowsNote = habit.allowsNote
+        self.hasReminder = habit.reminderTime != nil
+        self.isArchived = habit.isArchived
+        
+        if let time = habit.reminderTime {
+            self.reminderTime = time
+        }
+        
+        switch habit.type {
+        case .oncePerDay:
+            self.isMultiplePerDay = false
+            self.targetCount = 3
+        case .multipleTimesPerDay(let count):
             self.isMultiplePerDay = true
             self.targetCount = count
         }
-        self.allowsNote = habit.allowsNote
-        self.selectedDays = habit.selectedDays
-        self.hasSpecificDays = habit.selectedDays != .all
     }
     
     func save(modelContext: ModelContext) {
-        let type: HabitType = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedDesc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
+        let habitType: HabitType = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
+        let finalReminderTime: Date? = hasReminder ? reminderTime : nil
         
-        // If no specific days selected, default to all days
-        let daysToSave = hasSpecificDays ? selectedDays : .all
-        
-        if let existingHabit = habit {
-            existingHabit.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            existingHabit.desc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
-            existingHabit.color = color.toHex() ?? "#000000"
-            existingHabit.type = type
-            existingHabit.allowsNote = allowsNote
-            existingHabit.selectedDays = daysToSave
+        if let habit = existingHabit {
+            habit.name = trimmedName
+            habit.desc = trimmedDesc
+            habit.color = selectedColor.toHex() ?? "#000000"
+            habit.selectedDays = selectedDays
+            habit.type = habitType
+            habit.allowsNote = allowsNote
+            habit.reminderTime = finalReminderTime
+            habit.isArchived = isArchived
         } else {
+            let creationDate = startDate ?? Date()
             let newHabit = Habit(
-                name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-                desc: desc.trimmingCharacters(in: .whitespacesAndNewlines),
-                color: color,
-                type: type,
-                targetPerDay: targetCount,
+                name: trimmedName,
+                desc: trimmedDesc,
+                color: selectedColor,
+                type: habitType,
+                targetPerDay: isMultiplePerDay ? targetCount : 1,
                 allowsNote: allowsNote,
-                selectedDays: daysToSave
+                selectedDays: selectedDays,
+                reminderTime: finalReminderTime,
+                isArchived: isArchived,
+                creationDate: creationDate
             )
-            if let startDate = startDate {
-                newHabit.creationDate = startDate
-            }
             modelContext.insert(newHabit)
         }
     }
