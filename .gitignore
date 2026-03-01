@@ -48,3 +48,7 @@ Carthage/Build/
 
 # Other
 *.log
+
+# Temporary/Network Files
+.smbdelete*
+.!*!project.pbxproj

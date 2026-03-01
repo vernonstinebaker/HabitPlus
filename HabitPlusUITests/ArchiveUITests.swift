@@ -62,10 +62,14 @@ final class ArchiveUITests: XCTestCase {
         XCTAssertTrue(editButton.waitForExistence(timeout: 5), "Edit button should appear after swipe")
         editButton.tap()
 
-        // Archive toggle is in the Options section — may need scrolling
+        // Archive toggle is in the Options section — scroll with coordinate drag if needed
         let archiveToggle = app.switches["archive_habit_toggle"]
         if !archiveToggle.waitForExistence(timeout: 2) {
-            app.scrollViews.firstMatch.swipeUp()
+            // Coordinate-drag: works on iOS 26 where Form is not a UIScrollView
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            let end   = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            start.press(forDuration: 0.01, thenDragTo: end)
+            Thread.sleep(forTimeInterval: 0.3)
         }
         XCTAssertTrue(archiveToggle.waitForExistence(timeout: 5), "Archive toggle should be visible in edit mode")
     }

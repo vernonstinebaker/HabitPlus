@@ -21,6 +21,7 @@ struct WeekdayPicker: View {
                     DayButton(
                         label: label,
                         fullName: fullName,
+                        identifier: "day_button_\(fullName.lowercased())",
                         isSelected: selectedDays.contains(day),
                         isHovered: hoveredDay.contains(day)
                     ) {
@@ -33,7 +34,6 @@ struct WeekdayPicker: View {
                             hoveredDay.remove(day)
                         }
                     }
-                    .accessibilityIdentifier("day_button_\(fullName.lowercased())")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .center)
@@ -65,6 +65,7 @@ struct WeekdayPicker: View {
 struct DayButton: View {
     let label: String
     let fullName: String
+    var identifier: String = ""
     let isSelected: Bool
     let isHovered: Bool
     let action: () -> Void
@@ -86,6 +87,8 @@ struct DayButton: View {
         .accessibilityLabel(fullName)
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
         .accessibilityHint("Double tap to \(isSelected ? "deselect" : "select")")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(identifier.isEmpty ? "day_button_\(fullName.lowercased())" : identifier)
     }
     
     private var backgroundColor: Color {

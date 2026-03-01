@@ -51,6 +51,7 @@ struct HabitFormView: View {
     var body: some View {
         NavigationStack {
             Form {
+
                 Section("Habit Details") {
                     TextField("Name", text: $name)
                         .accessibilityIdentifier("habit_name_field")
@@ -100,6 +101,7 @@ struct HabitFormView: View {
                 
                 Section("Reminder") {
                     Toggle("Enable daily reminder", isOn: $hasReminder)
+                        .accessibilityIdentifier("reminder_toggle")
                     
                     if hasReminder {
                         DatePicker(
@@ -107,6 +109,7 @@ struct HabitFormView: View {
                             selection: $reminderTime,
                             displayedComponents: .hourAndMinute
                         )
+                        .accessibilityIdentifier("reminder_time_picker")
                     }
                 }
                 .listRowBackground(Color.white.opacity(0.45))
