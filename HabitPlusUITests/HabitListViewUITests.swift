@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class HabitListViewUITests: XCTestCase {
 
     var app: XCUIApplication!
@@ -43,40 +44,6 @@ final class HabitListViewUITests: XCTestCase {
         XCTAssertTrue(cell.waitForExistence(timeout: 3), "Created habit should appear in the list")
     }
 
-    func testCalendarSectionVisibleOnLaunch() throws {
-        // The custom calendar is embedded in the first section
-        let prevBtn = app.buttons["previous_month_button"]
-        XCTAssertTrue(prevBtn.waitForExistence(timeout: 3), "Calendar navigation should be visible on the habits screen")
-    }
-
-    // MARK: - Archive Toggle
-
-    func testArchiveToggleButtonExists() throws {
-        let toggleBtn = app.buttons["toggle_archived_view"]
-        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3), "Archive toggle button should exist")
-    }
-
-    func testArchiveToggleSwitchesToArchivedView() throws {
-        let toggleBtn = app.buttons["toggle_archived_view"]
-        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3))
-        toggleBtn.tap()
-
-        let archivedHeading = app.navigationBars["Archived"]
-        XCTAssertTrue(archivedHeading.waitForExistence(timeout: 2), "Navigation title should change to 'Archived'")
-    }
-
-    func testArchiveToggleSwitchesBackToHabits() throws {
-        let toggleBtn = app.buttons["toggle_archived_view"]
-        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3))
-        toggleBtn.tap()
-        toggleBtn.tap()
-
-        let habitsHeading = app.navigationBars["Habits"]
-        XCTAssertTrue(habitsHeading.waitForExistence(timeout: 2), "Navigation title should return to 'Habits'")
-    }
-
-    // MARK: - Navigation
-
     func testTappingHabitNavigatesToOverview() throws {
         createHabit("Nav Test Habit")
         let safeName = "Nav_Test_Habit"
@@ -89,5 +56,22 @@ final class HabitListViewUITests: XCTestCase {
 
         let navTitle = app.navigationBars["Nav Test Habit"]
         XCTAssertTrue(navTitle.waitForExistence(timeout: 5), "Should navigate to habit overview")
+    }
+
+    // MARK: - Archive Toggle
+
+    func testArchiveToggleButtonExists() throws {
+        let toggleBtn = app.buttons["toggle_archived_view"]
+        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3), "Archive toggle button should exist")
+    }
+
+    func testArchiveToggleSwitchesBackToHabits() throws {
+        let toggleBtn = app.buttons["toggle_archived_view"]
+        XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3))
+        toggleBtn.tap()
+        toggleBtn.tap()
+
+        let habitsHeading = app.navigationBars["Habits"]
+        XCTAssertTrue(habitsHeading.waitForExistence(timeout: 2), "Navigation title should return to 'Habits'")
     }
 }

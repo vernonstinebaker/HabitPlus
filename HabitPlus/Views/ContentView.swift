@@ -7,12 +7,11 @@ struct ContentView: View {
     @State private var showingAddHabit = false
     @State private var showingExport = false
     @State private var selectedTab = 0
-    @State private var date = Date()
 
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
-                HabitListView(date: date)
+                HabitListView()
                     .navigationTitle("Habits")
                     .toolbar {
                         ToolbarItem(placement: .navigationBarLeading) {
@@ -30,20 +29,10 @@ struct ContentView: View {
                         }
                     }
             }
-            .appBackground()
             .tabItem {
                 Label("Habits", systemImage: "list.bullet")
             }
             .tag(0)
-
-            NavigationStack {
-                CalendarView()
-            }
-            .appBackground()
-            .tabItem {
-                Label("Calendar", systemImage: "calendar")
-            }
-            .tag(1)
         }
         .sheet(isPresented: $showingAddHabit) {
             HabitFormView()
@@ -53,7 +42,7 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
-                date = Date()
+                // Refresh data when app becomes active
             }
         }
     }
