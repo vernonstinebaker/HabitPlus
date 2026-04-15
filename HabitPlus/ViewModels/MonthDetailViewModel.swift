@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-@Observable @MainActor
+@Model @MainActor
 final class MonthDetailViewModel {
     var selectedYear: Int
     var selectedMonth: Int

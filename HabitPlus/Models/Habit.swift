@@ -94,7 +94,7 @@ extension DaySelection {
     }
 }
 
-@Model
+@Observable
 final class Habit {
     var name: String
     var desc: String

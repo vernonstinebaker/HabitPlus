@@ -10,7 +10,7 @@
 		13A17D03EF244839B0FD8963 /* HabitFormValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32F34975AFE41669FD9068F /* HabitFormValidationTests.swift */; };
 		21F66B8177694576BAAC3515 /* HabitFormValidationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73492ABAB0A34A938017B46B /* HabitFormValidationUITests.swift */; };
 		2780FB62FA4845D1B1652F70 /* HabitDeleteConfirmationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A7C6E61F544F4BAF9DEEE5 /* HabitDeleteConfirmationUITests.swift */; };
-		3D1C5B382D22B6BD00972544 /* CalendarViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B372D22B6BD00972544 /* CalendarViewModelTests.swift */; };
+		3D1C5B382D22B6BD00972544  = {isa = PBXBuildFile; fileRef = 3D1C5B372D22B6BD00972544 ; };
 		3D1C5B3C2D22B79600972544 /* HabitRowViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B3B2D22B79600972544 /* HabitRowViewModelTests.swift */; };
 		3D1C5B422D22BCD700972544 /* MonthDetailViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B412D22BCD700972544 /* MonthDetailViewModelTests.swift */; };
 		3D1C5B442D22BCE600972544 /* HabitOverviewViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */; };
@@ -19,14 +19,14 @@
 		3D65F77A2D15598200CA48E1 /* HabitPlusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DD499742C3BBBEC00174974 /* HabitPlusApp.swift */; };
 		3D71C9F02D2403C3000D5C4F /* DateUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */; };
 		3D924C292E3F87670053304A /* TestPlan.xctestplan in Resources */ = {isa = PBXBuildFile; fileRef = 3D924C282E3F87670053304A /* TestPlan.xctestplan */; };
-		3D924C2D2E409EA30053304A /* CalendarHabitListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C2C2E409EA30053304A /* CalendarHabitListViewModelTests.swift */; };
+		3D924C2D2E409EA30053304A  = {isa = PBXBuildFile; fileRef = 3D924C2C2E409EA30053304A ; };
 		3D924C2F2E409F6A0053304A /* HabitCompletionUtilsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C2E2E409F6A0053304A /* HabitCompletionUtilsTests.swift */; };
 		3D924C312E40BD660053304A /* HabitFormViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C302E40BD660053304A /* HabitFormViewModelTests.swift */; };
 		3D924C342E40C2180053304A /* HabitFormViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C322E40C2180053304A /* HabitFormViewUITests.swift */; };
 		3D924C352E40C2180053304A /* MonthGridViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C332E40C2180053304A /* MonthGridViewUITests.swift */; };
 		3D924C372E40C26B0053304A /* MonthDetailViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C362E40C26B0053304A /* MonthDetailViewUITests.swift */; };
 		3D924C392E40C2910053304A /* HabitListViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C382E40C2910053304A /* HabitListViewUITests.swift */; };
-		3D924C3B2E40C2A90053304A /* CalendarViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C3A2E40C2A90053304A /* CalendarViewUITests.swift */; };
+		3D924C3B2E40C2A90053304A  = {isa = PBXBuildFile; fileRef = 3D924C3A2E40C2A90053304A ; };
 		3D924C3D2E40C2DD0053304A /* HabitOverviewViewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D924C3C2E40C2DD0053304A /* HabitOverviewViewUITests.swift */; };
 		3DARCHUI01 /* ArchiveUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DARCHUI00 /* ArchiveUITests.swift */; };
 		3DC4D63E2D1FFBE700D423AA /* HabitCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */; };
@@ -62,7 +62,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		3D1C5B372D22B6BD00972544 /* CalendarViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarViewModelTests.swift; sourceTree = "<group>"; };
 		3D1C5B3B2D22B79600972544 /* HabitRowViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitRowViewModelTests.swift; sourceTree = "<group>"; };
 		3D1C5B412D22BCD700972544 /* MonthDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthDetailViewModelTests.swift; sourceTree = "<group>"; };
 		3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitOverviewViewModelTests.swift; sourceTree = "<group>"; };
@@ -70,14 +69,12 @@
 		3D235C6C2D24258D00961FF3 /* ErrorHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorHandlerTests.swift; sourceTree = "<group>"; };
 		3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtilsTests.swift; sourceTree = "<group>"; };
 		3D924C282E3F87670053304A /* TestPlan.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = TestPlan.xctestplan; sourceTree = SOURCE_ROOT; };
-		3D924C2C2E409EA30053304A /* CalendarHabitListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHabitListViewModelTests.swift; sourceTree = "<group>"; };
 		3D924C2E2E409F6A0053304A /* HabitCompletionUtilsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCompletionUtilsTests.swift; sourceTree = "<group>"; };
 		3D924C302E40BD660053304A /* HabitFormViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitFormViewModelTests.swift; sourceTree = "<group>"; };
 		3D924C322E40C2180053304A /* HabitFormViewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitFormViewUITests.swift; sourceTree = "<group>"; };
 		3D924C332E40C2180053304A /* MonthGridViewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthGridViewUITests.swift; sourceTree = "<group>"; };
 		3D924C362E40C26B0053304A /* MonthDetailViewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthDetailViewUITests.swift; sourceTree = "<group>"; };
 		3D924C382E40C2910053304A /* HabitListViewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitListViewUITests.swift; sourceTree = "<group>"; };
-		3D924C3A2E40C2A90053304A /* CalendarViewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarViewUITests.swift; sourceTree = "<group>"; };
 		3D924C3C2E40C2DD0053304A /* HabitOverviewViewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitOverviewViewUITests.swift; sourceTree = "<group>"; };
 		3DARCHUI00 /* ArchiveUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveUITests.swift; sourceTree = "<group>"; };
 		3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCalculatorTests.swift; sourceTree = "<group>"; };
@@ -106,8 +103,6 @@
 		3D1C5B302D22A9D800972544 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				CalendarHabitListViewModel.swift,
-				CalendarViewModel.swift,
 				HabitFormViewModel.swift,
 				HabitOverviewViewModel.swift,
 				HabitRowViewModel.swift,
@@ -136,10 +131,7 @@
 		3D65F7812D15598200CA48E1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				CalendarHabitList.swift,
-				CalendarView.swift,
 				ContentView.swift,
-				CustomCalendarView.swift,
 				ErrorHandler.swift,
 				ErrorSeverity.swift,
 				ExportView.swift,
@@ -247,14 +239,14 @@
 				3D924C282E3F87670053304A /* TestPlan.xctestplan */,
 				3D924C302E40BD660053304A /* HabitFormViewModelTests.swift */,
 				3D924C2E2E409F6A0053304A /* HabitCompletionUtilsTests.swift */,
-				3D924C2C2E409EA30053304A /* CalendarHabitListViewModelTests.swift */,
+				3D924C2C2E409EA30053304A ,
 				3D235C6C2D24258D00961FF3 /* ErrorHandlerTests.swift */,
 				3D71C9EF2D2403C3000D5C4F /* DateUtilsTests.swift */,
 				3D1C5B452D22C1EC00972544 /* MonthGridViewModelTests.swift */,
 				3D1C5B432D22BCE600972544 /* HabitOverviewViewModelTests.swift */,
 				3D1C5B412D22BCD700972544 /* MonthDetailViewModelTests.swift */,
 				3D1C5B3B2D22B79600972544 /* HabitRowViewModelTests.swift */,
-				3D1C5B372D22B6BD00972544 /* CalendarViewModelTests.swift */,
+				3D1C5B372D22B6BD00972544 ,
 				3DD499872C3BBBED00174974 /* HabitPlusTests.swift */,
 				3DC4D63D2D1FFBE700D423AA /* HabitCalculatorTests.swift */,
 				3DD4D07D2D1E7662000A8DD0 /* ColorExtensionTests.swift */,
@@ -271,7 +263,7 @@
 			isa = PBXGroup;
 			children = (
 				3D924C3C2E40C2DD0053304A /* HabitOverviewViewUITests.swift */,
-				3D924C3A2E40C2A90053304A /* CalendarViewUITests.swift */,
+				3D924C3A2E40C2A90053304A ,
 				3D924C382E40C2910053304A /* HabitListViewUITests.swift */,
 				3D924C362E40C26B0053304A /* MonthDetailViewUITests.swift */,
 				3D924C322E40C2180053304A /* HabitFormViewUITests.swift */,
@@ -426,9 +418,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3D924C2D2E409EA30053304A /* CalendarHabitListViewModelTests.swift in Sources */,
+				3D924C2D2E409EA30053304A ,
 				3D1C5B3C2D22B79600972544 /* HabitRowViewModelTests.swift in Sources */,
-				3D1C5B382D22B6BD00972544 /* CalendarViewModelTests.swift in Sources */,
+				3D1C5B382D22B6BD00972544 ,
 				3D1C5B442D22BCE600972544 /* HabitOverviewViewModelTests.swift in Sources */,
 				3D924C2F2E409F6A0053304A /* HabitCompletionUtilsTests.swift in Sources */,
 				3D924C312E40BD660053304A /* HabitFormViewModelTests.swift in Sources */,
@@ -453,7 +445,7 @@
 			files = (
 				3D924C372E40C26B0053304A /* MonthDetailViewUITests.swift in Sources */,
 				3D924C342E40C2180053304A /* HabitFormViewUITests.swift in Sources */,
-				3D924C3B2E40C2A90053304A /* CalendarViewUITests.swift in Sources */,
+				3D924C3B2E40C2A90053304A ,
 				3D924C392E40C2910053304A /* HabitListViewUITests.swift in Sources */,
 				3D924C352E40C2180053304A /* MonthGridViewUITests.swift in Sources */,
 				3D924C3D2E40C2DD0053304A /* HabitOverviewViewUITests.swift in Sources */,

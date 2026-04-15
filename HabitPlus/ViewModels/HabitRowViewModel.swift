@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-@Observable @MainActor
+@Model @MainActor
 class HabitRowViewModel {
     var habit: Habit
     let date: Date

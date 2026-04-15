@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-@Observable @MainActor
+@Model @MainActor
 final class HabitOverviewViewModel {
     var selectedYear: Int
     var habit: Habit

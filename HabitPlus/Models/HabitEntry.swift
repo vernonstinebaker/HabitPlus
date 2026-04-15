@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-@Model
+@Observable
 final class HabitEntry {
     var date: Date
     var note: String?

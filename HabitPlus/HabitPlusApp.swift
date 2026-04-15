@@ -182,7 +182,7 @@ struct HabitPlusApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     init() {
-        let schema = Schema([Habit.self])
+let schema = Schema([Habit.self, HabitEntry.self])
         let isUITesting = ProcessInfo.processInfo.arguments.contains("UITesting")
         let configuration = ModelConfiguration(isStoredInMemoryOnly: isUITesting)
         
@@ -223,7 +223,7 @@ struct HabitPlusApp: App {
 #if DEBUG
 @MainActor
 let previewContainer: ModelContainer = {
-    let schema = Schema([Habit.self])
+    let schema = Schema([Habit.self, HabitEntry.self])
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
     
     do {

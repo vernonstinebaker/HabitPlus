@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-@Observable @MainActor
+@Model @MainActor
 final class MonthGridViewModel {
     let habit: Habit
     let year: Int
