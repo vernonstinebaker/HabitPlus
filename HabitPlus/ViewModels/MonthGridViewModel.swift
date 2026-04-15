@@ -1,13 +1,13 @@
 import SwiftUI
 import SwiftData
 
-@Model @MainActor
+@MainActor
 final class MonthGridViewModel {
-    let habit: Habit
-    let year: Int
-    let month: Int
-    private let errorHandler: ErrorHandler
-    private let dateUtils: DateUtils
+    var habit: Habit
+    var year: Int
+    var month: Int
+    private var errorHandler: ErrorHandler
+    private var dateUtils: DateUtils
     
     init(habit: Habit, year: Int, month: Int, errorHandler: ErrorHandler, dateUtils: DateUtils) {
         self.habit = habit

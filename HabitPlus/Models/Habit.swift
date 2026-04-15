@@ -96,6 +96,7 @@ extension DaySelection {
 
 @Observable
 final class Habit {
+    let id: UUID
     var name: String
     var desc: String
     var color: String
@@ -166,6 +167,7 @@ final class Habit {
         isArchived: Bool = false,
         creationDate: Date = Date()
     ) {
+        self.id = UUID()
         self.name = name
         self.desc = desc
         self.color = color.toHex() ?? "#000000"
