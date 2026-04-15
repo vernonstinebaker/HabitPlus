@@ -3,7 +3,6 @@ import XCTest
 /// Tests for the WeekdayPicker shown inside HabitFormView.
 /// The picker is always visible in the Schedule section — there is no toggle to enable it.
 final class ScheduleDaysUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -28,13 +27,13 @@ final class ScheduleDaysUITests: XCTestCase {
 
     // MARK: - WeekdayPicker Visibility
 
-    func testWeekdayPickerExistsInForm() throws {
+    func testWeekdayPickerExistsInForm() {
         openHabitForm()
         let picker = app.otherElements["weekday_picker"]
         XCTAssertTrue(picker.waitForExistence(timeout: 3), "WeekdayPicker should be visible in the form")
     }
 
-    func testAllSevenDayButtonsExist() throws {
+    func testAllSevenDayButtonsExist() {
         openHabitForm()
         let days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
         for day in days {
@@ -45,14 +44,14 @@ final class ScheduleDaysUITests: XCTestCase {
 
     // MARK: - Day Selection
 
-    func testDefaultSelectionIsAllDays() throws {
+    func testDefaultSelectionIsAllDays() {
         openHabitForm()
         // All days should be selected by default, so the "All Days" reset button should NOT be visible
         let allDaysButton = app.buttons["day_button_all"]
         XCTAssertFalse(allDaysButton.waitForExistence(timeout: 1), "All Days button should be hidden when all days are selected")
     }
 
-    func testDeselectingADayShowsAllDaysButton() throws {
+    func testDeselectingADayShowsAllDaysButton() {
         openHabitForm()
         let mondayButton = app.buttons["day_button_monday"]
         XCTAssertTrue(mondayButton.waitForExistence(timeout: 3))
@@ -62,7 +61,7 @@ final class ScheduleDaysUITests: XCTestCase {
         XCTAssertTrue(allDaysButton.waitForExistence(timeout: 2), "All Days button should appear when not all days are selected")
     }
 
-    func testTappingAllDaysButtonResetsSelection() throws {
+    func testTappingAllDaysButtonResetsSelection() {
         openHabitForm()
 
         // Deselect monday
@@ -79,7 +78,7 @@ final class ScheduleDaysUITests: XCTestCase {
         XCTAssertFalse(allDaysButton.waitForExistence(timeout: 1), "All Days button should hide after resetting to all days")
     }
 
-    func testDeselectAllDaysDisablesSaveButton() throws {
+    func testDeselectAllDaysDisablesSaveButton() {
         openHabitForm()
 
         // Enter a name first
@@ -100,7 +99,7 @@ final class ScheduleDaysUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled, "Save should be disabled when no days selected")
     }
 
-    func testSelectingOneOrMoreDaysEnablesSaveIfNameEntered() throws {
+    func testSelectingOneOrMoreDaysEnablesSaveIfNameEntered() {
         openHabitForm()
 
         // Enter name
@@ -124,7 +123,7 @@ final class ScheduleDaysUITests: XCTestCase {
 
     // MARK: - Create Habit With Specific Days
 
-    func testCreateHabitWithWeekdaysOnly() throws {
+    func testCreateHabitWithWeekdaysOnly() {
         openHabitForm()
 
         let nameField = app.textFields["habit_name_field"]

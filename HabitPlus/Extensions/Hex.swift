@@ -59,7 +59,7 @@ public struct DaySelection: OptionSet, Codable, Hashable {
 
     public init(rawValue: Int) {
         self.rawValue = rawValue
-        self.selectedDays = Self.all.filter { rawValue & $0.rawValue != 0 }
+        selectedDays = Self.all.filter { rawValue & $0.rawValue != 0 }
     }
 
     private let selectedDays: Set<DaySelection>
@@ -71,14 +71,16 @@ extension Array where Element == DaySelection {
     }
 }
 
-extension Date {
-    public var day: Int {
+public extension Date {
+    var day: Int {
         Calendar.current.component(.day, from: self)
     }
-    public var month: Int {
+
+    var month: Int {
         Calendar.current.component(.month, from: self)
     }
-    public var year: Int {
+
+    var year: Int {
         Calendar.current.component(.year, from: self)
     }
 }

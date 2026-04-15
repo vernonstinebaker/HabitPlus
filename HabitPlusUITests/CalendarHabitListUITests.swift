@@ -1,7 +1,6 @@
 import XCTest
 
 final class CalendarHabitListUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -49,13 +48,13 @@ final class CalendarHabitListUITests: XCTestCase {
 
     // MARK: - Calendar Habit List Display Tests
 
-    func testCalendarTabLoads() throws {
+    func testCalendarTabLoads() {
         navigateToCalendarTab()
         let navTitle = app.navigationBars["Calendar"]
         XCTAssertTrue(navTitle.waitForExistence(timeout: 3), "Calendar navigation bar should appear")
     }
 
-    func testCalendarHabitListShowsHabitsForToday() throws {
+    func testCalendarHabitListShowsHabitsForToday() {
         createTestHabit(name: "Calendar List Habit")
         navigateToCalendarTab()
         selectToday()
@@ -64,7 +63,7 @@ final class CalendarHabitListUITests: XCTestCase {
         XCTAssertTrue(habitCell.waitForExistence(timeout: 3), "Created habit should appear in calendar habit list")
     }
 
-    func testCalendarHabitCompletionToggle() throws {
+    func testCalendarHabitCompletionToggle() {
         createTestHabit(name: "Toggle Completion Habit")
         navigateToCalendarTab()
         selectToday()
@@ -79,7 +78,7 @@ final class CalendarHabitListUITests: XCTestCase {
 
     // MARK: - Navigation Tests
 
-    func testTappingHabitNavigatesToOverview() throws {
+    func testTappingHabitNavigatesToOverview() {
         createTestHabit(name: "Cal Nav Habit")
         navigateToCalendarTab()
         selectToday()
@@ -94,7 +93,7 @@ final class CalendarHabitListUITests: XCTestCase {
 
     // MARK: - Long Press To Create Habit
 
-    func testLongPressOnCalendarDateOpensForm() throws {
+    func testLongPressOnCalendarDateOpensForm() {
         navigateToCalendarTab()
 
         let calendar = Calendar.current

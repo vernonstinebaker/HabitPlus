@@ -2,9 +2,9 @@ import SwiftUI
 
 struct MonthDetailView: View {
     @State private var viewModel: MonthDetailViewModel
-    
+
     private let weekdaySymbols = Calendar.current.shortWeekdaySymbols
-    
+
     init(habit: Habit, year: Int, month: Int) {
         _viewModel = State(
             wrappedValue: MonthDetailViewModel(
@@ -16,7 +16,7 @@ struct MonthDetailView: View {
             )
         )
     }
-    
+
     var body: some View {
         ZStack {
             AppBackgroundGradient()
@@ -29,25 +29,25 @@ struct MonthDetailView: View {
                         Button(action: { viewModel.navigateMonth(forward: false) }) {
                             Image(systemName: "chevron.left")
                         }
-                        
+
                         Spacer()
-                        
+
                         Text(viewModel.monthYearString)
                             .font(.title2)
                             .fontWeight(.bold)
-                        
+
                         Spacer()
-                        
+
                         Button(action: { viewModel.navigateMonth(forward: true) }) {
                             Image(systemName: "chevron.right")
                         }
                     }
                     .padding(.horizontal)
-                    
+
                     // Monthly stats using HabitCalculator
                     let completedDays = viewModel.getCompletedDays()
                     let completedCount = completedDays.count
-                    
+
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 2), spacing: 16) {
                         VStack(spacing: 4) {
                             Text("\(completedCount)")
@@ -57,7 +57,7 @@ struct MonthDetailView: View {
                             Text("Days Completed")
                                 .font(.caption)
                         }
-                        
+
                         VStack(spacing: 4) {
                             Text("\(String(format: "%.0f%%", Double(completedCount) / Double(viewModel.daysInMonth) * 100))")
                                 .font(.title)
@@ -66,7 +66,7 @@ struct MonthDetailView: View {
                             Text("Success Rate")
                                 .font(.caption)
                         }
-                        
+
                         VStack(spacing: 4) {
                             Text("\(viewModel.currentStreak)")
                                 .font(.title)
@@ -75,7 +75,7 @@ struct MonthDetailView: View {
                             Text("Current Streak")
                                 .font(.caption)
                         }
-                        
+
                         VStack(spacing: 4) {
                             Text("\(viewModel.maxStreak)")
                                 .font(.title)
@@ -87,7 +87,7 @@ struct MonthDetailView: View {
                     }
                     .padding()
                     .glassCard()
-                    
+
                     // Calendar grid
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {
                         ForEach(weekdaySymbols, id: \.self) { symbol in
@@ -95,9 +95,9 @@ struct MonthDetailView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        
-                        ForEach(0..<6) { week in
-                            ForEach(0..<7, id: \.self) { weekday in
+
+                        ForEach(0 ..< 6) { week in
+                            ForEach(0 ..< 7, id: \.self) { weekday in
                                 if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
                                 } else {
@@ -106,7 +106,7 @@ struct MonthDetailView: View {
                             }
                         }
                     }
-                    
+
                     Spacer()
                 }
                 .padding()
@@ -114,14 +114,14 @@ struct MonthDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
     }
-    
+
     private func dayView(for day: Int) -> some View {
         let date = viewModel.dateUtils.dateFromComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth, day: day)!
         let completionPercentage = HabitCalculator.getCompletionPercentage(for: viewModel.habit, date: date)
         let completedCount = viewModel.habit.completion.filter { entry in
             viewModel.dateUtils.isDate(entry.date, inSameDayAs: date)
         }.count
-        
+
         return Button(action: {
             viewModel.toggleCompletion(for: day)
         }) {
@@ -130,7 +130,7 @@ struct MonthDetailView: View {
                 Text("\(day)")
                     .font(.system(size: 10))
                     .foregroundStyle(completionPercentage > 0 ? .white.opacity(0.8) : .secondary)
-                
+
                 if case let .multipleTimesPerDay(target) = viewModel.habit.type {
                     // Show completion count for multiple times per day habits
                     Text("\(completedCount)/\(target)")
@@ -145,7 +145,7 @@ struct MonthDetailView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
                             .strokeBorder(Color(hex: viewModel.habit.color),
-                                        lineWidth: completionPercentage == 0 ? 0.5 : 0)
+                                          lineWidth: completionPercentage == 0 ? 0.5 : 0)
                     )
             )
             .aspectRatio(1, contentMode: .fit)

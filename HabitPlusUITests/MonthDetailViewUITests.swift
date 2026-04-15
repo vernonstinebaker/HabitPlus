@@ -1,4 +1,3 @@
 import XCTest
 
-final class MonthDetailViewUITests: XCTestCase {
-}
+final class MonthDetailViewUITests: XCTestCase {}

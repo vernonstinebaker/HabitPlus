@@ -29,7 +29,7 @@ final class HabitFormValidationUITests: XCTestCase {
     /// does not render as UITableView or UIScrollView in the element tree.
     private func scrollFormUp() {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-        let end   = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         start.press(forDuration: 0.01, thenDragTo: end)
         Thread.sleep(forTimeInterval: 0.3)
     }
@@ -66,7 +66,7 @@ final class HabitFormValidationUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled, "Save button should be disabled when no days selected")
     }
 
-    func testValidationErrorShownWhenNoDaysSelected() throws {
+    func testValidationErrorShownWhenNoDaysSelected() {
         openForm()
 
         // Enter name but don't touch days — all remain selected
@@ -86,7 +86,7 @@ final class HabitFormValidationUITests: XCTestCase {
         XCTAssertTrue(app.buttons["day_button_sunday"].exists, "Day buttons should still be visible")
     }
 
-    func testSaveEnabledWhenDaysSelected() throws {
+    func testSaveEnabledWhenDaysSelected() {
         openForm()
 
         let nameField = app.textFields["habit_name_field"]
@@ -99,7 +99,7 @@ final class HabitFormValidationUITests: XCTestCase {
         XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled when days are selected")
     }
 
-    func testCannotCreateHabitWithEmptyName() throws {
+    func testCannotCreateHabitWithEmptyName() {
         openForm()
 
         // Don't enter a name; days are all selected by default
@@ -108,7 +108,7 @@ final class HabitFormValidationUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled, "Save button should be disabled with empty name")
     }
 
-    func testCompleteFormValidationFlow() throws {
+    func testCompleteFormValidationFlow() {
         openForm()
 
         let saveButton = app.buttons["save_habit_button"]

@@ -1,7 +1,6 @@
 import XCTest
 
 final class ContentViewUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -18,7 +17,7 @@ final class ContentViewUITests: XCTestCase {
 
     // MARK: - Tab Bar Tests
 
-    func testTabBarHasTwoTabs() throws {
+    func testTabBarHasTwoTabs() {
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 3), "Tab bar should exist")
 
@@ -29,13 +28,13 @@ final class ContentViewUITests: XCTestCase {
         XCTAssertTrue(calendarTab.exists, "Calendar tab should exist")
     }
 
-    func testHabitsTabIsSelectedOnLaunch() throws {
+    func testHabitsTabIsSelectedOnLaunch() {
         let habitsTab = app.tabBars.buttons["Habits"]
         XCTAssertTrue(habitsTab.waitForExistence(timeout: 3))
         XCTAssertTrue(habitsTab.isSelected, "Habits tab should be selected on launch")
     }
 
-    func testNavigateToCalendarTab() throws {
+    func testNavigateToCalendarTab() {
         let calendarTab = app.tabBars.buttons["Calendar"]
         XCTAssertTrue(calendarTab.waitForExistence(timeout: 3))
         calendarTab.tap()
@@ -45,7 +44,7 @@ final class ContentViewUITests: XCTestCase {
         XCTAssertTrue(navTitle.waitForExistence(timeout: 3), "Calendar navigation title should appear")
     }
 
-    func testNavigateBackToHabitsTab() throws {
+    func testNavigateBackToHabitsTab() {
         // Go to calendar
         let calendarTab = app.tabBars.buttons["Calendar"]
         XCTAssertTrue(calendarTab.waitForExistence(timeout: 3))
@@ -61,17 +60,17 @@ final class ContentViewUITests: XCTestCase {
 
     // MARK: - Toolbar Tests
 
-    func testAddHabitButtonExists() throws {
+    func testAddHabitButtonExists() {
         let addButton = app.buttons["add_habit_button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 3), "Add habit button should exist on launch")
     }
 
-    func testExportButtonExists() throws {
+    func testExportButtonExists() {
         let exportButton = app.buttons["export_button"]
         XCTAssertTrue(exportButton.waitForExistence(timeout: 3), "Export button should exist on habits tab")
     }
 
-    func testAddHabitButtonOpensForm() throws {
+    func testAddHabitButtonOpensForm() {
         let addButton = app.buttons["add_habit_button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 3))
         addButton.tap()
@@ -80,7 +79,7 @@ final class ContentViewUITests: XCTestCase {
         XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Habit form should open with name field")
     }
 
-    func testExportButtonOpensExportView() throws {
+    func testExportButtonOpensExportView() {
         let exportButton = app.buttons["export_button"]
         XCTAssertTrue(exportButton.waitForExistence(timeout: 3))
         exportButton.tap()
@@ -91,13 +90,13 @@ final class ContentViewUITests: XCTestCase {
 
     // MARK: - Orientation Tests
 
-    func testPortraitLayout() throws {
+    func testPortraitLayout() {
         XCUIDevice.shared.orientation = .portrait
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 3), "Tab bar should be visible in portrait")
     }
 
-    func testLandscapeLayout() throws {
+    func testLandscapeLayout() {
         XCUIDevice.shared.orientation = .landscapeLeft
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 3), "Tab bar should be visible in landscape")
@@ -106,14 +105,14 @@ final class ContentViewUITests: XCTestCase {
 
     // MARK: - Performance Tests
 
-    func testContentViewLoadPerformance() throws {
+    func testContentViewLoadPerformance() {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             app.terminate()
             app.launch()
         }
     }
 
-    func testTabSwitchingPerformance() throws {
+    func testTabSwitchingPerformance() {
         measure {
             let habitsTab = app.tabBars.buttons["Habits"]
             let calendarTab = app.tabBars.buttons["Calendar"]

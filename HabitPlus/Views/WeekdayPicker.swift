@@ -3,7 +3,7 @@ import SwiftUI
 struct WeekdayPicker: View {
     @Binding var selectedDays: DaySelection
     @State private var hoveredDay: DaySelection = []
-    
+
     private let days: [(DaySelection, String, String)] = [
         (.sunday, "S", "Sunday"),
         (.monday, "M", "Monday"),
@@ -11,9 +11,9 @@ struct WeekdayPicker: View {
         (.wednesday, "W", "Wednesday"),
         (.thursday, "T", "Thursday"),
         (.friday, "F", "Friday"),
-        (.saturday, "S", "Saturday")
+        (.saturday, "S", "Saturday"),
     ]
-    
+
     var body: some View {
         VStack(alignment: .center, spacing: 12) {
             HStack(spacing: 8) {
@@ -37,7 +37,7 @@ struct WeekdayPicker: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .center)
-            
+
             if selectedDays != .all {
                 HStack {
                     Spacer()
@@ -46,7 +46,7 @@ struct WeekdayPicker: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
-                
+
                 Button("All Days") {
                     selectedDays = .all
                 }
@@ -69,7 +69,7 @@ struct DayButton: View {
     let isSelected: Bool
     let isHovered: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(label)
@@ -90,7 +90,7 @@ struct DayButton: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier(identifier.isEmpty ? "day_button_\(fullName.lowercased())" : identifier)
     }
-    
+
     private var backgroundColor: Color {
         if isSelected {
             return Color.accentColor
@@ -100,17 +100,18 @@ struct DayButton: View {
             return Color.secondary.opacity(0.1)
         }
     }
-    
+
     private var foregroundColor: Color {
         isSelected ? .white : .primary
     }
 }
 
 // MARK: - Preview
+
 #Preview {
     struct PreviewWrapper: View {
         @State var selectedDays: DaySelection = .weekdays
-        
+
         var body: some View {
             Form {
                 Section("Schedule") {
@@ -120,6 +121,6 @@ struct DayButton: View {
             .padding()
         }
     }
-    
+
     return PreviewWrapper()
 }

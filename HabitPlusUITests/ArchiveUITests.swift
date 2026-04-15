@@ -18,12 +18,12 @@ final class ArchiveUITests: XCTestCase {
 
     // MARK: - Archive Toggle Tests
 
-    func testArchivedViewToggleExists() throws {
+    func testArchivedViewToggleExists() {
         let archiveToggle = app.buttons["toggle_archived_view"]
         XCTAssertTrue(archiveToggle.waitForExistence(timeout: 3), "Archive view toggle should be visible")
     }
 
-    func testArchiveViewShowsArchivedHabits() throws {
+    func testArchiveViewShowsArchivedHabits() {
         let archiveToggle = app.buttons["toggle_archived_view"]
         XCTAssertTrue(archiveToggle.waitForExistence(timeout: 3))
         archiveToggle.tap()
@@ -32,7 +32,7 @@ final class ArchiveUITests: XCTestCase {
         XCTAssertTrue(archivedTitle.waitForExistence(timeout: 3), "Should show Archived view")
     }
 
-    func testCanToggleBackToActiveHabits() throws {
+    func testCanToggleBackToActiveHabits() {
         let archiveToggle = app.buttons["toggle_archived_view"]
         XCTAssertTrue(archiveToggle.waitForExistence(timeout: 3))
         archiveToggle.tap()
@@ -46,7 +46,7 @@ final class ArchiveUITests: XCTestCase {
         XCTAssertTrue(habitsTitle.waitForExistence(timeout: 3), "Should return to Habits view")
     }
 
-    func testHabitFormShowsArchiveToggle() throws {
+    func testHabitFormShowsArchiveToggle() {
         createTestHabit(name: "Archive Edit Habit")
 
         let formattedName = "Archive_Edit_Habit"
@@ -67,7 +67,7 @@ final class ArchiveUITests: XCTestCase {
         if !archiveToggle.waitForExistence(timeout: 2) {
             // Coordinate-drag: works on iOS 26 where Form is not a UIScrollView
             let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let end   = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
             start.press(forDuration: 0.01, thenDragTo: end)
             Thread.sleep(forTimeInterval: 0.3)
         }
@@ -84,7 +84,7 @@ final class ArchiveUITests: XCTestCase {
         let nameField = app.textFields["habit_name_field"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Name field should appear")
         nameField.tap()
-        nameField.typeText(name)   // No trailing \n — that would embed into the name
+        nameField.typeText(name) // No trailing \n — that would embed into the name
 
         let saveButton = app.buttons["save_habit_button"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")

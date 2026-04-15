@@ -1,13 +1,13 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct HabitOverviewView: View {
     @State private var viewModel: HabitOverviewViewModel
-    
+
     init(habit: Habit) {
         _viewModel = State(wrappedValue: DependencyContainer.shared.makeHabitOverviewViewModel(habit: habit))
     }
-    
+
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
@@ -16,12 +16,12 @@ struct HabitOverviewView: View {
                         Image(systemName: "chevron.left")
                     }
                     .accessibilityIdentifier("previous_year_button")
-                    
+
                     Text(String(viewModel.selectedYear))
                         .font(.title2)
                         .fontWeight(.bold)
                         .accessibilityIdentifier("year_label")
-                    
+
                     Button(action: { viewModel.navigateYear(forward: true) }) {
                         Image(systemName: "chevron.right")
                     }
@@ -29,15 +29,15 @@ struct HabitOverviewView: View {
                     .accessibilityIdentifier("next_year_button")
                 }
                 .padding(.top, 8)
-                
+
                 VStack(spacing: 4) {
-                    ForEach(0..<4) { quarterIndex in
+                    ForEach(0 ..< 4) { quarterIndex in
                         HStack(spacing: 6) {
-                            ForEach(1...3, id: \.self) { monthOffset in
+                            ForEach(1 ... 3, id: \.self) { monthOffset in
                                 let month = quarterIndex * 3 + monthOffset
                                 MonthGridView(habit: viewModel.habit,
-                                             year: viewModel.selectedYear,
-                                             month: month)
+                                              year: viewModel.selectedYear,
+                                              month: month)
                                     .frame(height: 130)
                                     .id("\(viewModel.selectedYear)_\(month)_\(viewModel.habit.id)")
                             }
@@ -47,7 +47,7 @@ struct HabitOverviewView: View {
                 }
                 .padding(.horizontal, 4)
                 .animation(.easeInOut, value: viewModel.selectedYear)
-                
+
                 VStack(spacing: 12) {
                     let streakInfo = viewModel.getStreakInfo()
                     HStack(spacing: 40) {
@@ -58,7 +58,7 @@ struct HabitOverviewView: View {
                             Text("Current Streak")
                                 .font(.caption)
                         }
-                        
+
                         VStack(spacing: 4) {
                             Text("\(streakInfo.longestStreak)")
                                 .font(.title)
@@ -82,4 +82,3 @@ struct HabitOverviewView: View {
         .navigationTitle(viewModel.habit.name)
     }
 }
-

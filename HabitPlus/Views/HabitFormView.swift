@@ -1,11 +1,11 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct HabitFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Query private var habits: [Habit]
-    
+
     @State private var name: String = ""
     @State private var desc: String = ""
     @State private var selectedColor: Color = .blue
@@ -18,14 +18,14 @@ struct HabitFormView: View {
     @State private var isArchived: Bool = false
     @State private var showingValidationError: Bool = false
     @State private var validationMessage: String = ""
-    
+
     let habit: Habit?
     let startDate: Date?
-    
+
     init(habit: Habit? = nil, startDate: Date? = nil) {
         self.habit = habit
         self.startDate = startDate
-        
+
         if let habit = habit {
             _name = State(initialValue: habit.name)
             _desc = State(initialValue: habit.desc)
@@ -35,7 +35,7 @@ struct HabitFormView: View {
             case .oncePerDay:
                 _isMultiplePerDay = State(initialValue: false)
                 _targetCount = State(initialValue: 3)
-            case .multipleTimesPerDay(let count):
+            case let .multipleTimesPerDay(count):
                 _isMultiplePerDay = State(initialValue: true)
                 _targetCount = State(initialValue: count)
             }
@@ -47,15 +47,14 @@ struct HabitFormView: View {
             }
         }
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
-
                 Section("Habit Details") {
                     TextField("Name", text: $name)
                         .accessibilityIdentifier("habit_name_field")
-                    
+
                     // Inline error for duplicate name
                     if hasDuplicateName {
                         HStack {
@@ -68,16 +67,16 @@ struct HabitFormView: View {
                         }
                         .padding(.top, 4)
                     }
-                    
+
                     TextField("Description", text: $desc)
-                    
+
                     ColorPicker("Color", selection: $selectedColor)
                 }
                 .listRowBackground(Color.white.opacity(0.45))
-                
+
                 Section("Schedule") {
                     WeekdayPicker(selectedDays: $selectedDays)
-                    
+
                     // Validation error for no days selected
                     if showingValidationError && selectedDays == .none {
                         HStack {
@@ -90,19 +89,19 @@ struct HabitFormView: View {
                         }
                         .padding(.top, 4)
                     }
-                    
+
                     Toggle("Multiple times per day", isOn: $isMultiplePerDay)
-                    
+
                     if isMultiplePerDay {
-                        Stepper("Target: \(targetCount) times", value: $targetCount, in: 2...10)
+                        Stepper("Target: \(targetCount) times", value: $targetCount, in: 2 ... 10)
                     }
                 }
                 .listRowBackground(Color.white.opacity(0.45))
-                
+
                 Section("Reminder") {
                     Toggle("Enable daily reminder", isOn: $hasReminder)
                         .accessibilityIdentifier("reminder_toggle")
-                    
+
                     if hasReminder {
                         DatePicker(
                             "Reminder time",
@@ -113,10 +112,10 @@ struct HabitFormView: View {
                     }
                 }
                 .listRowBackground(Color.white.opacity(0.45))
-                
+
                 Section("Options") {
                     Toggle("Allow notes", isOn: $allowsNote)
-                    
+
                     if habit != nil {
                         Toggle("Archive habit", isOn: $isArchived)
                             .accessibilityIdentifier("archive_habit_toggle")
@@ -133,7 +132,7 @@ struct HabitFormView: View {
                         dismiss()
                     }
                 }
-                
+
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         saveHabit()
@@ -149,28 +148,28 @@ struct HabitFormView: View {
             }
         }
     }
-    
+
     // MARK: - Validation
-    
+
     private var isValidHabit: Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmedName.isEmpty 
+        return !trimmedName.isEmpty
             && selectedDays != .none
             && !hasDuplicateName
     }
-    
+
     private var hasDuplicateName: Bool {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return false }
-        
+
         return habits.contains { existingHabit in
-            existingHabit.name.lowercased() == trimmedName.lowercased() 
+            existingHabit.name.lowercased() == trimmedName.lowercased()
                 && existingHabit !== habit
         }
     }
-    
+
     // MARK: - Save
-    
+
     private func saveHabit() {
         // Validate form
         guard isValidHabit else {
@@ -184,11 +183,11 @@ struct HabitFormView: View {
             showingValidationError = true
             return
         }
-        
+
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedDesc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalReminderTime: Date? = hasReminder ? reminderTime : nil
-        
+
         if let habit = habit {
             // Update existing habit
             habit.name = trimmedName
@@ -199,10 +198,10 @@ struct HabitFormView: View {
             habit.allowsNote = allowsNote
             habit.reminderTime = finalReminderTime
             habit.isArchived = isArchived
-            
+
             // Schedule/cancel notifications
             Task {
-                if hasReminder && !isArchived {
+                if hasReminder, !isArchived {
                     await NotificationManager.shared.scheduleNotification(for: habit)
                 } else {
                     await NotificationManager.shared.removeNotifications(for: habit)
@@ -224,15 +223,15 @@ struct HabitFormView: View {
                 creationDate: creationDate
             )
             modelContext.insert(newHabit)
-            
+
             // Schedule notification if enabled
-            if hasReminder && !isArchived {
+            if hasReminder, !isArchived {
                 Task {
                     await NotificationManager.shared.scheduleNotification(for: newHabit)
                 }
             }
         }
-        
+
         dismiss()
     }
 }

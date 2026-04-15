@@ -1,7 +1,6 @@
 import XCTest
 
 final class CustomCalendarViewUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -26,13 +25,13 @@ final class CustomCalendarViewUITests: XCTestCase {
 
     // MARK: - Calendar Rendering
 
-    func testMonthYearLabelExists() throws {
+    func testMonthYearLabelExists() {
         navigateToCalendarTab()
         let label = app.staticTexts["month_year_label"]
         XCTAssertTrue(label.waitForExistence(timeout: 3), "Month/year label should exist")
     }
 
-    func testMonthYearLabelShowsCurrentMonth() throws {
+    func testMonthYearLabelShowsCurrentMonth() {
         navigateToCalendarTab()
         let label = app.staticTexts["month_year_label"]
         XCTAssertTrue(label.waitForExistence(timeout: 3))
@@ -42,7 +41,7 @@ final class CustomCalendarViewUITests: XCTestCase {
         XCTAssertEqual(label.label, formatter.string(from: Date()), "Should show current month/year")
     }
 
-    func testPreviousAndNextMonthButtonsExist() throws {
+    func testPreviousAndNextMonthButtonsExist() {
         navigateToCalendarTab()
         XCTAssertTrue(app.buttons["previous_month_button"].waitForExistence(timeout: 3), "Previous month button should exist")
         XCTAssertTrue(app.buttons["next_month_button"].waitForExistence(timeout: 3), "Next month button should exist")
@@ -50,7 +49,7 @@ final class CustomCalendarViewUITests: XCTestCase {
 
     // MARK: - Month Navigation
 
-    func testNavigateToPreviousMonth() throws {
+    func testNavigateToPreviousMonth() {
         navigateToCalendarTab()
         let label = app.staticTexts["month_year_label"]
         XCTAssertTrue(label.waitForExistence(timeout: 3))
@@ -61,14 +60,14 @@ final class CustomCalendarViewUITests: XCTestCase {
         XCTAssertNotEqual(label.label, initialMonth, "Month should change after tapping previous")
     }
 
-    func testNavigateAcrossYearBoundary() throws {
+    func testNavigateAcrossYearBoundary() {
         navigateToCalendarTab()
         let label = app.staticTexts["month_year_label"]
         XCTAssertTrue(label.waitForExistence(timeout: 3))
 
         // Navigate back until we reach January
         var attempts = 0
-        while !label.label.contains("January") && attempts < 15 {
+        while !label.label.contains("January"), attempts < 15 {
             app.buttons["previous_month_button"].tap()
             attempts += 1
         }
@@ -78,7 +77,7 @@ final class CustomCalendarViewUITests: XCTestCase {
 
     // MARK: - Day Cell Interaction
 
-    func testTodayDayCellExists() throws {
+    func testTodayDayCellExists() {
         navigateToCalendarTab()
 
         let calendar = Calendar.current
@@ -94,7 +93,7 @@ final class CustomCalendarViewUITests: XCTestCase {
 
     // MARK: - Long Press Creates Habit
 
-    func testLongPressDayCellOpensHabitForm() throws {
+    func testLongPressDayCellOpensHabitForm() {
         navigateToCalendarTab()
 
         let calendar = Calendar.current

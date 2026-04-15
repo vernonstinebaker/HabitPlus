@@ -1,7 +1,6 @@
 import XCTest
 
 final class NotificationUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -23,14 +22,14 @@ final class NotificationUITests: XCTestCase {
     /// as app.tables or app.scrollViews, so we use a coordinate drag instead.
     private func scrollFormUp() {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-        let end   = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         start.press(forDuration: 0.01, thenDragTo: end)
         Thread.sleep(forTimeInterval: 0.3)
     }
 
     // MARK: - Reminder Toggle Tests
 
-    func testReminderToggleExistsInForm() throws {
+    func testReminderToggleExistsInForm() {
         app.buttons["add_habit_button"].tap()
         // Try without scrolling first; scroll if needed
         let toggle = app.switches["reminder_toggle"]
@@ -38,7 +37,7 @@ final class NotificationUITests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: 3), "Reminder toggle should exist in habit form")
     }
 
-    func testReminderToggleOffByDefault() throws {
+    func testReminderToggleOffByDefault() {
         app.buttons["add_habit_button"].tap()
         let toggle = app.switches["reminder_toggle"]
         if !toggle.waitForExistence(timeout: 2) { scrollFormUp() }
@@ -63,7 +62,7 @@ final class NotificationUITests: XCTestCase {
         XCTAssertTrue(found, "Time picker row should appear after enabling reminder")
     }
 
-    func testDisablingReminderHidesTimePicker() throws {
+    func testDisablingReminderHidesTimePicker() {
         app.buttons["add_habit_button"].tap()
 
         let toggle = app.switches["reminder_toggle"]
@@ -82,7 +81,7 @@ final class NotificationUITests: XCTestCase {
         XCTAssertFalse(datePicker.waitForExistence(timeout: 1), "Date picker should disappear after disabling reminder")
     }
 
-    func testHabitCanBeSavedWithReminderEnabled() throws {
+    func testHabitCanBeSavedWithReminderEnabled() {
         app.buttons["add_habit_button"].tap()
 
         let nameField = app.textFields["habit_name_field"]

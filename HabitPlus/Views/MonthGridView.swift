@@ -6,7 +6,7 @@ struct MonthGridView: View {
     private let cellSize: CGFloat = 14
     private let cellSpacing: CGFloat = 1
     private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
-    
+
     init(habit: Habit, year: Int, month: Int) {
         _viewModel = State(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(
             habit: habit,
@@ -14,7 +14,7 @@ struct MonthGridView: View {
             month: month
         ))
     }
-    
+
     var body: some View {
         NavigationLink(destination: MonthDetailView(habit: viewModel.habit, year: viewModel.year, month: viewModel.month)) {
             VStack(spacing: 1) {
@@ -22,7 +22,7 @@ struct MonthGridView: View {
                     .font(.caption)
                     .fontWeight(.medium)
                     .padding(.bottom, 1)
-                
+
                 HStack(spacing: cellSpacing) {
                     ForEach(weekdaySymbols, id: \.self) { symbol in
                         Text(symbol)
@@ -30,11 +30,11 @@ struct MonthGridView: View {
                             .frame(width: cellSize)
                     }
                 }
-                
+
                 VStack(spacing: cellSpacing) {
-                    ForEach(0..<6) { week in
+                    ForEach(0 ..< 6) { week in
                         HStack(spacing: cellSpacing) {
-                            ForEach(0..<7, id: \.self) { weekday in
+                            ForEach(0 ..< 7, id: \.self) { weekday in
                                 if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
                                         .accessibility(identifier: "day_cell_\(viewModel.month)_\(day)_\(viewModel.year)")
@@ -56,17 +56,17 @@ struct MonthGridView: View {
         .buttonStyle(.plain)
         .background(Color.clear)
     }
-    
+
     private func dayView(for day: Int) -> some View {
         let completionPercentage = viewModel.completionPercentage(for: day)
-        
+
         return RoundedRectangle(cornerRadius: 2)
             .fill(Color(hex: viewModel.habit.color).opacity(completionPercentage))
             .frame(width: cellSize - 2, height: cellSize - 2)
             .overlay(
                 RoundedRectangle(cornerRadius: 2)
                     .strokeBorder(Color(hex: viewModel.habit.color),
-                                lineWidth: completionPercentage == 0 ? 0.5 : 0)
+                                  lineWidth: completionPercentage == 0 ? 0.5 : 0)
             )
             .overlay(
                 Text("\(day)")

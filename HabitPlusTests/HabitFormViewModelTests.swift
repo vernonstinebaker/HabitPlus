@@ -1,7 +1,7 @@
-import XCTest
-import SwiftUI
-import SwiftData
 @testable import HabitPlus
+import SwiftData
+import SwiftUI
+import XCTest
 
 @MainActor
 final class HabitFormViewModelTests: XCTestCase {
@@ -25,7 +25,7 @@ final class HabitFormViewModelTests: XCTestCase {
     func testInitialization_ForNewHabit() {
         let startDate = Date()
         let viewModel = HabitFormViewModel(startDate: startDate)
-        
+
         XCTAssertFalse(viewModel.isEditing)
         XCTAssertTrue(viewModel.name.isEmpty)
         XCTAssertFalse(viewModel.isValid)
@@ -34,7 +34,7 @@ final class HabitFormViewModelTests: XCTestCase {
     func testInitialization_ForEditingHabit() {
         let habit = createTestHabit(name: "Existing Habit", type: .multipleTimesPerDay(count: 5))
         let viewModel = HabitFormViewModel(habit: habit)
-        
+
         XCTAssertTrue(viewModel.isEditing)
         XCTAssertEqual(viewModel.name, "Existing Habit")
         XCTAssertTrue(viewModel.isMultiplePerDay)
@@ -64,17 +64,17 @@ final class HabitFormViewModelTests: XCTestCase {
         viewModel.desc = "New Desc"
         viewModel.isMultiplePerDay = true
         viewModel.targetCount = 3
-        
+
         viewModel.save(modelContext: modelContext)
-        
+
         let fetchDescriptor = FetchDescriptor<Habit>()
         let habits = try? modelContext.fetch(fetchDescriptor)
-        
+
         XCTAssertEqual(habits?.count, 1)
         let savedHabit = habits?.first
         XCTAssertEqual(savedHabit?.name, "New Habit")
         XCTAssertEqual(savedHabit?.desc, "New Desc")
-        
+
         if case let .multipleTimesPerDay(count) = savedHabit?.type {
             XCTAssertEqual(count, 3)
         } else {
@@ -85,33 +85,33 @@ final class HabitFormViewModelTests: XCTestCase {
     func testSave_UpdatesExistingHabit() {
         let habit = createTestHabit(name: "Old Name")
         let viewModel = HabitFormViewModel(habit: habit)
-        
+
         viewModel.name = "Updated Name"
         viewModel.isMultiplePerDay = false
-        
+
         viewModel.save(modelContext: modelContext)
-        
+
         XCTAssertEqual(habit.name, "Updated Name")
         XCTAssertEqual(habit.type, .oncePerDay)
     }
-    
-    func testSave_WithSpecificStartDate() {
-        let specificDate = Calendar.current.date(byAdding: .day, value: -10, to: Date())!
+
+    func testSave_WithSpecificStartDate() throws {
+        let specificDate = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -10, to: Date()))
         let viewModel = HabitFormViewModel(startDate: specificDate)
         viewModel.name = "Dated Habit"
-        
+
         viewModel.save(modelContext: modelContext)
-        
+
         let fetchDescriptor = FetchDescriptor<Habit>()
         let habits = try? modelContext.fetch(fetchDescriptor)
         let savedHabit = habits?.first
-        
+
         XCTAssertNotNil(savedHabit)
-        XCTAssertTrue(Calendar.current.isDate(savedHabit!.creationDate, inSameDayAs: specificDate))
+        XCTAssertTrue(try Calendar.current.isDate(XCTUnwrap(savedHabit?.creationDate), inSameDayAs: specificDate))
     }
 
     // MARK: - Helper
-    
+
     private func createTestHabit(
         name: String = "Test Habit",
         type: HabitType = .oncePerDay

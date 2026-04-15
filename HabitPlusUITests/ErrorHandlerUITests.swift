@@ -4,7 +4,6 @@ import XCTest
 /// Note: The app prevents saving invalid data by disabling the Save button,
 /// so most error conditions are surfaced via inline UI, not alert dialogs.
 final class ErrorHandlerUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -21,14 +20,14 @@ final class ErrorHandlerUITests: XCTestCase {
 
     // MARK: - Inline Validation UI
 
-    func testSaveButtonIsDisabledWithNoName() throws {
+    func testSaveButtonIsDisabledWithNoName() {
         app.buttons["add_habit_button"].tap()
         let saveButton = app.buttons["save_habit_button"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 3))
         XCTAssertFalse(saveButton.isEnabled, "Save should be disabled when name is empty")
     }
 
-    func testSaveButtonIsDisabledWithNoDaysSelected() throws {
+    func testSaveButtonIsDisabledWithNoDaysSelected() {
         app.buttons["add_habit_button"].tap()
 
         let nameField = app.textFields["habit_name_field"]
@@ -48,8 +47,8 @@ final class ErrorHandlerUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled, "Save should be disabled when no days are selected")
     }
 
-    func testDuplicateNameShowsInlineError() throws {
-        // Create first habit
+    func testDuplicateNameShowsInlineError() {
+        /// Create first habit
         func createHabit(_ name: String) {
             let addBtn = app.buttons["add_habit_button"]
             XCTAssertTrue(addBtn.waitForExistence(timeout: 3))
@@ -77,7 +76,7 @@ final class ErrorHandlerUITests: XCTestCase {
         XCTAssertFalse(saveButton.isEnabled, "Save should be disabled for duplicate name")
     }
 
-    func testFormCancelDismissesSheet() throws {
+    func testFormCancelDismissesSheet() {
         app.buttons["add_habit_button"].tap()
         let nameField = app.textFields["habit_name_field"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 3))

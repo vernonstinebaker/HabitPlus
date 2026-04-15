@@ -1,7 +1,6 @@
 import XCTest
 
 final class HabitRowViewUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -70,7 +69,7 @@ final class HabitRowViewUITests: XCTestCase {
             multipleToggle.tap()
             // Increment stepper to reach target (starts at 2, tap (target-2) times)
             let incrementButton = app.steppers.firstMatch.buttons["Increment"]
-            for _ in 0..<(target - 2) {
+            for _ in 0 ..< (target - 2) {
                 incrementButton.tap()
             }
         }
@@ -82,21 +81,21 @@ final class HabitRowViewUITests: XCTestCase {
 
     // MARK: - Row Rendering Tests
 
-    func testHabitRowRenders() throws {
+    func testHabitRowRenders() {
         createTestHabit(name: "Row Render Test")
 
         let habitRow = app.buttons["habit_cell_Row_Render_Test"]
         XCTAssertTrue(habitRow.waitForExistence(timeout: 3), "Habit row should render")
     }
 
-    func testCompletionButtonExists() throws {
+    func testCompletionButtonExists() {
         createTestHabit(name: "Completion Button Test")
 
         let completionButton = app.buttons["completion_button_Completion_Button_Test"]
         XCTAssertTrue(completionButton.waitForExistence(timeout: 3), "Completion button should exist")
     }
 
-    func testCompletionButtonIsTappable() throws {
+    func testCompletionButtonIsTappable() {
         createTestHabit(name: "Tappable Completion Test")
 
         let completionButton = app.buttons["completion_button_Tappable_Completion_Test"]
@@ -104,7 +103,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(completionButton.isHittable, "Completion button should be tappable")
     }
 
-    func testCompletionButtonTogglesState() throws {
+    func testCompletionButtonTogglesState() {
         createTestHabit(name: "Toggle State Test")
 
         let completionButton = app.buttons["completion_button_Toggle_State_Test"]
@@ -116,7 +115,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(checkmark.waitForExistence(timeout: 2), "Checkmark should appear after completing")
     }
 
-    func testCompletionButtonUncompletes() throws {
+    func testCompletionButtonUncompletes() {
         createTestHabit(name: "Uncomplete Test")
 
         let completionButton = app.buttons["completion_button_Uncomplete_Test"]
@@ -132,7 +131,7 @@ final class HabitRowViewUITests: XCTestCase {
 
     // MARK: - Swipe Action Tests
 
-    func testSwipeLeftRevealsEditAndDeleteButtons() throws {
+    func testSwipeLeftRevealsEditAndDeleteButtons() {
         createTestHabit(name: "Swipe Actions Test")
 
         let habitRow = app.buttons["habit_cell_Swipe_Actions_Test"]
@@ -146,7 +145,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(deleteButton.waitForExistence(timeout: 2), "Delete button should appear after swipe left")
     }
 
-    func testDeleteButtonShowsConfirmation() throws {
+    func testDeleteButtonShowsConfirmation() {
         createTestHabit(name: "Delete Confirm Test")
 
         let habitRow = app.buttons["habit_cell_Delete_Confirm_Test"]
@@ -161,7 +160,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(confirmButton.waitForExistence(timeout: 2), "Delete confirmation should appear")
     }
 
-    func testEditButtonOpensForm() throws {
+    func testEditButtonOpensForm() {
         createTestHabit(name: "Edit Form Test")
 
         let habitRow = app.buttons["habit_cell_Edit_Form_Test"]
@@ -178,19 +177,19 @@ final class HabitRowViewUITests: XCTestCase {
 
     // MARK: - Multiple Per Day Tests
 
-    func testMultiplePerDayHabitRowRenders() throws {
+    func testMultiplePerDayHabitRowRenders() {
         createMultiplePerDayHabit(name: "Multi Day Test", target: 3)
 
         let habitRow = app.buttons["habit_cell_Multi_Day_Test"]
         XCTAssertTrue(habitRow.waitForExistence(timeout: 3), "Multiple-per-day habit row should render")
     }
 
-    func testMultiplePerDayDoesNotExceedTarget() throws {
+    func testMultiplePerDayDoesNotExceedTarget() {
         createMultiplePerDayHabit(name: "Target Limit Test", target: 2)
 
         let incrementButton = app.buttons.matching(NSPredicate(format: "label == 'Increment'")).firstMatch
         if incrementButton.waitForExistence(timeout: 2) {
-            for _ in 0..<5 {
+            for _ in 0 ..< 5 {
                 if incrementButton.isEnabled { incrementButton.tap() }
             }
             // Increment should be disabled once at target
@@ -200,7 +199,7 @@ final class HabitRowViewUITests: XCTestCase {
 
     // MARK: - Allow Notes Feature Tests
 
-    func testNoteAlertAppearsForAllowsNoteHabit() throws {
+    func testNoteAlertAppearsForAllowsNoteHabit() {
         createTestHabitWithNote(name: "Note Alert Test")
 
         let completionButton = app.buttons["completion_button_Note_Alert_Test"]
@@ -211,7 +210,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(noteAlert.waitForExistence(timeout: 2), "Note alert should appear for habits with allowsNote enabled")
     }
 
-    func testNoteAlertDoesNotAppearForNonAllowsNoteHabit() throws {
+    func testNoteAlertDoesNotAppearForNonAllowsNoteHabit() {
         createTestHabit(name: "No Note Alert Test")
 
         let completionButton = app.buttons["completion_button_No_Note_Alert_Test"]
@@ -225,7 +224,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(checkmark.waitForExistence(timeout: 2), "Habit should complete without note alert")
     }
 
-    func testNoteAlertHasSkipAndSaveButtons() throws {
+    func testNoteAlertHasSkipAndSaveButtons() {
         createTestHabitWithNote(name: "Note Buttons Test")
 
         let completionButton = app.buttons["completion_button_Note_Buttons_Test"]
@@ -239,7 +238,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(noteAlert.textFields.firstMatch.exists, "Note text field should exist")
     }
 
-    func testNoteAlertSkipCompletesHabit() throws {
+    func testNoteAlertSkipCompletesHabit() {
         createTestHabitWithNote(name: "Note Skip Test")
 
         let completionButton = app.buttons["completion_button_Note_Skip_Test"]
@@ -254,7 +253,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(checkmark.waitForExistence(timeout: 2), "Habit should complete after skipping note")
     }
 
-    func testNoteAlertSaveCompletesHabit() throws {
+    func testNoteAlertSaveCompletesHabit() {
         createTestHabitWithNote(name: "Note Save Test")
 
         let completionButton = app.buttons["completion_button_Note_Save_Test"]
@@ -272,7 +271,7 @@ final class HabitRowViewUITests: XCTestCase {
 
     // MARK: - Special Character Tests
 
-    func testSpecialCharactersInName() throws {
+    func testSpecialCharactersInName() {
         createTestHabit(name: "Habit émoji test")
 
         let habitRow = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Habit'")).firstMatch
@@ -281,7 +280,7 @@ final class HabitRowViewUITests: XCTestCase {
 
     // MARK: - Accessibility Tests
 
-    func testHabitRowIsAccessible() throws {
+    func testHabitRowIsAccessible() {
         createTestHabit(name: "Accessibility Test")
 
         let habitRow = app.buttons["habit_cell_Accessibility_Test"]
@@ -289,7 +288,7 @@ final class HabitRowViewUITests: XCTestCase {
         XCTAssertTrue(habitRow.isAccessibilityElement, "Habit row should be an accessibility element")
     }
 
-    func testCompletionButtonIsAccessible() throws {
+    func testCompletionButtonIsAccessible() {
         createTestHabit(name: "Button Accessibility Test")
 
         let completionButton = app.buttons["completion_button_Button_Accessibility_Test"]

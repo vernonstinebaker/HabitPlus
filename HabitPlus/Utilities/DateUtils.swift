@@ -23,22 +23,22 @@ final class DateUtils {
         let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: date))!
         let range = calendar.range(of: .day, in: .month, for: startOfMonth)!
         let firstWeekday = calendar.component(.weekday, from: startOfMonth)
-        
+
         var dates: [Date] = []
-        
-        for _ in 1..<firstWeekday {
+
+        for _ in 1 ..< firstWeekday {
             dates.append(Date.distantPast)
         }
-        
+
         for day in range {
             if let date = calendar.date(byAdding: .day, value: day - 1, to: startOfMonth) {
                 dates.append(date)
             }
         }
-        
+
         return dates
     }
-    
+
     func isFutureDate(_ date: Date) -> Bool {
         let currentDate = startOfDay(for: Date())
         let targetDate = startOfDay(for: date)
@@ -50,35 +50,35 @@ final class DateUtils {
         let currentYear = calendar.component(.year, from: Date())
         let targetMonth = calendar.component(.month, from: date)
         let targetYear = calendar.component(.year, from: date)
-        
+
         return targetYear > currentYear || (targetYear == currentYear && targetMonth > currentMonth)
     }
-    
+
     func dayForWeekAndWeekday(week: Int, weekday: Int, year: Int, month: Int) -> Int? {
         guard let firstDayOfMonth = dateFromComponents(year: year, month: month, day: 1) else {
             return nil
         }
-        
+
         let firstWeekdayOfMonth = calendar.component(.weekday, from: firstDayOfMonth)
-        
+
         // The weekday component for the first day of the month (e.g., Sunday is 1, Monday is 2)
         // The calendar's first weekday (e.g., Sunday is 1, Monday is 2)
         let firstDayOfWeek = calendar.firstWeekday
-        
+
         // Calculate the offset for the first day of the month.
         // This determines how many empty cells to show before the 1st.
         let offset = (firstWeekdayOfMonth - firstDayOfWeek + 7) % 7
-        
+
         // Calculate the day for the given grid position.
         // `weekday` is 0-indexed (0-6), so we don't need to subtract 1.
         let day = week * 7 + weekday - offset + 1
-        
-        if day > 0 && day <= daysInMonth(for: firstDayOfMonth) {
+
+        if day > 0, day <= daysInMonth(for: firstDayOfMonth) {
             return day
         }
         return nil
     }
-    
+
     func navigateYear(forward: Bool, from year: Int) -> Int {
         let calendar = Calendar.current
         let currentDate = calendar.date(from: DateComponents(year: year))!

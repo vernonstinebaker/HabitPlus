@@ -1,7 +1,6 @@
 import XCTest
 
 final class HabitDeleteConfirmationUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -79,7 +78,7 @@ final class HabitDeleteConfirmationUITests: XCTestCase {
 
     // MARK: - Tests
 
-    func testSwipeLeftShowsDeleteButton() throws {
+    func testSwipeLeftShowsDeleteButton() {
         createHabit("Swipe Delete Habit")
         let cell = listCell(for: "Swipe Delete Habit")
         XCTAssertTrue(cell.waitForExistence(timeout: 3))

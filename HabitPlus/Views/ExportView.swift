@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UniformTypeIdentifiers
 
 struct ExportView: View {
@@ -8,7 +8,7 @@ struct ExportView: View {
     @State private var exportURL: URL?
     @State private var showingError = false
     @State private var errorMessage = ""
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -18,7 +18,7 @@ struct ExportView: View {
                     } label: {
                         Label("Export as JSON", systemImage: "doc.text")
                     }
-                    
+
                     Button {
                         exportHabits(format: .csv)
                     } label: {
@@ -26,14 +26,14 @@ struct ExportView: View {
                     }
                 }
                 .listRowBackground(Color.white.opacity(0.45))
-                
+
                 Section("About Export") {
                     Text("JSON export includes all habit data including completion history. CSV export includes habit summaries only.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
                 .listRowBackground(Color.white.opacity(0.45))
-                
+
                 Section("Statistics") {
                     StatRow(title: "Total Habits", value: "\(habits.count)")
                     StatRow(title: "Active Habits", value: "\(habits.filter { !$0.isArchived }.count)")
@@ -57,7 +57,7 @@ struct ExportView: View {
             }
         }
     }
-    
+
     private func exportHabits(format: ExportManager.ExportFormat) {
         do {
             let url = try ExportManager.shared.exportHabits(habits, format: format)
@@ -73,7 +73,7 @@ struct ExportView: View {
 struct StatRow: View {
     let title: String
     let value: String
-    
+
     var body: some View {
         HStack {
             Text(title)
@@ -87,13 +87,12 @@ struct StatRow: View {
 
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
-    
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        return controller
+
+    func makeUIViewController(context _: Context) -> UIActivityViewController {
+        return UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
-    
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+
+    func updateUIViewController(_: UIActivityViewController, context _: Context) {}
 }
 
 #Preview {

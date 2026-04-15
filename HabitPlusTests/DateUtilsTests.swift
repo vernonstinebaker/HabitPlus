@@ -1,8 +1,7 @@
-import XCTest
 @testable import HabitPlus
+import XCTest
 
 final class DateUtilsTests: XCTestCase {
-
     func testFirstWeekdayOffset() {
         guard let date = DateUtils.shared.dateFromComponents(year: 2023, month: 12) else {
             XCTFail("Failed to create date from components")
@@ -10,7 +9,7 @@ final class DateUtilsTests: XCTestCase {
         }
         XCTAssertEqual(DateUtils.shared.firstWeekdayOffset(for: date), 5)
     }
-    
+
     func testMonthYearString() {
         guard let date = DateUtils.shared.dateFromComponents(year: 2023, month: 12) else {
             XCTFail("Failed to create date from components")
@@ -30,16 +29,16 @@ final class DateUtilsTests: XCTestCase {
         XCTAssertEqual(dates.count, 31)
     }
 
-    func testIsFutureMonth() {
+    func testIsFutureMonth() throws {
         let currentDate = Date()
-        let futureDate = DateUtils.shared.calendar.date(byAdding: .month, value: 1, to: currentDate)!
+        let futureDate = try XCTUnwrap(DateUtils.shared.calendar.date(byAdding: .month, value: 1, to: currentDate))
         XCTAssertTrue(DateUtils.shared.isFutureMonth(futureDate))
-        
-        let pastDate = DateUtils.shared.calendar.date(byAdding: .month, value: -1, to: currentDate)!
+
+        let pastDate = try XCTUnwrap(DateUtils.shared.calendar.date(byAdding: .month, value: -1, to: currentDate))
         XCTAssertFalse(DateUtils.shared.isFutureMonth(pastDate))
     }
 
-    func testDateFromComponents() {
+    func testDateFromComponents() throws {
         let date = DateUtils.shared.dateFromComponents(year: 2023, month: 12, day: 25)
         XCTAssertNotNil(date)
 
@@ -47,8 +46,8 @@ final class DateUtilsTests: XCTestCase {
         // results in a 'rolled-over' date (e.g., Jan of next year).
         let invalidDate = DateUtils.shared.dateFromComponents(year: 2023, month: 13, day: 1)
         XCTAssertNotNil(invalidDate, "Date components rolling over should produce a valid date, not nil.")
-        
-        let components = Calendar.current.dateComponents([.year, .month], from: invalidDate!)
+
+        let components = try Calendar.current.dateComponents([.year, .month], from: XCTUnwrap(invalidDate))
         XCTAssertEqual(components.year, 2024)
         XCTAssertEqual(components.month, 1)
     }
@@ -56,7 +55,7 @@ final class DateUtilsTests: XCTestCase {
     func testStartOfDay() {
         let date = Date()
         let startOfDay = DateUtils.shared.startOfDay(for: date)
-        
+
         // The start of the day should have the same year, month, and day as the original date,
         // but the hour, minute, second, and nanosecond should be zero.
         let calendar = Calendar.current

@@ -1,22 +1,21 @@
 import XCTest
 
 final class HabitFormViewUITests: XCTestCase {
-    
     var app: XCUIApplication!
-    
+
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["UITesting"]
         app.launch()
     }
-    
+
     override func tearDownWithError() throws {
         app = nil
     }
-    
+
     // MARK: - Helper Methods
-    
+
     private func openHabitForm() {
         // Tap the add button (may be in navigation bar or toolbar)
         let addButton = app.buttons["Add"]
@@ -29,11 +28,11 @@ final class HabitFormViewUITests: XCTestCase {
             }
         }
         addButton.tap()
-        
+
         // Wait for form to appear (either sheet or navigation view)
         sleep(1)
     }
-    
+
     private func findNameField() -> XCUIElement {
         // Try multiple ways to find the name field
         let possibleIdentifiers = [
@@ -41,118 +40,118 @@ final class HabitFormViewUITests: XCTestCase {
             "name",
             "Name",
             "habitName",
-            "habit_name"
+            "habit_name",
         ]
-        
+
         for identifier in possibleIdentifiers {
             let field = app.textFields[identifier]
             if field.waitForExistence(timeout: 1) {
                 return field
             }
         }
-        
+
         // Try finding by placeholder value
         let fieldsWithPlaceholder = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS[cd] 'name'"))
-        if fieldsWithPlaceholder.count > 0 {
+        if !fieldsWithPlaceholder.isEmpty {
             return fieldsWithPlaceholder.firstMatch
         }
-        
+
         // Try finding any text field
         return app.textFields.firstMatch
     }
-    
+
     private func fillHabitName(_ name: String) {
         let nameField = findNameField()
         if nameField.waitForExistence(timeout: 2) {
             nameField.tap()
-            
+
             // Clear existing text
             if let currentValue = nameField.value as? String, !currentValue.isEmpty {
                 let deleteString = String(repeating: XCUIKeyboardKey.delete.rawValue, count: currentValue.count)
                 nameField.typeText(deleteString)
             }
-            
+
             nameField.typeText(name)
         }
     }
-    
+
     private func saveHabit() {
         let saveButton = app.buttons["Save"]
         if saveButton.waitForExistence(timeout: 2) {
             saveButton.tap()
         }
     }
-    
+
     private func cancelForm() {
         let cancelButton = app.buttons["Cancel"]
         if cancelButton.waitForExistence(timeout: 2) {
             cancelButton.tap()
         }
     }
-    
+
     // MARK: - Form Display Tests
-    
-    func testHabitFormOpensFromAddButton() throws {
+
+    func testHabitFormOpensFromAddButton() {
         openHabitForm()
-        
+
         // Verify form appeared by checking for navigation title or text field
         let nameField = findNameField()
         XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Habit form should appear with name field")
     }
-    
-    func testHabitFormHasCancelButton() throws {
+
+    func testHabitFormHasCancelButton() {
         openHabitForm()
-        
+
         // Look for cancel button
         let cancelButton = app.buttons["Cancel"]
         XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "Habit form should have cancel button")
     }
-    
-    func testHabitFormHasSaveButton() throws {
+
+    func testHabitFormHasSaveButton() {
         openHabitForm()
-        
+
         // Look for save button
         let saveButton = app.buttons["Save"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Habit form should have save button")
     }
-    
+
     // MARK: - Name Field Tests
-    
-    func testNameFieldExists() throws {
+
+    func testNameFieldExists() {
         openHabitForm()
-        
+
         let nameField = findNameField()
         XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Name field should exist in form")
     }
-    
-    func testNameFieldAcceptsInput() throws {
+
+    func testNameFieldAcceptsInput() {
         openHabitForm()
-        
+
         let nameField = findNameField()
         if nameField.waitForExistence(timeout: 2) {
             nameField.tap()
             nameField.typeText("Morning Meditation")
-            
+
             // Verify text was entered
             let value = nameField.value as? String ?? ""
             XCTAssertTrue(value.contains("Morning Meditation"), "Name field should accept input")
         }
     }
-    
+
     // MARK: - Basic Form Tests
-    
-    func testAddNewHabit() throws {
+
+    func testAddNewHabit() {
         openHabitForm()
-        
+
         fillHabitName("Test Habit")
         saveHabit()
-        
+
         // Wait for form to dismiss
         sleep(1)
-        
+
         // Verify the new habit appears in the list
         let habitExists = app.staticTexts["Test Habit"].waitForExistence(timeout: 3)
-        
+
         // If not found by exact match, try partial match
         if !habitExists {
             let habitCell = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Test Habit'")).firstMatch
@@ -161,12 +160,12 @@ final class HabitFormViewUITests: XCTestCase {
             XCTAssertTrue(habitExists, "Created habit should appear in list")
         }
     }
-    
-    func testAddHabitWithMultiplePerDay() throws {
+
+    func testAddHabitWithMultiplePerDay() {
         openHabitForm()
-        
+
         fillHabitName("Multiple Per Day Habit")
-        
+
         // Look for multiple per day toggle with various identifiers
         let possibleToggles = ["Multiple Per Day", "Multiple per day", "multiplePerDay", "allowMultiple"]
         for identifier in possibleToggles {
@@ -176,22 +175,22 @@ final class HabitFormViewUITests: XCTestCase {
                 break
             }
         }
-        
+
         saveHabit()
-        
+
         sleep(1)
-        
+
         // Verify habit was created
         let habitExists = app.staticTexts["Multiple Per Day Habit"].waitForExistence(timeout: 3) ||
-                          app.buttons.matching(NSPredicate(format: "label CONTAINS 'Multiple Per Day'")).firstMatch.waitForExistence(timeout: 2)
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Multiple Per Day'")).firstMatch.waitForExistence(timeout: 2)
         XCTAssertTrue(habitExists, "Multiple per day habit should be created")
     }
-    
-    func testAddHabitWithNotes() throws {
+
+    func testAddHabitWithNotes() {
         openHabitForm()
-        
+
         fillHabitName("Notes Habit")
-        
+
         // Look for notes toggle with various identifiers
         let possibleToggles = ["Allow Notes", "Allow notes", "allowNotes", "Notes"]
         for identifier in possibleToggles {
@@ -201,99 +200,99 @@ final class HabitFormViewUITests: XCTestCase {
                 break
             }
         }
-        
+
         saveHabit()
-        
+
         sleep(1)
-        
+
         // Verify habit was created
         let habitExists = app.staticTexts["Notes Habit"].waitForExistence(timeout: 3) ||
-                          app.buttons.matching(NSPredicate(format: "label CONTAINS 'Notes Habit'")).firstMatch.waitForExistence(timeout: 2)
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Notes Habit'")).firstMatch.waitForExistence(timeout: 2)
         XCTAssertTrue(habitExists, "Notes habit should be created")
     }
-    
+
     // MARK: - Validation Tests
-    
-    func testEmptyNameValidation() throws {
+
+    func testEmptyNameValidation() {
         openHabitForm()
-        
+
         // Try to save without entering a name
         // The Save button should be disabled when name is empty
         let saveButton = app.buttons["Save"]
-        
+
         // Check if save button is disabled (can't tap it or it's grayed out)
         if saveButton.waitForExistence(timeout: 2) {
             // If save button exists, verify it's disabled or form stays open after tap attempt
             saveButton.tap()
             sleep(1)
-            
+
             // Form should still be open (name field still visible)
             let nameField = findNameField()
             XCTAssertTrue(nameField.waitForExistence(timeout: 2), "Form should stay open when trying to save with empty name")
         }
     }
-    
+
     // MARK: - Cancel Functionality Tests
-    
-    func testCancelButtonDismissesForm() throws {
+
+    func testCancelButtonDismissesForm() {
         openHabitForm()
-        
+
         fillHabitName("Cancel Test")
-        
+
         cancelForm()
-        
+
         sleep(1)
-        
+
         // Verify form is dismissed (name field no longer visible)
         let nameField = findNameField()
         XCTAssertFalse(nameField.waitForExistence(timeout: 2), "Form should be dismissed after cancel")
     }
-    
+
     // MARK: - Keyboard Tests
-    
-    func testKeyboardDismissesOnSave() throws {
+
+    func testKeyboardDismissesOnSave() {
         openHabitForm()
-        
+
         let nameField = findNameField()
         if nameField.waitForExistence(timeout: 2) {
             nameField.tap()
             nameField.typeText("Keyboard Test")
-            
+
             // Keyboard should be visible
-            XCTAssertTrue(app.keyboards.count > 0, "Keyboard should be visible")
-            
+            XCTAssertFalse(app.keyboards.isEmpty, "Keyboard should be visible")
+
             saveHabit()
-            
+
             sleep(1)
-            
+
             // Keyboard should be dismissed
             XCTAssertEqual(app.keyboards.count, 0, "Keyboard should be dismissed after save")
         } else {
             XCTFail("Could not find name field")
         }
     }
-    
+
     // MARK: - Accessibility Tests
-    
-    func testFormAccessibility() throws {
+
+    func testFormAccessibility() {
         openHabitForm()
-        
+
         let nameField = findNameField()
         XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Name field should exist")
-        
+
         // Check if field can be accessed (even if not explicitly an accessibility element)
         XCTAssertTrue(nameField.exists, "Name field should be accessible")
-        
+
         let saveButton = app.buttons["Save"]
         XCTAssertTrue(saveButton.exists, "Save button should be accessible")
-        
+
         let cancelButton = app.buttons["Cancel"]
         XCTAssertTrue(cancelButton.exists, "Cancel button should be accessible")
     }
-    
+
     // MARK: - Performance Tests
-    
-    func testFormLoadPerformance() throws {
+
+    func testFormLoadPerformance() {
         measure {
             app.terminate()
             app.launch()

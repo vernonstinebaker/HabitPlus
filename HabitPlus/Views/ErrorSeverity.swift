@@ -4,7 +4,7 @@ enum ErrorSeverity {
     case low
     case medium
     case high
-    
+
     var color: Color {
         switch self {
         case .low:
@@ -15,7 +15,7 @@ enum ErrorSeverity {
             return .red
         }
     }
-    
+
     var icon: String {
         switch self {
         case .low:
@@ -27,4 +27,3 @@ enum ErrorSeverity {
         }
     }
 }
-

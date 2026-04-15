@@ -2,7 +2,6 @@ import XCTest
 
 @MainActor
 final class HabitListViewUITests: XCTestCase {
-
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -32,19 +31,19 @@ final class HabitListViewUITests: XCTestCase {
 
     // MARK: - List Display
 
-    func testEmptyStateShownWhenNoHabits() throws {
+    func testEmptyStateShownWhenNoHabits() {
         // With no habits the "No Habits" ContentUnavailableView should be visible
         let emptyHeading = app.staticTexts["No Habits"]
         XCTAssertTrue(emptyHeading.waitForExistence(timeout: 3), "Empty state should be shown when there are no habits")
     }
 
-    func testHabitAppearsAfterCreation() throws {
+    func testHabitAppearsAfterCreation() {
         createHabit("List View Habit")
         let cell = app.buttons["habit_cell_List_View_Habit"]
         XCTAssertTrue(cell.waitForExistence(timeout: 3), "Created habit should appear in the list")
     }
 
-    func testTappingHabitNavigatesToOverview() throws {
+    func testTappingHabitNavigatesToOverview() {
         createHabit("Nav Test Habit")
         let safeName = "Nav_Test_Habit"
         XCTAssertTrue(app.buttons["habit_cell_\(safeName)"].waitForExistence(timeout: 5))
@@ -60,12 +59,12 @@ final class HabitListViewUITests: XCTestCase {
 
     // MARK: - Archive Toggle
 
-    func testArchiveToggleButtonExists() throws {
+    func testArchiveToggleButtonExists() {
         let toggleBtn = app.buttons["toggle_archived_view"]
         XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3), "Archive toggle button should exist")
     }
 
-    func testArchiveToggleSwitchesBackToHabits() throws {
+    func testArchiveToggleSwitchesBackToHabits() {
         let toggleBtn = app.buttons["toggle_archived_view"]
         XCTAssertTrue(toggleBtn.waitForExistence(timeout: 3))
         toggleBtn.tap()

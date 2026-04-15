@@ -1,11 +1,12 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct HabitListView: View {
-    @Query(sort: [SortDescriptor<Habit>(\.name, order: .forward)]) var habits: [Habit]
+    @Query(sort: [SortDescriptor<Habit>(\.name, order: .forward)])
+    var habits: [Habit]
     let date: Date
 
-    init(date: Date) {
+    init(date: Date = Date()) {
         self.date = date
     }
 
@@ -14,7 +15,7 @@ struct HabitListView: View {
         let startOfDay = dateUtils.startOfDay(for: date)
         return habits.filter { habit in
             let creationDate = dateUtils.startOfDay(for: habit.creationDate)
-            return startOfDay >= creationDate 
+            return startOfDay >= creationDate
                 && habit.selectedDays.contains(date)
                 && !habit.isArchived
         }

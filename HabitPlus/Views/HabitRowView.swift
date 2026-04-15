@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct HabitRowView: View {
     @Bindable var habit: Habit
@@ -12,7 +12,7 @@ struct HabitRowView: View {
     @State private var showingDeleteConfirmation = false
     @State private var habitToDelete: Habit?
     let date: Date
-    
+
     enum CompletionType {
         case toggle
         case increment
@@ -24,7 +24,7 @@ struct HabitRowView: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
-            
+
             Group {
                 if case let .multipleTimesPerDay(target) = habit.type {
                     HStack(spacing: 8) {
@@ -37,9 +37,9 @@ struct HabitRowView: View {
                         .buttonStyle(.borderless)
                         .disabled(completedCount == 0 || isFuture)
                         .tint(habitColor)
-                        
+
                         completionIndicator(for: target)
-                        
+
                         Button {
                             handleIncrementCompletion()
                         } label: {
@@ -81,7 +81,7 @@ struct HabitRowView: View {
                 }
                 .tint(.green)
                 .accessibilityIdentifier("unarchive_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
-                
+
                 Button(role: .destructive) {
                     habitToDelete = habit
                     showingDeleteConfirmation = true
@@ -97,7 +97,7 @@ struct HabitRowView: View {
                 }
                 .tint(.gray)
                 .accessibilityIdentifier("archive_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
-                
+
                 Button(role: .destructive) {
                     habitToDelete = habit
                     showingDeleteConfirmation = true
@@ -105,7 +105,7 @@ struct HabitRowView: View {
                     Label("Delete", systemImage: "trash")
                 }
                 .accessibilityIdentifier("delete_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
-                
+
                 Button {
                     showingEditForm = true
                 } label: {
@@ -161,31 +161,31 @@ struct HabitRowView: View {
         .id("habit_cell_\(habit.name)")
         .accessibilityIdentifier("habit_cell_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
     }
-    
+
     // MARK: - Computed Properties (delegated to ViewModel)
-    
+
     private var completedCount: Int {
         viewModel?.completedCount ?? 0
     }
-    
+
     private var isCompleted: Bool {
         viewModel?.isCompletedForToday ?? false
     }
-    
+
     private var isFuture: Bool {
         viewModel?.isFutureDate ?? false
     }
-    
+
     private var habitColor: Color {
         viewModel?.habitColor ?? .blue
     }
-    
+
     // MARK: - Components
-    
+
     @ViewBuilder
     private func completionIndicator(for target: Int) -> some View {
         let progress = Double(completedCount) / Double(target)
-        
+
         RoundedRectangle(cornerRadius: 5)
             .fill(habitColor)
             .opacity(progress)
@@ -200,8 +200,7 @@ struct HabitRowView: View {
                     .foregroundStyle(progress > 0.5 ? .white : .primary)
             )
     }
-    
-    @ViewBuilder
+
     private func completionButtonContent() -> some View {
         RoundedRectangle(cornerRadius: 5)
             .fill(habitColor)
@@ -216,9 +215,9 @@ struct HabitRowView: View {
                 }
             }
     }
-    
+
     // MARK: - UI Actions
-    
+
     private func handleToggleCompletion() {
         if isCompleted {
             viewModel?.toggleCompletion()
@@ -232,11 +231,11 @@ struct HabitRowView: View {
             }
         }
     }
-    
+
     private func handleIncrementCompletion() {
         guard case let .multipleTimesPerDay(target) = habit.type,
               completedCount < target else { return }
-        
+
         if habit.allowsNote {
             pendingCompletionType = .increment
             noteText = ""
@@ -245,17 +244,17 @@ struct HabitRowView: View {
             viewModel?.incrementCompletion()
         }
     }
-    
+
     private func completeWithNote(_ note: String?) {
         guard let completionType = pendingCompletionType else { return }
-        
+
         switch completionType {
         case .toggle:
             viewModel?.toggleCompletion(withNote: note)
         case .increment:
             viewModel?.incrementCompletion(withNote: note)
         }
-        
+
         pendingCompletionType = nil
         noteText = ""
     }

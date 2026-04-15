@@ -8,7 +8,7 @@ enum AppError: LocalizedError {
     case networkError(String)
     case validationError(String)
     case persistenceError(String)
-    
+
     var severity: ErrorSeverity {
         switch self {
         case .invalidInput, .validationError:
@@ -19,26 +19,26 @@ enum AppError: LocalizedError {
             return .high
         }
     }
-    
+
     var errorDescription: String? {
         switch self {
-        case .habitCreationFailed(let message):
+        case let .habitCreationFailed(message):
             return "Failed to create habit: \(message)"
-        case .habitUpdateFailed(let message):
+        case let .habitUpdateFailed(message):
             return "Failed to update habit: \(message)"
-        case .dataAccessFailed(let message):
+        case let .dataAccessFailed(message):
             return "Data access error: \(message)"
-        case .invalidInput(let message):
+        case let .invalidInput(message):
             return "Invalid input: \(message)"
-        case .networkError(let message):
+        case let .networkError(message):
             return "Network error: \(message)"
-        case .validationError(let message):
+        case let .validationError(message):
             return "Validation error: \(message)"
-        case .persistenceError(let message):
+        case let .persistenceError(message):
             return "Persistence error: \(message)"
         }
     }
-    
+
     var recoverySuggestion: String? {
         switch self {
         case .habitCreationFailed, .habitUpdateFailed:
@@ -63,7 +63,7 @@ class ErrorHandler {
     var isShowing = false
     var recoveryMessage: String?
     private(set) var severity: ErrorSeverity = .medium
-    
+
     func show(_ error: Error) {
         if let appError = error as? AppError {
             message = appError.errorDescription
@@ -76,14 +76,14 @@ class ErrorHandler {
         }
         isShowing = true
     }
-    
+
     func show(_ message: String, severity: ErrorSeverity = .medium) {
         self.message = message
-        self.recoveryMessage = nil
+        recoveryMessage = nil
         self.severity = severity
         isShowing = true
     }
-    
+
     func dismiss() {
         isShowing = false
         message = nil
@@ -120,4 +120,3 @@ extension View {
         modifier(ErrorAlert(errorHandler: errorHandler))
     }
 }
-

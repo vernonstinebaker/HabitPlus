@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
@@ -20,7 +20,7 @@ struct ContentView: View {
                             }
                             .accessibilityIdentifier("export_button")
                         }
-                        
+
                         ToolbarItem(placement: .primaryAction) {
                             Button(action: { showingAddHabit = true }) {
                                 Label("Add Habit", systemImage: "plus")
