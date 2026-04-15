@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    "Tests/"
+  ],
+  "enableCache": true,
+  "logging": {
+    "level": "error"
+  }
+}
