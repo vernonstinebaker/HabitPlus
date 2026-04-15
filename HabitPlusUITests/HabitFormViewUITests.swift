@@ -52,7 +52,7 @@ final class HabitFormViewUITests: XCTestCase {
 
         // Try finding by placeholder value
         let fieldsWithPlaceholder = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS[cd] 'name'"))
-        if !fieldsWithPlaceholder.isEmpty {
+        if fieldsWithPlaceholder.count > 0 {
             return fieldsWithPlaceholder.firstMatch
         }
 
@@ -259,7 +259,7 @@ final class HabitFormViewUITests: XCTestCase {
             nameField.typeText("Keyboard Test")
 
             // Keyboard should be visible
-            XCTAssertFalse(app.keyboards.isEmpty, "Keyboard should be visible")
+            XCTAssertFalse(app.keyboards.count == 0, "Keyboard should be visible")
 
             saveHabit()
 

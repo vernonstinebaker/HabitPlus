@@ -1,15 +1,15 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 @Observable @MainActor
 class CalendarViewModel {
     var selectedDate: Date
     var selectedStartDate: Date?
     var showingAddHabit = false
-    
+
     private let errorHandler: ErrorHandler
     private let dateUtils: DateUtils
-    
+
     init(
         selectedDate: Date = Date(),
         errorHandler: ErrorHandler,
@@ -19,13 +19,13 @@ class CalendarViewModel {
         self.errorHandler = errorHandler
         self.dateUtils = dateUtils
     }
-    
+
     func handleLongPress(_ date: Date) {
         selectedStartDate = date
         selectedDate = date
         showingAddHabit = true
     }
-    
+
     func filteredHabits(for habits: [Habit]) -> [Habit] {
         let startOfSelectedDay = dateUtils.startOfDay(for: selectedDate)
         return habits.filter { habit in

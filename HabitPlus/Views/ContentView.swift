@@ -33,6 +33,14 @@ struct ContentView: View {
                 Label("Habits", systemImage: "list.bullet")
             }
             .tag(0)
+
+            NavigationStack {
+                CalendarView()
+            }
+            .tabItem {
+                Label("Calendar", systemImage: "calendar")
+            }
+            .tag(1)
         }
         .sheet(isPresented: $showingAddHabit) {
             HabitFormView()

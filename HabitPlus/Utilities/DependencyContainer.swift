@@ -31,4 +31,9 @@ final class DependencyContainer {
     func makeMonthGridViewModel(habit: Habit, year: Int, month: Int) -> MonthGridViewModel {
         MonthGridViewModel(habit: habit, year: year, month: month, errorHandler: errorHandler, dateUtils: dateUtils)
     }
+
+    @MainActor
+    func makeCalendarViewModel() -> CalendarViewModel {
+        CalendarViewModel(errorHandler: errorHandler, dateUtils: dateUtils)
+    }
 }
