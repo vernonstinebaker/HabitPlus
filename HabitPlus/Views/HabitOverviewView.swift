@@ -12,7 +12,9 @@ struct HabitOverviewView: View {
         ScrollView {
             VStack(spacing: 8) {
                 HStack {
-                    Button(action: { viewModel.navigateYear(forward: false) }) {
+                    Button {
+                        viewModel.navigateYear(forward: false)
+                    } label: {
                         Image(systemName: "chevron.left")
                     }
                     .accessibilityIdentifier("previous_year_button")
@@ -22,7 +24,9 @@ struct HabitOverviewView: View {
                         .fontWeight(.bold)
                         .accessibilityIdentifier("year_label")
 
-                    Button(action: { viewModel.navigateYear(forward: true) }) {
+                    Button {
+                        viewModel.navigateYear(forward: true)
+                    } label: {
                         Image(systemName: "chevron.right")
                     }
                     .disabled(viewModel.selectedYear >= Calendar.current.component(.year, from: Date()))

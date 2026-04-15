@@ -257,7 +257,9 @@ final class HabitRowViewModelTests: XCTestCase {
             dateUtils: dateUtils
         )
 
-        XCTAssertTrue(viewModel.isFutureDate, "A date before the habit's creation should be considered a future date for that habit.")
+        XCTAssertTrue(
+            viewModel.isFutureDate,
+            "A date before the habit's creation should be considered a future date for that habit.")
     }
 
     private func createTestHabit(

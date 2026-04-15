@@ -11,10 +11,10 @@ struct HabitOverviewViewModelTests {
     var errorHandler: ErrorHandler!
     var dateUtils: DateUtils!
 
-    init() {
+    init() throws {
         let schema = Schema([Habit.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try! ModelContainer(for: schema, configurations: modelConfiguration)
+        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
         errorHandler = ErrorHandler()
         dateUtils = DateUtils.shared

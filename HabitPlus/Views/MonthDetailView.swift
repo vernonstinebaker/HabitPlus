@@ -26,7 +26,9 @@ struct MonthDetailView: View {
                 VStack(spacing: 16) {
                     // Year and month navigation
                     HStack {
-                        Button(action: { viewModel.navigateMonth(forward: false) }) {
+                        Button {
+                            viewModel.navigateMonth(forward: false)
+                        } label: {
                             Image(systemName: "chevron.left")
                         }
 
@@ -38,7 +40,9 @@ struct MonthDetailView: View {
 
                         Spacer()
 
-                        Button(action: { viewModel.navigateMonth(forward: true) }) {
+                        Button {
+                            viewModel.navigateMonth(forward: true)
+                        } label: {
                             Image(systemName: "chevron.right")
                         }
                     }
@@ -59,7 +63,11 @@ struct MonthDetailView: View {
                         }
 
                         VStack(spacing: 4) {
-                            Text("\(String(format: "%.0f%%", Double(completedCount) / Double(viewModel.daysInMonth) * 100))")
+                            let rate = String(
+                                format: "%.0f%%",
+                                Double(completedCount) / Double(viewModel.daysInMonth) * 100
+                            )
+                            Text(rate)
                                 .font(.title)
                                 .fontWeight(.bold)
                                 .accessibilityIdentifier("success_rate_value")
@@ -116,15 +124,17 @@ struct MonthDetailView: View {
     }
 
     private func dayView(for day: Int) -> some View {
-        let date = viewModel.dateUtils.dateFromComponents(year: viewModel.selectedYear, month: viewModel.selectedMonth, day: day)!
+        let date = viewModel.dateUtils.dateFromComponents(
+            year: viewModel.selectedYear, month: viewModel.selectedMonth, day: day
+        )!
         let completionPercentage = HabitCalculator.getCompletionPercentage(for: viewModel.habit, date: date)
         let completedCount = viewModel.habit.completion.filter { entry in
             viewModel.dateUtils.isDate(entry.date, inSameDayAs: date)
         }.count
 
-        return Button(action: {
+        return Button {
             viewModel.toggleCompletion(for: day)
-        }) {
+        } label: {
             VStack(spacing: 1) {
                 // Date number at the top
                 Text("\(day)")

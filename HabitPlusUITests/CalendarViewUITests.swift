@@ -16,6 +16,7 @@ final class CalendarViewUITests: XCTestCase {
     }
 
     func testCalendarViewWithMultipleHabits() throws {
+        // swiftlint:disable:next line_length
         try XCTSkipIf(true, "iOS 26 layout variations prevent steppers and confirmation buttons from being consistently findable.")
         try createTestHabit(named: "Once Per Day Calendar")
         try createTestHabit(named: "Multiple Per Day Calendar", multiplePerDay: true, targetCount: 3)
@@ -26,7 +27,10 @@ final class CalendarViewUITests: XCTestCase {
         // Tap today to ensure habit list is shown
         let cal = Calendar.current
         let now = Date()
-        let dayCell = app.buttons["day_cell_\(cal.component(.year, from: now))_\(cal.component(.month, from: now))_\(cal.component(.day, from: now))"]
+        let year = cal.component(.year, from: now)
+        let month = cal.component(.month, from: now)
+        let day = cal.component(.day, from: now)
+        let dayCell = app.buttons["day_cell_\(year)_\(month)_\(day)"]
         if dayCell.waitForExistence(timeout: 2) { dayCell.tap() }
 
         // Both habits should appear in the CalendarHabitList (no NavigationLink in this list)
@@ -95,7 +99,8 @@ final class CalendarViewUITests: XCTestCase {
         let lastDayCell = app.staticTexts[String(lastDay)].firstMatch
         XCTAssertTrue(lastDayCell.exists)
 
-        if Calendar.current.date(byAdding: .day, value: lastDay - Calendar.current.component(.day, from: Date()), to: Date())! > Date() {
+        let dayDiff = lastDay - Calendar.current.component(.day, from: Date())
+        if Calendar.current.date(byAdding: .day, value: dayDiff, to: Date())! > Date() {
             XCTAssertFalse(lastDayCell.isEnabled)
         }
     }
@@ -127,7 +132,9 @@ final class CalendarViewUITests: XCTestCase {
         if multiplePerDay {
             let multipleTimesSwitch = app.switches["Multiple times per day"]
             if !multipleTimesSwitch.waitForExistence(timeout: 2) { scrollFormUp() }
-            XCTAssertTrue(multipleTimesSwitch.waitForExistence(timeout: 3), "The 'Multiple times per day' switch was not found.")
+            XCTAssertTrue(
+                multipleTimesSwitch.waitForExistence(timeout: 3),
+                "The 'Multiple times per day' switch was not found.")
             multipleTimesSwitch.tap()
             Thread.sleep(forTimeInterval: 0.5)
         }

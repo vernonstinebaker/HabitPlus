@@ -48,7 +48,9 @@ final class ScheduleDaysUITests: XCTestCase {
         openHabitForm()
         // All days should be selected by default, so the "All Days" reset button should NOT be visible
         let allDaysButton = app.buttons["day_button_all"]
-        XCTAssertFalse(allDaysButton.waitForExistence(timeout: 1), "All Days button should be hidden when all days are selected")
+        XCTAssertFalse(
+            allDaysButton.waitForExistence(timeout: 1),
+            "All Days button should be hidden when all days are selected")
     }
 
     func testDeselectingADayShowsAllDaysButton() {
@@ -58,7 +60,9 @@ final class ScheduleDaysUITests: XCTestCase {
         mondayButton.tap()
 
         let allDaysButton = app.buttons["day_button_all"]
-        XCTAssertTrue(allDaysButton.waitForExistence(timeout: 2), "All Days button should appear when not all days are selected")
+        XCTAssertTrue(
+            allDaysButton.waitForExistence(timeout: 2),
+            "All Days button should appear when not all days are selected")
     }
 
     func testTappingAllDaysButtonResetsSelection() {
@@ -75,7 +79,9 @@ final class ScheduleDaysUITests: XCTestCase {
         allDaysButton.tap()
 
         // All Days button should disappear again (all days selected)
-        XCTAssertFalse(allDaysButton.waitForExistence(timeout: 1), "All Days button should hide after resetting to all days")
+        XCTAssertFalse(
+            allDaysButton.waitForExistence(timeout: 1),
+            "All Days button should hide after resetting to all days")
     }
 
     func testDeselectAllDaysDisablesSaveButton() {

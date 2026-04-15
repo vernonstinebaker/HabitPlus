@@ -43,7 +43,9 @@ final class CustomCalendarViewUITests: XCTestCase {
 
     func testPreviousAndNextMonthButtonsExist() {
         navigateToCalendarTab()
-        XCTAssertTrue(app.buttons["previous_month_button"].waitForExistence(timeout: 3), "Previous month button should exist")
+        XCTAssertTrue(
+            app.buttons["previous_month_button"].waitForExistence(timeout: 3),
+            "Previous month button should exist")
         XCTAssertTrue(app.buttons["next_month_button"].waitForExistence(timeout: 3), "Next month button should exist")
     }
 

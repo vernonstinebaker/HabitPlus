@@ -49,7 +49,9 @@ final class ExportManager {
     }
 
     private func exportToCSV(_ habits: [Habit]) throws -> URL {
-        var csv = "Habit Name,Description,Color,Type,Target Per Day,Allows Note,Created Date,Archived,Current Streak,Longest Streak,Total Completions\n"
+        var csv = "Habit Name,Description,Color,Type,Target Per Day,"
+            + "Allows Note,Created Date,Archived,"
+            + "Current Streak,Longest Streak,Total Completions\n"
 
         for habit in habits {
             let (type, target) = typeInfo(for: habit.type)
@@ -67,7 +69,7 @@ final class ExportManager {
                 archived,
                 String(habit.currentStreak),
                 String(habit.longestStreak),
-                String(totalCompletions),
+                String(totalCompletions)
             ].joined(separator: ",")
 
             csv += row + "\n"

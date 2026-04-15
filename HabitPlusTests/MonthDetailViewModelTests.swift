@@ -30,7 +30,9 @@ final class MonthDetailViewModelTests: XCTestCase {
 
     func testNavigateMonth_Forward() {
         let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2025, month: 1, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2025, month: 1,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         viewModel.navigateMonth(forward: true)
 
@@ -40,7 +42,9 @@ final class MonthDetailViewModelTests: XCTestCase {
 
     func testNavigateMonth_Backward() {
         let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2025, month: 1, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2025, month: 1,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         viewModel.navigateMonth(forward: false)
 
@@ -50,7 +54,9 @@ final class MonthDetailViewModelTests: XCTestCase {
 
     func testNavigateMonth_ForwardAcrossYear() {
         let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2024, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2024, month: 12,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         viewModel.navigateMonth(forward: true)
 
@@ -62,12 +68,15 @@ final class MonthDetailViewModelTests: XCTestCase {
 
     func testToggleCompletion_OncePerDay() {
         let habit = createTestHabit(type: .oncePerDay)
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2025, month: 1, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2025, month: 1,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         // Toggle on
         viewModel.toggleCompletion(for: 15)
         XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertTrue(habit.completion.contains(where: { Calendar.current.isDate($0.date, inSameDayAs: dateFrom(year: 2025, month: 1, day: 15)) }))
+        let targetDate = dateFrom(year: 2025, month: 1, day: 15)
+        XCTAssertTrue(habit.completion.contains(where: { Calendar.current.isDate($0.date, inSameDayAs: targetDate) }))
 
         // Toggle off
         viewModel.toggleCompletion(for: 15)
@@ -76,7 +85,9 @@ final class MonthDetailViewModelTests: XCTestCase {
 
     func testToggleCompletion_MultipleTimesPerDay() {
         let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2025, month: 1, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2025, month: 1,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         // Tap 1
         viewModel.toggleCompletion(for: 15)
@@ -98,7 +109,9 @@ final class MonthDetailViewModelTests: XCTestCase {
     func testToggleCompletion_FutureDate() {
         let habit = createTestHabit()
         // Assuming the test runs before 2099
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2099, month: 1, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2099, month: 1,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         viewModel.toggleCompletion(for: 1)
 
@@ -109,7 +122,9 @@ final class MonthDetailViewModelTests: XCTestCase {
 
     func testStatistics_AreCorrect() {
         let habit = createTestHabit(type: .multipleTimesPerDay(count: 2))
-        let viewModel = MonthDetailViewModel(habit: habit, year: 2025, month: 1, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthDetailViewModel(
+            habit: habit, year: 2025, month: 1,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         // Jan 1-5: 2/2 completions
         for day in 1 ... 5 {
@@ -124,7 +139,9 @@ final class MonthDetailViewModelTests: XCTestCase {
         let prevDate = dateFrom(year: 2024, month: 12, day: 31)
         habit.addCompletion(date: prevDate); habit.addCompletion(date: prevDate)
 
-        XCTAssertEqual(viewModel.getCompletedDays().count, 5, "Should only count fully completed days in the current month.")
+        XCTAssertEqual(
+            viewModel.getCompletedDays().count, 5,
+            "Should only count fully completed days in the current month.")
         XCTAssertEqual(viewModel.maxStreak, 6, "Max streak should include days from previous months.")
         XCTAssertEqual(viewModel.currentStreak, 0, "Current streak should be 0 as today is not completed.")
     }

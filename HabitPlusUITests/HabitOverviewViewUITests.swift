@@ -44,7 +44,8 @@ final class HabitOverviewViewUITests: XCTestCase {
         navigateToCalendarTab()
 
         // Verify calendar view is visible
-        let calendarView = app.otherElements.containing(NSPredicate(format: "identifier CONTAINS 'calendar'")).firstMatch
+        let calendarPredicate = NSPredicate(format: "identifier CONTAINS 'calendar'")
+        let calendarView = app.otherElements.containing(calendarPredicate).firstMatch
         XCTAssertTrue(calendarView.waitForExistence(timeout: 2), "Calendar view should exist")
     }
 
@@ -57,8 +58,9 @@ final class HabitOverviewViewUITests: XCTestCase {
         let currentMonth = dateFormatter.string(from: Date())
 
         // Check if current month is displayed somewhere
-        let monthLabel = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@",
-                                                                currentMonth.components(separatedBy: " ")[0])).firstMatch
+        let monthPredicate = NSPredicate(format: "label CONTAINS[c] %@",
+                                        currentMonth.components(separatedBy: " ")[0])
+        let monthLabel = app.staticTexts.containing(monthPredicate).firstMatch
         XCTAssertTrue(monthLabel.waitForExistence(timeout: 2), "Current month should be displayed")
     }
 

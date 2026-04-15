@@ -10,9 +10,10 @@ struct CustomCalendarView: View {
     var body: some View {
         VStack {
             HStack {
-                Button(action: {
-                    selectedDate = dateUtils.calendar.date(byAdding: .month, value: -1, to: selectedDate) ?? selectedDate
-                }) {
+                Button {
+                    let prev = dateUtils.calendar.date(byAdding: .month, value: -1, to: selectedDate)
+                    selectedDate = prev ?? selectedDate
+                } label: {
                     Image(systemName: "chevron.left")
                 }
                 .accessibilityIdentifier("previous_month_button")
@@ -25,14 +26,16 @@ struct CustomCalendarView: View {
 
                 Spacer()
 
-                Button(action: {
-                    let nextMonth = dateUtils.calendar.date(byAdding: .month, value: 1, to: selectedDate) ?? selectedDate
+                Button {
+                    let nextMonth = dateUtils.calendar
+                        .date(byAdding: .month, value: 1, to: selectedDate) ?? selectedDate
                     if !dateUtils.isFutureMonth(nextMonth) {
                         selectedDate = nextMonth
                     }
-                }) {
+                } label: {
                     Image(systemName: "chevron.right")
                 }
+                // swiftlint:disable:next line_length
                 .disabled(dateUtils.isFutureMonth(dateUtils.calendar.date(byAdding: .month, value: 1, to: selectedDate) ?? selectedDate))
                 .accessibilityIdentifier("next_month_button")
             }

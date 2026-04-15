@@ -15,14 +15,18 @@ struct ContentView: View {
                     .navigationTitle("Habits")
                     .toolbar {
                         ToolbarItem(placement: .navigationBarLeading) {
-                            Button(action: { showingExport = true }) {
+                            Button {
+                                showingExport = true
+                            } label: {
                                 Label("Export", systemImage: "square.and.arrow.up")
                             }
                             .accessibilityIdentifier("export_button")
                         }
 
                         ToolbarItem(placement: .primaryAction) {
-                            Button(action: { showingAddHabit = true }) {
+                            Button {
+                                showingAddHabit = true
+                            } label: {
                                 Label("Add Habit", systemImage: "plus")
                             }
                             .accessibilityIdentifier("add_habit_button")

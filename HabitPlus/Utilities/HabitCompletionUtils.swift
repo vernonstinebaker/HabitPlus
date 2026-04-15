@@ -54,8 +54,11 @@ enum HabitCompletionUtils {
 
         for date in sortedDates {
             if let last = lastDate,
-               dateUtils.calendar.isDate(date, equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!, toGranularity: .day)
-            {
+               dateUtils.calendar.isDate(
+                   date,
+                   equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!,
+                   toGranularity: .day
+               ) {
                 currentSequence += 1
             } else {
                 currentSequence = 1

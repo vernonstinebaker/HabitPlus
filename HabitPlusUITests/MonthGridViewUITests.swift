@@ -49,7 +49,9 @@ final class MonthGridViewUITests: XCTestCase {
 
     func testYearNavigationButtonsExist() {
         createHabitAndNavigateToOverview("Year Nav Habit")
-        XCTAssertTrue(app.buttons["previous_year_button"].waitForExistence(timeout: 3), "Previous year button should exist")
+        XCTAssertTrue(
+            app.buttons["previous_year_button"].waitForExistence(timeout: 3),
+            "Previous year button should exist")
         XCTAssertTrue(app.buttons["next_year_button"].waitForExistence(timeout: 3), "Next year button should exist")
     }
 
@@ -69,7 +71,9 @@ final class MonthGridViewUITests: XCTestCase {
 
         let yearInt = Int(initialYear) ?? 0
         let expectedPrev = String(yearInt - 1)
-        XCTAssertTrue(app.staticTexts[expectedPrev].waitForExistence(timeout: 3), "Year should decrement after tapping previous")
+        XCTAssertTrue(
+            app.staticTexts[expectedPrev].waitForExistence(timeout: 3),
+            "Year should decrement after tapping previous")
     }
 
     func testNextYearButtonDisabledForCurrentYear() {

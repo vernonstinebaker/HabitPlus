@@ -42,9 +42,9 @@ struct HabitListView: View {
         .navigationTitle("Habits")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: {
+                Button {
                     // Archive toggle functionality removed for now
-                }) {
+                } label: {
                     Image(systemName: "archivebox")
                 }
                 .accessibilityIdentifier("toggle_archived_view")

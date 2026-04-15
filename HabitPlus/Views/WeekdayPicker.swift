@@ -4,34 +4,40 @@ struct WeekdayPicker: View {
     @Binding var selectedDays: DaySelection
     @State private var hoveredDay: DaySelection = []
 
-    private let days: [(DaySelection, String, String)] = [
-        (.sunday, "S", "Sunday"),
-        (.monday, "M", "Monday"),
-        (.tuesday, "T", "Tuesday"),
-        (.wednesday, "W", "Wednesday"),
-        (.thursday, "T", "Thursday"),
-        (.friday, "F", "Friday"),
-        (.saturday, "S", "Saturday"),
+    private struct Day {
+        let selection: DaySelection
+        let label: String
+        let fullName: String
+    }
+
+    private let days: [Day] = [
+        Day(selection: .sunday, label: "S", fullName: "Sunday"),
+        Day(selection: .monday, label: "M", fullName: "Monday"),
+        Day(selection: .tuesday, label: "T", fullName: "Tuesday"),
+        Day(selection: .wednesday, label: "W", fullName: "Wednesday"),
+        Day(selection: .thursday, label: "T", fullName: "Thursday"),
+        Day(selection: .friday, label: "F", fullName: "Friday"),
+        Day(selection: .saturday, label: "S", fullName: "Saturday")
     ]
 
     var body: some View {
         VStack(alignment: .center, spacing: 12) {
             HStack(spacing: 8) {
-                ForEach(days, id: \.0.rawValue) { day, label, fullName in
+                ForEach(days, id: \.selection.rawValue) { day in
                     DayButton(
-                        label: label,
-                        fullName: fullName,
-                        identifier: "day_button_\(fullName.lowercased())",
-                        isSelected: selectedDays.contains(day),
-                        isHovered: hoveredDay.contains(day)
+                        label: day.label,
+                        fullName: day.fullName,
+                        identifier: "day_button_\(day.fullName.lowercased())",
+                        isSelected: selectedDays.contains(day.selection),
+                        isHovered: hoveredDay.contains(day.selection)
                     ) {
-                        selectedDays.toggle(day)
+                        selectedDays.toggle(day.selection)
                     }
                     .onHover { isHovered in
                         if isHovered {
-                            hoveredDay.insert(day)
+                            hoveredDay.insert(day.selection)
                         } else {
-                            hoveredDay.remove(day)
+                            hoveredDay.remove(day.selection)
                         }
                     }
                 }

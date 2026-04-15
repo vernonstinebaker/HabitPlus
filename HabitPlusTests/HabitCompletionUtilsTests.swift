@@ -112,7 +112,7 @@ final class HabitCompletionUtilsTests: XCTestCase {
         let dates = try [
             XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 1))),
             XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 2))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 3))),
+            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 3)))
         ]
 
         let maxSequence = HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
@@ -125,7 +125,7 @@ final class HabitCompletionUtilsTests: XCTestCase {
             XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 2))),
             XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 4))),
             XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 5))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 6))),
+            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 6)))
         ]
 
         let maxSequence = HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)

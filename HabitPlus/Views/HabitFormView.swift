@@ -170,6 +170,16 @@ struct HabitFormView: View {
 
     // MARK: - Save
 
+    private func scheduleNotificationIfNeeded(for habit: Habit) {
+        Task {
+            if hasReminder, !isArchived {
+                await NotificationManager.shared.scheduleNotification(for: habit)
+            } else {
+                await NotificationManager.shared.removeNotifications(for: habit)
+            }
+        }
+    }
+
     private func saveHabit() {
         // Validate form
         guard isValidHabit else {
@@ -200,13 +210,7 @@ struct HabitFormView: View {
             habit.isArchived = isArchived
 
             // Schedule/cancel notifications
-            Task {
-                if hasReminder, !isArchived {
-                    await NotificationManager.shared.scheduleNotification(for: habit)
-                } else {
-                    await NotificationManager.shared.removeNotifications(for: habit)
-                }
-            }
+            scheduleNotificationIfNeeded(for: habit)
         } else {
             // Create new habit
             let creationDate = startDate ?? Date()
@@ -225,11 +229,7 @@ struct HabitFormView: View {
             modelContext.insert(newHabit)
 
             // Schedule notification if enabled
-            if hasReminder, !isArchived {
-                Task {
-                    await NotificationManager.shared.scheduleNotification(for: newHabit)
-                }
-            }
+            scheduleNotificationIfNeeded(for: newHabit)
         }
 
         dismiss()

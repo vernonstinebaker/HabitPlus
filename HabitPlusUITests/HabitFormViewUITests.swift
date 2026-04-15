@@ -40,7 +40,7 @@ final class HabitFormViewUITests: XCTestCase {
             "name",
             "Name",
             "habitName",
-            "habit_name",
+            "habit_name"
         ]
 
         for identifier in possibleIdentifiers {
@@ -52,6 +52,7 @@ final class HabitFormViewUITests: XCTestCase {
 
         // Try finding by placeholder value
         let fieldsWithPlaceholder = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS[cd] 'name'"))
+        // swiftlint:disable:next empty_count
         if fieldsWithPlaceholder.count > 0 {
             return fieldsWithPlaceholder.firstMatch
         }
@@ -182,7 +183,8 @@ final class HabitFormViewUITests: XCTestCase {
 
         // Verify habit was created
         let habitExists = app.staticTexts["Multiple Per Day Habit"].waitForExistence(timeout: 3) ||
-            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Multiple Per Day'")).firstMatch.waitForExistence(timeout: 2)
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Multiple Per Day'"))
+                .firstMatch.waitForExistence(timeout: 2)
         XCTAssertTrue(habitExists, "Multiple per day habit should be created")
     }
 
@@ -207,7 +209,8 @@ final class HabitFormViewUITests: XCTestCase {
 
         // Verify habit was created
         let habitExists = app.staticTexts["Notes Habit"].waitForExistence(timeout: 3) ||
-            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Notes Habit'")).firstMatch.waitForExistence(timeout: 2)
+            app.buttons.matching(NSPredicate(format: "label CONTAINS 'Notes Habit'"))
+                .firstMatch.waitForExistence(timeout: 2)
         XCTAssertTrue(habitExists, "Notes habit should be created")
     }
 
@@ -228,7 +231,9 @@ final class HabitFormViewUITests: XCTestCase {
 
             // Form should still be open (name field still visible)
             let nameField = findNameField()
-            XCTAssertTrue(nameField.waitForExistence(timeout: 2), "Form should stay open when trying to save with empty name")
+            XCTAssertTrue(
+                nameField.waitForExistence(timeout: 2),
+                "Form should stay open when trying to save with empty name")
         }
     }
 
@@ -259,6 +264,7 @@ final class HabitFormViewUITests: XCTestCase {
             nameField.typeText("Keyboard Test")
 
             // Keyboard should be visible
+            // swiftlint:disable:next empty_count
             XCTAssertFalse(app.keyboards.count == 0, "Keyboard should be visible")
 
             saveHabit()

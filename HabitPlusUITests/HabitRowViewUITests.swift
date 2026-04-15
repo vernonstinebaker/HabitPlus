@@ -64,7 +64,8 @@ final class HabitRowViewUITests: XCTestCase {
         nameField.typeText(name)
 
         // Enable "Multiple times per day" toggle
-        let multipleToggle = app.switches.matching(NSPredicate(format: "label CONTAINS[c] 'Multiple times per day'")).firstMatch
+        let multiplePredicate = NSPredicate(format: "label CONTAINS[c] 'Multiple times per day'")
+        let multipleToggle = app.switches.matching(multiplePredicate).firstMatch
         if multipleToggle.waitForExistence(timeout: 2) {
             multipleToggle.tap()
             // Increment stepper to reach target (starts at 2, tap (target-2) times)
@@ -189,8 +190,8 @@ final class HabitRowViewUITests: XCTestCase {
 
         let incrementButton = app.buttons.matching(NSPredicate(format: "label == 'Increment'")).firstMatch
         if incrementButton.waitForExistence(timeout: 2) {
-            for _ in 0 ..< 5 {
-                if incrementButton.isEnabled { incrementButton.tap() }
+            for _ in 0 ..< 5 where incrementButton.isEnabled {
+                incrementButton.tap()
             }
             // Increment should be disabled once at target
             XCTAssertFalse(incrementButton.isEnabled, "Increment should be disabled when at target")
@@ -207,7 +208,9 @@ final class HabitRowViewUITests: XCTestCase {
         completionButton.tap()
 
         let noteAlert = app.alerts["Add Note"]
-        XCTAssertTrue(noteAlert.waitForExistence(timeout: 2), "Note alert should appear for habits with allowsNote enabled")
+        XCTAssertTrue(
+            noteAlert.waitForExistence(timeout: 2),
+            "Note alert should appear for habits with allowsNote enabled")
     }
 
     func testNoteAlertDoesNotAppearForNonAllowsNoteHabit() {
@@ -218,7 +221,9 @@ final class HabitRowViewUITests: XCTestCase {
         completionButton.tap()
 
         let noteAlert = app.alerts["Add Note"]
-        XCTAssertFalse(noteAlert.waitForExistence(timeout: 1), "Note alert should NOT appear for habits without allowsNote")
+        XCTAssertFalse(
+            noteAlert.waitForExistence(timeout: 1),
+            "Note alert should NOT appear for habits without allowsNote")
 
         let checkmark = app.images["completion_checkmark"]
         XCTAssertTrue(checkmark.waitForExistence(timeout: 2), "Habit should complete without note alert")

@@ -107,6 +107,8 @@ final class CalendarHabitListUITests: XCTestCase {
         dayCell.press(forDuration: 1.0)
 
         let nameField = app.textFields["habit_name_field"]
-        XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Habit form should open after long press on calendar date")
+        XCTAssertTrue(
+            nameField.waitForExistence(timeout: 3),
+            "Habit form should open after long press on calendar date")
     }
 }

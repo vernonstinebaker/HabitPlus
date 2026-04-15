@@ -8,8 +8,12 @@ final class ExportManagerTests: XCTestCase {
     func testExportToJSONCreatesFile() throws {
         // Given - Create test habits
         let habits = [
-            Habit(name: "Test Habit 1", desc: "Description 1", color: .blue, type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date()),
-            Habit(name: "Test Habit 2", desc: "Description 2", color: .green, type: .oncePerDay, targetPerDay: 1, allowsNote: true, creationDate: Date()),
+            Habit(
+                name: "Test Habit 1", desc: "Description 1", color: .blue,
+                type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date()),
+            Habit(
+                name: "Test Habit 2", desc: "Description 2", color: .green,
+                type: .oncePerDay, targetPerDay: 1, allowsNote: true, creationDate: Date())
         ]
 
         // When - Export to JSON
@@ -25,7 +29,9 @@ final class ExportManagerTests: XCTestCase {
 
     func testExportToJSONContainsHabitData() throws {
         // Given
-        let habit = Habit(name: "Export Test", desc: "Test Description", color: .red, type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
+        let habit = Habit(
+            name: "Export Test", desc: "Test Description", color: .red,
+            type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
 
         // When
         let url = try ExportManager.shared.exportHabits([habit], format: .json)
@@ -50,7 +56,9 @@ final class ExportManagerTests: XCTestCase {
     func testExportToCSVCreatesFile() throws {
         // Given
         let habits = [
-            Habit(name: "CSV Test", desc: "Test", color: .blue, type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date()),
+            Habit(
+                name: "CSV Test", desc: "Test", color: .blue,
+                type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
         ]
 
         // When
@@ -81,7 +89,9 @@ final class ExportManagerTests: XCTestCase {
 
     func testExportToCSVEscapesSpecialCharacters() throws {
         // Given - Habit with comma in name
-        let habit = Habit(name: "Test, With Comma", desc: "Test", color: .blue, type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
+        let habit = Habit(
+            name: "Test, With Comma", desc: "Test", color: .blue,
+            type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
 
         // When
         let url = try ExportManager.shared.exportHabits([habit], format: .csv)

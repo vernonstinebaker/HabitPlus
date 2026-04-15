@@ -42,7 +42,8 @@ final class MonthDetailViewModel {
     }
 
     func toggleCompletion(for day: Int) {
-        guard let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: day) else { return }
+        guard let date = dateUtils.dateFromComponents(
+            year: selectedYear, month: selectedMonth, day: day) else { return }
 
         if dateUtils.isFutureDate(date) {
             return

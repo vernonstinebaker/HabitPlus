@@ -30,24 +30,34 @@ final class MonthGridViewModelTests: XCTestCase {
     @MainActor
     func testMonthName() {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthGridViewModel(
+            habit: habit, year: 2023, month: 12,
+            errorHandler: errorHandler, dateUtils: dateUtils)
         XCTAssertEqual(viewModel.monthName, "December")
     }
 
     @MainActor
     func testDayForWeekAndWeekday() {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthGridViewModel(
+            habit: habit, year: 2023, month: 12,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         // Use fixed, known values for December 2023, assuming Sunday is weekday 1
         // December 1, 2023 is a Friday (weekday 6)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 0, weekday: 5), 1, "December 1st should be at week 0, weekday 5 (Friday)")
+        XCTAssertEqual(
+            viewModel.dayForWeekAndWeekday(week: 0, weekday: 5), 1,
+            "December 1st should be at week 0, weekday 5 (Friday)")
 
         // December 31, 2023 is a Sunday (weekday 1)
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 5, weekday: 0), 31, "December 31st should be at week 5, weekday 0 (Sunday)")
+        XCTAssertEqual(
+            viewModel.dayForWeekAndWeekday(week: 5, weekday: 0), 31,
+            "December 31st should be at week 5, weekday 0 (Sunday)")
 
         // Check a day in the middle
-        XCTAssertEqual(viewModel.dayForWeekAndWeekday(week: 2, weekday: 3), 13, "December 13th should be at week 2, weekday 3 (Wednesday)")
+        XCTAssertEqual(
+            viewModel.dayForWeekAndWeekday(week: 2, weekday: 3), 13,
+            "December 13th should be at week 2, weekday 3 (Wednesday)")
 
         // Check for a day that doesn't exist
         XCTAssertNil(viewModel.dayForWeekAndWeekday(week: 0, weekday: 0), "This cell should be empty")
@@ -56,17 +66,23 @@ final class MonthGridViewModelTests: XCTestCase {
     @MainActor
     func testDaysInMonth() {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 2, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthGridViewModel(
+            habit: habit, year: 2023, month: 2,
+            errorHandler: errorHandler, dateUtils: dateUtils)
         XCTAssertEqual(viewModel.daysInMonth, 28)
 
-        let viewModel2 = MonthGridViewModel(habit: habit, year: 2024, month: 2, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel2 = MonthGridViewModel(
+            habit: habit, year: 2024, month: 2,
+            errorHandler: errorHandler, dateUtils: dateUtils)
         XCTAssertEqual(viewModel2.daysInMonth, 29)
     }
 
     @MainActor
     func testCompletionPercentage() throws {
         let habit = createTestHabit()
-        let viewModel = MonthGridViewModel(habit: habit, year: 2023, month: 12, errorHandler: errorHandler, dateUtils: dateUtils)
+        let viewModel = MonthGridViewModel(
+            habit: habit, year: 2023, month: 12,
+            errorHandler: errorHandler, dateUtils: dateUtils)
 
         let date = try XCTUnwrap(dateUtils.dateFromComponents(year: 2023, month: 12, day: 1))
         habit.addCompletion(date: date)

@@ -19,7 +19,9 @@ final class DependencyContainer {
 
     @MainActor
     func makeHabitRowViewModel(habit: Habit, date: Date, modelContext: ModelContext) -> HabitRowViewModel {
-        HabitRowViewModel(habit: habit, date: date, modelContext: modelContext, errorHandler: errorHandler, dateUtils: dateUtils)
+        HabitRowViewModel(
+            habit: habit, date: date, modelContext: modelContext,
+            errorHandler: errorHandler, dateUtils: dateUtils)
     }
 
     @MainActor

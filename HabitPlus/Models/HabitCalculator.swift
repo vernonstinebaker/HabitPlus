@@ -27,7 +27,9 @@ enum HabitCalculator {
         for currentDate in sortedCompletions {
             if let prev = previousDate {
                 // Check if this date follows the previous scheduled date
-                if isConsecutiveScheduledDay(from: prev, to: currentDate, selectedDays: habit.selectedDays, dateUtils: dateUtils) {
+                if isConsecutiveScheduledDay(
+                    from: prev, to: currentDate,
+                    selectedDays: habit.selectedDays, dateUtils: dateUtils) {
                     currentLength += 1
                 } else {
                     currentLength = 1
@@ -79,7 +81,9 @@ enum HabitCalculator {
 
         // Check if most recent completion is today or a previous scheduled day
         let mostRecentOrBefore = mostRecent <= today
-        let isRecent = isRecentScheduledDay(mostRecent, today: today, selectedDays: habit.selectedDays, dateUtils: dateUtils)
+        let isRecent = isRecentScheduledDay(
+            mostRecent, today: today,
+            selectedDays: habit.selectedDays, dateUtils: dateUtils)
 
         guard mostRecentOrBefore && isRecent else {
             return 0
@@ -91,7 +95,9 @@ enum HabitCalculator {
         for i in 1 ..< sortedCompletions.count {
             let currentDate = sortedCompletions[i]
 
-            if isConsecutiveScheduledDay(from: currentDate, to: previousDate, selectedDays: habit.selectedDays, dateUtils: dateUtils) {
+            if isConsecutiveScheduledDay(
+                from: currentDate, to: previousDate,
+                selectedDays: habit.selectedDays, dateUtils: dateUtils) {
                 currentStreak += 1
                 previousDate = currentDate
             } else {
@@ -103,7 +109,10 @@ enum HabitCalculator {
     }
 
     /// Check if two dates are consecutive scheduled days (non-scheduled days don't break streak)
-    private static func isConsecutiveScheduledDay(from earlierDate: Date, to laterDate: Date, selectedDays: DaySelection, dateUtils: DateUtils) -> Bool {
+    private static func isConsecutiveScheduledDay(
+        from earlierDate: Date, to laterDate: Date,
+        selectedDays: DaySelection, dateUtils: DateUtils
+    ) -> Bool {
         var currentDate = earlierDate
 
         while currentDate < laterDate {
@@ -130,7 +139,10 @@ enum HabitCalculator {
     }
 
     /// Check if a date is recent (today or last scheduled day before today)
-    private static func isRecentScheduledDay(_ date: Date, today: Date, selectedDays: DaySelection, dateUtils: DateUtils) -> Bool {
+    private static func isRecentScheduledDay(
+        _ date: Date, today: Date,
+        selectedDays: DaySelection, dateUtils: DateUtils
+    ) -> Bool {
         if dateUtils.isDate(date, inSameDayAs: today) {
             return true
         }

@@ -16,7 +16,8 @@ struct MonthGridView: View {
     }
 
     var body: some View {
-        NavigationLink(destination: MonthDetailView(habit: viewModel.habit, year: viewModel.year, month: viewModel.month)) {
+        NavigationLink(destination: MonthDetailView(
+            habit: viewModel.habit, year: viewModel.year, month: viewModel.month)) {
             VStack(spacing: 1) {
                 Text(viewModel.monthName)
                     .font(.caption)
@@ -37,7 +38,9 @@ struct MonthGridView: View {
                             ForEach(0 ..< 7, id: \.self) { weekday in
                                 if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
-                                        .accessibility(identifier: "day_cell_\(viewModel.month)_\(day)_\(viewModel.year)")
+                                        .accessibility(
+                                            identifier: "day_cell_\(viewModel.month)_\(day)_\(viewModel.year)"
+                                        )
                                         .accessibility(value: Text(weekdaySymbols[weekday % 7]))
                                 } else {
                                     Color.clear.frame(width: cellSize, height: cellSize)

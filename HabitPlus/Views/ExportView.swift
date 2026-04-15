@@ -28,7 +28,10 @@ struct ExportView: View {
                 .listRowBackground(Color.white.opacity(0.45))
 
                 Section("About Export") {
-                    Text("JSON export includes all habit data including completion history. CSV export includes habit summaries only.")
+                    Text(
+                        "JSON export includes all habit data including completion history. " +
+                        "CSV export includes habit summaries only."
+                    )
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

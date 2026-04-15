@@ -126,10 +126,14 @@ struct AppBackgroundGradient: View {
     var body: some View {
         LinearGradient(
             stops: [
-                .init(color: Color(red: 0.47, green: 0.78, blue: 0.25).opacity(0.38), location: 0.0), // Spring green (icon top-left)
-                .init(color: Color(red: 0.22, green: 0.68, blue: 0.42).opacity(0.30), location: 0.35), // Jade green (icon mid)
-                .init(color: Color(red: 0.12, green: 0.58, blue: 0.55).opacity(0.32), location: 0.65), // Teal (icon mid-right)
-                .init(color: Color(red: 0.10, green: 0.50, blue: 0.62).opacity(0.38), location: 1.0), // Deep teal (icon bottom-right)
+                // Spring green (icon top-left)
+                .init(color: Color(red: 0.47, green: 0.78, blue: 0.25).opacity(0.38), location: 0.0),
+                // Jade green (icon mid)
+                .init(color: Color(red: 0.22, green: 0.68, blue: 0.42).opacity(0.30), location: 0.35),
+                // Teal (icon mid-right)
+                .init(color: Color(red: 0.12, green: 0.58, blue: 0.55).opacity(0.32), location: 0.65),
+                // Deep teal (icon bottom-right)
+                .init(color: Color(red: 0.10, green: 0.50, blue: 0.62).opacity(0.38), location: 1.0)
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing

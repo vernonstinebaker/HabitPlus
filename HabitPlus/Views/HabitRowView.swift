@@ -61,6 +61,7 @@ struct HabitRowView: View {
                         }
                         .buttonStyle(.borderless)
                         .disabled(isFuture)
+                        // swiftlint:disable:next line_length
                         .accessibilityIdentifier("completion_button_\(habit.name.replacingOccurrences(of: " ", with: "_"))")
                         Spacer()
                     }

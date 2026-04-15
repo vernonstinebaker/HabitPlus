@@ -7,11 +7,11 @@ final class HabitDuplicateNameTests: XCTestCase {
     var modelContainer: ModelContainer!
     var modelContext: ModelContext!
 
-    override func setUp() {
-        super.setUp()
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         let schema = Schema([Habit.self])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-        modelContainer = try! ModelContainer(for: schema, configurations: [configuration])
+        modelContainer = try ModelContainer(for: schema, configurations: [configuration])
         modelContext = ModelContext(modelContainer)
     }
 
@@ -157,9 +157,18 @@ final class HabitDuplicateNameTests: XCTestCase {
     func testDuplicateNameDetection_MultipleHabits() throws {
         // Given - Create multiple habits
         let habits = [
-            Habit(name: "Exercise", desc: "Running", color: .blue, type: .oncePerDay, targetPerDay: 1, allowsNote: false, selectedDays: .all, creationDate: Date()),
-            Habit(name: "Reading", desc: "Reading", color: .green, type: .oncePerDay, targetPerDay: 1, allowsNote: false, selectedDays: .all, creationDate: Date()),
-            Habit(name: "Meditation", desc: "Meditation", color: .purple, type: .oncePerDay, targetPerDay: 1, allowsNote: false, selectedDays: .all, creationDate: Date()),
+            Habit(
+                name: "Exercise", desc: "Running", color: .blue,
+                type: .oncePerDay, targetPerDay: 1, allowsNote: false,
+                selectedDays: .all, creationDate: Date()),
+            Habit(
+                name: "Reading", desc: "Reading", color: .green,
+                type: .oncePerDay, targetPerDay: 1, allowsNote: false,
+                selectedDays: .all, creationDate: Date()),
+            Habit(
+                name: "Meditation", desc: "Meditation", color: .purple,
+                type: .oncePerDay, targetPerDay: 1, allowsNote: false,
+                selectedDays: .all, creationDate: Date())
         ]
 
         for habit in habits {
