@@ -52,3 +52,7 @@ Carthage/Build/
 # Temporary/Network Files
 .smbdelete*
 .!*!project.pbxproj
+
+# Local signing overrides (do not commit a team ID)
+Local.xcconfig
+**/Local.xcconfig
