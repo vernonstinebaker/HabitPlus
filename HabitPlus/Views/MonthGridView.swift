@@ -1,47 +1,59 @@
 import SwiftUI
 
 struct MonthGridView: View {
-    // Properties
+    @Environment(AppSettings.self) private var settings
     @State private var viewModel: MonthGridViewModel
+
     private let cellSize: CGFloat = 14
-    private let cellSpacing: CGFloat = 1
-    private let weekdaySymbols = Calendar.current.veryShortWeekdaySymbols
+    private let cellSpacing: CGFloat = 2
 
     init(habit: Habit, year: Int, month: Int) {
-        _viewModel = State(wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(
-            habit: habit,
-            year: year,
-            month: month
-        ))
+        _viewModel = State(
+            wrappedValue: DependencyContainer.shared.makeMonthGridViewModel(
+                habit: habit,
+                year: year,
+                month: month
+            )
+        )
+    }
+
+    private var weekdaySymbols: [String] {
+        settings.dateUtils.veryShortWeekdaySymbols
+    }
+
+    private var habitColor: Color {
+        Color(hex: viewModel.habit.color)
     }
 
     var body: some View {
-        NavigationLink(destination: MonthDetailView(
-            habit: viewModel.habit, year: viewModel.year, month: viewModel.month)) {
-            VStack(spacing: 1) {
+        NavigationLink(
+            destination: MonthDetailView(
+                habit: viewModel.habit,
+                year: viewModel.year,
+                month: viewModel.month
+            )
+        ) {
+            VStack(spacing: 3) {
                 Text(viewModel.monthName)
-                    .font(.caption)
-                    .fontWeight(.medium)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
                     .padding(.bottom, 1)
 
                 HStack(spacing: cellSpacing) {
-                    ForEach(weekdaySymbols, id: \.self) { symbol in
+                    ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                         Text(symbol)
-                            .font(.system(size: 8))
+                            .font(.system(size: 8, weight: .medium))
+                            .foregroundStyle(.secondary)
                             .frame(width: cellSize)
                     }
                 }
 
                 VStack(spacing: cellSpacing) {
-                    ForEach(0 ..< 6) { week in
+                    ForEach(0 ..< 6, id: \.self) { week in
                         HStack(spacing: cellSpacing) {
                             ForEach(0 ..< 7, id: \.self) { weekday in
                                 if let day = viewModel.dayForWeekAndWeekday(week: week, weekday: weekday) {
                                     dayView(for: day)
-                                        .accessibility(
-                                            identifier: "day_cell_\(viewModel.month)_\(day)_\(viewModel.year)"
-                                        )
-                                        .accessibility(value: Text(weekdaySymbols[weekday % 7]))
                                 } else {
                                     Color.clear.frame(width: cellSize, height: cellSize)
                                 }
@@ -49,33 +61,44 @@ struct MonthGridView: View {
                         }
                     }
                 }
+
+                Spacer(minLength: 0)
             }
-            .padding(2)
+            .padding(6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .glassCard()
             .id("\(viewModel.year)_\(viewModel.month)")
-            .accessibilityElement(children: .combine)
-            .accessibility(identifier: "month_grid_\(viewModel.month)_\(viewModel.year)")
         }
         .buttonStyle(.plain)
-        .background(Color.clear)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(viewModel.monthName) \(viewModel.year)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("month_grid_\(viewModel.month)_\(viewModel.year)")
+        .onAppear {
+            viewModel.dateUtils = settings.dateUtils
+        }
+        .onChange(of: settings.firstWeekday) { _, _ in
+            viewModel.dateUtils = settings.dateUtils
+        }
     }
 
     private func dayView(for day: Int) -> some View {
         let completionPercentage = viewModel.completionPercentage(for: day)
+        let fg: Color = completionPercentage > 0.5 ? habitColor.contrastingForeground : .secondary
 
-        return RoundedRectangle(cornerRadius: 2)
-            .fill(Color(hex: viewModel.habit.color).opacity(completionPercentage))
-            .frame(width: cellSize - 2, height: cellSize - 2)
-            .overlay(
-                RoundedRectangle(cornerRadius: 2)
-                    .strokeBorder(Color(hex: viewModel.habit.color),
-                                  lineWidth: completionPercentage == 0 ? 0.5 : 0)
-            )
-            .overlay(
+        return RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+            .fill(habitColor.opacity(completionPercentage == 0 ? 0.08 : completionPercentage))
+            .frame(width: cellSize - 1, height: cellSize - 1)
+            .overlay {
+                RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                    .strokeBorder(habitColor.opacity(0.45), lineWidth: completionPercentage == 0 ? 0.5 : 0)
+            }
+            .overlay {
                 Text("\(day)")
-                    .font(.system(size: 6))
-                    .foregroundStyle(completionPercentage > 0.5 ? .white : .secondary)
-            )
+                    .font(.system(size: 6, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(fg)
+            }
             .frame(width: cellSize, height: cellSize)
     }
 }

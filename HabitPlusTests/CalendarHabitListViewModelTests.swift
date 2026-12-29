@@ -1,31 +1,34 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
 import SwiftUI
-import XCTest
+import Testing
 
+@Suite("CalendarHabitListViewModel Tests")
 @MainActor
-final class CalendarHabitListViewModelTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
-    var errorHandler: ErrorHandler!
+struct CalendarHabitListViewModelTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
+    private let errorHandler = ErrorHandler()
 
-    override func setUp() async throws {
+    init() throws {
         let schema = Schema([Habit.self, HabitEntry.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
-
-        errorHandler = ErrorHandler()
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
-        errorHandler = nil
-    }
-
-    func testInitialization() {
-        let habit = createTestHabit()
+    @Test("Initialization retains habits, selected date, and error handler")
+    func initialization() {
+        let habit = Habit(
+            name: "Test Habit",
+            desc: "Test Description",
+            color: .blue,
+            type: .oncePerDay,
+            targetPerDay: 1,
+            allowsNote: false
+        )
+        modelContext.insert(habit)
         let selectedDate = Date()
 
         let viewModel = CalendarHabitListViewModel(
@@ -34,30 +37,9 @@ final class CalendarHabitListViewModelTests: XCTestCase {
             errorHandler: errorHandler
         )
 
-        XCTAssertEqual(viewModel.habits.count, 1)
-        XCTAssertEqual(viewModel.habits.first, habit)
-        XCTAssertEqual(viewModel.selectedDate, selectedDate)
-        XCTAssertNotNil(viewModel.errorHandler)
-    }
-
-    private func createTestHabit(
-        name: String = "Test Habit",
-        desc: String = "Test Description",
-        color: Color = .blue,
-        type: HabitType = .oncePerDay,
-        allowsNote: Bool = false,
-        creationDate: Date = Date()
-    ) -> Habit {
-        let habit = Habit(
-            name: name,
-            desc: desc,
-            color: color,
-            type: type,
-            targetPerDay: 1,
-            allowsNote: allowsNote
-        )
-        habit.creationDate = creationDate
-        modelContext.insert(habit)
-        return habit
+        #expect(viewModel.habits.count == 1)
+        #expect(viewModel.habits.first == habit)
+        #expect(viewModel.selectedDate == selectedDate)
+        #expect(viewModel.errorHandler === errorHandler)
     }
 }

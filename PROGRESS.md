@@ -52,3 +52,23 @@
 - Added `AppVersion.swift`, moved `NotificationManager` to `HabitPlus/Utilities/NotificationManager.swift` (`@MainActor @Observable` + injectable `NotificationCentering` + implemented `scheduleAllHabitNotifications(for:)`), moved `AppDelegate` to `HabitPlus/AppDelegate.swift`, moved `DaySelection` to `HabitPlus/Models/DaySelection.swift` (one primary type per file), removed stale broken orphans (`Hex.swift`, `ColorHexTests.swift`, `HabitDataPersistenceTests.swift`, broken `HabitPersistenceTests.swift`).
 - Replaced `fatalError` on `ModelContainer` failure in `HabitPlusApp` with `ContentUnavailableView`.
 - Made `DateUtils` `Sendable`; Swift 6 build succeeded with only 1 remaining pre-existing warning (`UIScreen.main` in `HabitRowView.swift:71`, fixed in Phase 3) plus AppIntents metadata note.
+
+## 2026-12-29 — Phase 2 (TDD) & Round 1 Visual QA
+- Migrated all 21 unit test files in `HabitPlusTests/` to Swift Testing (`@Suite`, `@Test`, `#expect`, `#require`). Zero `XCTest` references remain in `HabitPlusTests/`.
+- **RED run (remote simulator):** 8 targeted assertions failed for exact expected reasons (`isCompleted` over-target, last-day-of-month timestamp, year dedup/target/Dec 31, Monday-first `firstWeekdayOffset` & `datesInMonth`, `Color.toHex()` rounding, `ExportManager` hardcoded `"1.0"`).
+- **GREEN fixes + bonus real bug catch:** Fixed all 8 bugs plus caught `Calendar(identifier: .gregorian).locale` returning `Optional(Locale(identifier: ""))` (empty fixed locale -> `"M12"` instead of `"December"`); fixed via `DateUtils.effectiveLocale`.
+- Verified `make lint` passes 0/60 violations and 0/60 formatting issues; Debug, Release, and `build-for-testing` all compile with zero Swift warnings across all 3 targets.
+- **Round 1 screenshots (Light mode, 5 screens):** Inspected `01_habits_light`, `02_archived_light`, `03_overview_light`, `04_month_detail_light`, `05_month_notes_light`. Found and fixed 5 visual/UX defects (`ISS-029`–`ISS-033`): `Label` column alignment gap in row subtitles, default blue vs leaf-green accent color, interactive checkbox on archived row, streak card hidden under tab bar in yearly overview + uneven month header heights, and empty 6th row / future-day denominator in MonthDetailView.
+
+## 2026-12-29 — Rounds 2–5: Visual Polish, Functional UI Tests, iPad & Mutation Checks
+- **Round 2:** All 91/91 Swift Testing unit tests passed in 3.58s; 15 Light/Dark/Empty screenshots captured & reviewed. Caught and fixed `ISS-034`–`ISS-038` (Dark Mode `WeekdayPicker` contrast, `ExportView` version wrapping, `SettingsView` floating-tab-bar overlap, `CalendarHabitList` row navigation, `MonthGridView` identifier placement).
+- **Round 3:** 19/19 Light/Dark/Empty screenshots captured including `03_overview`, `04_month_detail`, and `05_month_notes`; visually verified every fix. Existing functional UI test suites passed (including `HabitDuplicateNameUITests` 5/5, `HabitFormViewUITests` 13/13, `HabitListViewUITests` 5/5, `HabitOverviewViewUITests` 8/8, `HabitPlusUITests` 1/1, `MonthGridViewUITests` 4/4, `NotificationUITests` 4/4 + 1 skipped). Caught 2 pre-existing `HabitFormValidationUITests` failures caused by keyboard staying open over `WeekdayPicker` on iOS 26/27; added `.submitLabel(.done)` and `.scrollDismissesKeyboard(.interactively)` (`ISS-040`), plus fixed Dark Mode selected-day contrast in `CustomCalendarView` (`ISS-039`).
+- **Round 4:** Verified updated iPhone Dark Calendar & Settings (`Version`, `Privacy`, and `License` all sit completely clear above the floating tab bar!) plus iPad Pro 13-inch Light (`ipad_01_habits_light`, `ipad_03_overview_light` — all 12 months visible above the fold). Verified clean Release build (0 compiler warnings, stamped `2026.12.29 / 2026122901 / 467d4c2`) and clean Debug build (`codesign --verify --deep --strict` OK).
+- **Round 5 (Mutation Checks & Restored Suite):**
+  - Mutation 1 (`HabitCalculator.isCompleted`: `>=` -> `==`): caught by `HabitCalculatorTests`.
+  - Mutation 2 (`HabitCalculator.isConsecutiveScheduledDay`: disabled skip): caught by `HabitCalculatorTests`.
+  - Mutation 3 (`HabitFormViewModel.hasDuplicateName`: dropped self-exclusion): caught by `HabitDuplicateNameTests`.
+  - Mutation 4 (`DateUtils.firstWeekdayOffset`: ignored `firstWeekday`): caught by `DateUtilsTests`.
+  - Restored full suite: **91/91 Swift Testing unit tests passed in 21 suites** (0 failures).
+- **Privacy & secret scan:** Clean — zero private hostnames, LAN/Tailscale IPs, team IDs, home paths, or tokens in repository files.
+- **Showcase screenshots:** Saved 7 verified synthetic-fixture images in `docs/screenshots/`.

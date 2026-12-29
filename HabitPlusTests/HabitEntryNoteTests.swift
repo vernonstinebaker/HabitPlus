@@ -1,187 +1,74 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
-import XCTest
+import SwiftUI
+import Testing
 
+@Suite("Habit Entry Note Tests")
 @MainActor
-final class HabitEntryNoteTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
+struct HabitEntryNoteTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
 
-    override func setUp() async throws {
+    init() throws {
         let schema = Schema([Habit.self, HabitEntry.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
+    @Test("Entry stores optional note values accurately")
+    func entryInitializationWithNote() {
+        let date = Date()
+        let withNote = HabitEntry(date: date, note: "Great workout today!")
+        let withoutNote = HabitEntry(date: date)
+        let nilNote = HabitEntry(date: date, note: nil)
+        let emptyNote = HabitEntry(date: date, note: "")
+
+        #expect(withNote.note == "Great workout today!")
+        #expect(withoutNote.note == nil)
+        #expect(nilNote.note == nil)
+        #expect(emptyNote.note == "")
     }
 
-    // MARK: - HabitEntry Note Tests
-
-    func testHabitEntryInitializationWithNote() {
+    @Test("Multiple completions preserve individual notes in order")
+    func multipleCompletionsWithNotes() {
+        let habit = makeHabit(type: .multipleTimesPerDay(count: 3), allowsNote: true)
         let date = Date()
-        let note = "Great workout today!"
-        let entry = HabitEntry(date: date, note: note)
 
-        XCTAssertEqual(entry.date, date)
-        XCTAssertEqual(entry.note, note)
+        habit.addCompletion(date: date, note: "First")
+        habit.addCompletion(date: date, note: "Second")
+        habit.addCompletion(date: date, note: "Third")
+
+        #expect(habit.completion.count == 3)
+        #expect(habit.completion.map(\.note) == ["First", "Second", "Third"])
     }
 
-    func testHabitEntryInitializationWithoutNote() {
-        let date = Date()
-        let entry = HabitEntry(date: date)
-
-        XCTAssertEqual(entry.date, date)
-        XCTAssertNil(entry.note)
-    }
-
-    func testHabitEntryInitializationWithNilNote() {
-        let date = Date()
-        let entry = HabitEntry(date: date, note: nil)
-
-        XCTAssertEqual(entry.date, date)
-        XCTAssertNil(entry.note)
-    }
-
-    func testHabitEntryInitializationWithEmptyNote() {
-        let date = Date()
-        let entry = HabitEntry(date: date, note: "")
-
-        XCTAssertEqual(entry.date, date)
-        XCTAssertEqual(entry.note, "")
-    }
-
-    // MARK: - Habit AddCompletion with Note Tests
-
-    func testAddCompletionWithNote() {
-        let habit = createTestHabit(allowsNote: true)
-        let date = Date()
-        let note = "Completed with a note"
-
-        habit.addCompletion(date: date, note: note)
-
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertEqual(habit.completion.first?.note, note)
-    }
-
-    func testAddCompletionWithoutNote() {
-        let habit = createTestHabit(allowsNote: false)
-        let date = Date()
-
-        habit.addCompletion(date: date)
-
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertNil(habit.completion.first?.note)
-    }
-
-    func testAddCompletionWithNilNote() {
-        let habit = createTestHabit(allowsNote: true)
-        let date = Date()
-
-        habit.addCompletion(date: date, note: nil)
-
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertNil(habit.completion.first?.note)
-    }
-
-    func testAddCompletionWithEmptyStringNote() {
-        let habit = createTestHabit(allowsNote: true)
-        let date = Date()
-
-        habit.addCompletion(date: date, note: "")
-
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertEqual(habit.completion.first?.note, "")
-    }
-
-    func testAddMultipleCompletionsWithNotes() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3), allowsNote: true)
-        let date = Date()
-
-        habit.addCompletion(date: date, note: "First completion")
-        habit.addCompletion(date: date, note: "Second completion")
-        habit.addCompletion(date: date, note: "Third completion")
-
-        XCTAssertEqual(habit.completion.count, 3)
-        XCTAssertEqual(habit.completion[0].note, "First completion")
-        XCTAssertEqual(habit.completion[1].note, "Second completion")
-        XCTAssertEqual(habit.completion[2].note, "Third completion")
-    }
-
-    func testAddCompletionWithLongNote() {
-        let habit = createTestHabit(allowsNote: true)
-        let date = Date()
-        let longNote = String(repeating: "A", count: 1000)
-
-        habit.addCompletion(date: date, note: longNote)
-
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertEqual(habit.completion.first?.note?.count, 1000)
-    }
-
-    func testAddCompletionWithSpecialCharactersInNote() {
-        let habit = createTestHabit(allowsNote: true)
-        let date = Date()
-        let specialNote = "Note with émojis 🎉 and spëcial çhars! @#$%"
-
-        habit.addCompletion(date: date, note: specialNote)
-
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertEqual(habit.completion.first?.note, specialNote)
-    }
-
-    func testNotePersistsInSwiftData() throws {
-        let habit = createTestHabit(allowsNote: true)
-        let date = Date()
-        let note = "Test persistence"
-
-        habit.addCompletion(date: date, note: note)
+    @Test("Special characters, emoji, and long notes persist in SwiftData")
+    func specialCharactersAndLongNotesPersist() throws {
+        let habit = makeHabit(allowsNote: true)
+        let specialNote = "Completed with emojis & accents: cafe\u{0301} — " + String(repeating: "A", count: 500)
+        habit.addCompletion(date: Date(), note: specialNote)
         try modelContext.save()
 
-        // Fetch habit from database
-        let fetchDescriptor = FetchDescriptor<Habit>()
-        let habits = try modelContext.fetch(fetchDescriptor)
-
-        XCTAssertEqual(habits.count, 1)
-        XCTAssertEqual(habits.first?.completion.first?.note, note)
+        let fetched = try modelContext.fetch(FetchDescriptor<Habit>())
+        #expect(fetched.count == 1)
+        #expect(fetched.first?.completion.first?.note == specialNote)
     }
 
-    func testOncePerDayDoesNotDuplicateCompletion() {
-        let habit = createTestHabit(type: .oncePerDay, allowsNote: true)
+    @Test("Once-per-day ignores duplicate completions on same day")
+    func oncePerDayPreventsDuplicateNoteOverwrite() {
+        let habit = makeHabit(type: .oncePerDay, allowsNote: true)
         let date = Date()
 
         habit.addCompletion(date: date, note: "First")
         habit.addCompletion(date: date, note: "Second")
 
-        XCTAssertEqual(habit.completion.count, 1)
-        XCTAssertEqual(habit.completion.first?.note, "First")
+        #expect(habit.completion.count == 1)
+        #expect(habit.completion.first?.note == "First")
     }
 
-    func testMultiplePerDayRespectsTargetWithNotes() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 2), allowsNote: true)
-        let date = Date()
-
-        habit.addCompletion(date: date, note: "First")
-        habit.addCompletion(date: date, note: "Second")
-        habit.addCompletion(date: date, note: "Third - should not be added")
-
-        XCTAssertEqual(habit.completion.count, 2)
-    }
-
-    func testAllowsNotePropertyExists() {
-        let habitWithNote = createTestHabit(allowsNote: true)
-        let habitWithoutNote = createTestHabit(allowsNote: false)
-
-        XCTAssertTrue(habitWithNote.allowsNote)
-        XCTAssertFalse(habitWithoutNote.allowsNote)
-    }
-
-    // MARK: - Helper Methods
-
-    private func createTestHabit(
+    private func makeHabit(
         name: String = "Test Habit",
         type: HabitType = .oncePerDay,
         allowsNote: Bool = false

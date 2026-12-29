@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @Observable @MainActor
-class HabitFormViewModel {
+final class HabitFormViewModel {
     var name: String = ""
     var desc: String = ""
     var selectedColor: Color = .blue
@@ -11,24 +11,56 @@ class HabitFormViewModel {
     var targetCount: Int = 3
     var allowsNote: Bool = false
     var hasReminder: Bool = false
-    var reminderTime: Date = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!
+    var reminderTime: Date = HabitFormViewModel.defaultReminderTime()
     var isArchived: Bool = false
 
     private(set) var isEditing: Bool = false
-    private var existingHabit: Habit?
-    private var startDate: Date?
+    private let existingHabit: Habit?
+    private let startDate: Date?
+
+    var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var isValid: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && selectedDays != .none
+        !trimmedName.isEmpty && selectedDays != .none
+    }
+
+    func hasDuplicateName(in existingHabits: [Habit]) -> Bool {
+        let candidate = trimmedName
+        guard !candidate.isEmpty else { return false }
+
+        return existingHabits.contains { habit in
+            habit.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == candidate.lowercased()
+                && habit !== existingHabit
+        }
+    }
+
+    func isValid(existingHabits: [Habit]) -> Bool {
+        isValid && !hasDuplicateName(in: existingHabits)
+    }
+
+    func validationMessage(existingHabits: [Habit]) -> String? {
+        if trimmedName.isEmpty {
+            return "Please enter a habit name."
+        }
+        if hasDuplicateName(in: existingHabits) {
+            return "A habit with this name already exists."
+        }
+        if selectedDays == .none {
+            return "Please select at least one day."
+        }
+        return nil
     }
 
     init(startDate: Date? = nil) {
+        existingHabit = nil
         self.startDate = startDate
     }
 
     init(habit: Habit) {
         existingHabit = habit
+        startDate = nil
         isEditing = true
         name = habit.name
         desc = habit.desc
@@ -52,36 +84,42 @@ class HabitFormViewModel {
         }
     }
 
-    func save(modelContext: ModelContext) {
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedDesc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
+    @discardableResult
+    func save(modelContext: ModelContext) -> Habit {
+        let cleanedName = trimmedName
+        let cleanedDesc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
         let habitType: HabitType = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
         let finalReminderTime: Date? = hasReminder ? reminderTime : nil
 
         if let habit = existingHabit {
-            habit.name = trimmedName
-            habit.desc = trimmedDesc
+            habit.name = cleanedName
+            habit.desc = cleanedDesc
             habit.color = selectedColor.toHex() ?? "#000000"
             habit.selectedDays = selectedDays
             habit.type = habitType
             habit.allowsNote = allowsNote
             habit.reminderTime = finalReminderTime
             habit.isArchived = isArchived
-        } else {
-            let creationDate = startDate ?? Date()
-            let newHabit = Habit(
-                name: trimmedName,
-                desc: trimmedDesc,
-                color: selectedColor,
-                type: habitType,
-                targetPerDay: isMultiplePerDay ? targetCount : 1,
-                allowsNote: allowsNote,
-                selectedDays: selectedDays,
-                reminderTime: finalReminderTime,
-                isArchived: isArchived,
-                creationDate: creationDate
-            )
-            modelContext.insert(newHabit)
+            return habit
         }
+
+        let newHabit = Habit(
+            name: cleanedName,
+            desc: cleanedDesc,
+            color: selectedColor,
+            type: habitType,
+            targetPerDay: isMultiplePerDay ? targetCount : 1,
+            allowsNote: allowsNote,
+            selectedDays: selectedDays,
+            reminderTime: finalReminderTime,
+            isArchived: isArchived,
+            creationDate: startDate ?? Date()
+        )
+        modelContext.insert(newHabit)
+        return newHabit
+    }
+
+    private static func defaultReminderTime() -> Date {
+        Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date()) ?? Date()
     }
 }

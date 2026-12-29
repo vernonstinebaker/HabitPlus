@@ -2,9 +2,9 @@ import SwiftData
 import SwiftUI
 
 @Observable @MainActor
-class HabitRowViewModel {
+final class HabitRowViewModel {
     var habit: Habit
-    let date: Date
+    private(set) var date: Date
 
     private(set) var completedCount: Int = 0
     private(set) var isCompletedForToday: Bool = false
@@ -14,7 +14,13 @@ class HabitRowViewModel {
     private let errorHandler: ErrorHandler
     private let dateUtils: DateUtils
 
-    init(habit: Habit, date: Date, modelContext: ModelContext, errorHandler: ErrorHandler, dateUtils: DateUtils) {
+    init(
+        habit: Habit,
+        date: Date,
+        modelContext: ModelContext,
+        errorHandler: ErrorHandler,
+        dateUtils: DateUtils
+    ) {
         self.habit = habit
         self.date = date
         self.modelContext = modelContext
@@ -27,17 +33,22 @@ class HabitRowViewModel {
         Color(hex: habit.color)
     }
 
+    func updateDate(_ newDate: Date) {
+        date = newDate
+        updateState()
+    }
+
     func toggleCompletion(withNote note: String? = nil) {
         guard !isFutureDate else { return }
 
         do {
             if isCompletedForToday {
-                habit.completion.removeAll { entry in
-                    dateUtils.isDate(entry.date, inSameDayAs: date)
-                }
+                habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: date) }
             } else {
-                let newEntry = HabitEntry(date: date, note: note)
-                habit.completion.append(newEntry)
+                let normalizedDate = dateUtils.startOfDay(for: date)
+                let cleanedNote = note?.trimmingCharacters(in: .whitespacesAndNewlines)
+                let entryNote = cleanedNote?.isEmpty == false ? cleanedNote : nil
+                habit.completion.append(HabitEntry(date: normalizedDate, note: entryNote))
             }
             try modelContext.save()
             updateState()
@@ -47,13 +58,13 @@ class HabitRowViewModel {
     }
 
     func incrementCompletion(withNote note: String? = nil) {
-        guard !isFutureDate else { return }
-        guard case let .multipleTimesPerDay(target) = habit.type,
-              completedCount < target else { return }
+        guard !isFutureDate, case let .multipleTimesPerDay(target) = habit.type, completedCount < target else { return }
 
         do {
-            let newEntry = HabitEntry(date: date, note: note)
-            habit.completion.append(newEntry)
+            let normalizedDate = dateUtils.startOfDay(for: date)
+            let cleanedNote = note?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let entryNote = cleanedNote?.isEmpty == false ? cleanedNote : nil
+            habit.completion.append(HabitEntry(date: normalizedDate, note: entryNote))
             try modelContext.save()
             updateState()
         } catch {
@@ -62,13 +73,11 @@ class HabitRowViewModel {
     }
 
     func decrementCompletion() {
-        guard !isFutureDate else { return }
-        guard case .multipleTimesPerDay = habit.type,
-              completedCount > 0 else { return }
+        guard !isFutureDate, case .multipleTimesPerDay = habit.type, completedCount > 0 else { return }
 
         do {
-            if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: date)
+            if let lastCompletedIndex = habit.completion.lastIndex(where: {
+                dateUtils.isDate($0.date, inSameDayAs: date)
             }) {
                 habit.completion.remove(at: lastCompletedIndex)
                 try modelContext.save()
@@ -116,12 +125,8 @@ class HabitRowViewModel {
     }
 
     func updateState() {
-        completedCount = habit.completion.filter { entry in
-            dateUtils.isDate(entry.date, inSameDayAs: date)
-        }.count
-
+        completedCount = habit.completion.count { dateUtils.isDate($0.date, inSameDayAs: date) }
         isCompletedForToday = completedCount > 0
-
         isFutureDate = dateUtils.isFutureDate(date)
     }
 }

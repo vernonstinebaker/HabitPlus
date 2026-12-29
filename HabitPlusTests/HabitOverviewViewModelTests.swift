@@ -6,18 +6,16 @@ import Testing
 @Suite("Habit Overview ViewModel Tests")
 @MainActor
 struct HabitOverviewViewModelTests {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
-    var errorHandler: ErrorHandler!
-    var dateUtils: DateUtils!
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
+    private let errorHandler = ErrorHandler()
+    private let dateUtils = DateUtils.shared
 
     init() throws {
-        let schema = Schema([Habit.self])
+        let schema = Schema([Habit.self, HabitEntry.self])
         let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
         modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
         modelContext = ModelContext(modelContainer)
-        errorHandler = ErrorHandler()
-        dateUtils = DateUtils.shared
     }
 
     @Test("Initialization sets selected year to current year")
@@ -79,7 +77,7 @@ struct HabitOverviewViewModelTests {
         let habit = Habit(
             name: "Test Habit",
             desc: "Test Description",
-            color: Color("#0000FF"),
+            color: Color(hex: "#0000FF"),
             type: .oncePerDay,
             targetPerDay: 1,
             allowsNote: false,

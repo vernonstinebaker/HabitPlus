@@ -7,7 +7,7 @@ final class MonthGridViewModel {
     let year: Int
     let month: Int
     private let errorHandler: ErrorHandler
-    private let dateUtils: DateUtils
+    var dateUtils: DateUtils
 
     init(habit: Habit, year: Int, month: Int, errorHandler: ErrorHandler, dateUtils: DateUtils) {
         self.habit = habit
@@ -19,9 +19,7 @@ final class MonthGridViewModel {
 
     var monthName: String {
         guard let date = dateUtils.dateFromComponents(year: year, month: month) else { return "" }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM"
-        return formatter.string(from: date)
+        return dateUtils.monthNameString(for: date)
     }
 
     func dayForWeekAndWeekday(week: Int, weekday: Int) -> Int? {
@@ -37,6 +35,6 @@ final class MonthGridViewModel {
         guard let date = dateUtils.dateFromComponents(year: year, month: month, day: day) else {
             return 0
         }
-        return HabitCalculator.getCompletionPercentage(for: habit, date: date)
+        return HabitCalculator.getCompletionPercentage(for: habit, date: date, dateUtils: dateUtils)
     }
 }

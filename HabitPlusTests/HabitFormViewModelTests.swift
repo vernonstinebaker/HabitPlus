@@ -1,121 +1,91 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
 import SwiftUI
-import XCTest
+import Testing
 
+@Suite("HabitFormViewModel Tests")
 @MainActor
-final class HabitFormViewModelTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
+struct HabitFormViewModelTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
 
-    override func setUp() async throws {
+    init() throws {
         let schema = Schema([Habit.self, HabitEntry.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
+    @Test("Initializes cleanly for creating a new habit")
+    func initForNewHabit() {
+        let viewModel = HabitFormViewModel(startDate: Date())
+        #expect(!viewModel.isEditing)
+        #expect(viewModel.name.isEmpty)
+        #expect(!viewModel.isValid)
     }
 
-    // MARK: - Initialization Tests
-
-    func testInitialization_ForNewHabit() {
-        let startDate = Date()
-        let viewModel = HabitFormViewModel(startDate: startDate)
-
-        XCTAssertFalse(viewModel.isEditing)
-        XCTAssertTrue(viewModel.name.isEmpty)
-        XCTAssertFalse(viewModel.isValid)
-    }
-
-    func testInitialization_ForEditingHabit() {
-        let habit = createTestHabit(name: "Existing Habit", type: .multipleTimesPerDay(count: 5))
+    @Test("Initializes from existing habit for editing")
+    func initForEditingHabit() {
+        let habit = makeHabit(name: "Existing Habit", type: .multipleTimesPerDay(count: 5))
         let viewModel = HabitFormViewModel(habit: habit)
 
-        XCTAssertTrue(viewModel.isEditing)
-        XCTAssertEqual(viewModel.name, "Existing Habit")
-        XCTAssertTrue(viewModel.isMultiplePerDay)
-        XCTAssertEqual(viewModel.targetCount, 5)
-        XCTAssertTrue(viewModel.isValid)
+        #expect(viewModel.isEditing)
+        #expect(viewModel.name == "Existing Habit")
+        #expect(viewModel.isMultiplePerDay)
+        #expect(viewModel.targetCount == 5)
+        #expect(viewModel.isValid)
     }
 
-    // MARK: - Validation Tests
-
-    func testIsValid_WithEmptyName() {
+    @Test("Rejects blank names and empty day selections")
+    func validationRejectsBlankAndEmptyDays() {
         let viewModel = HabitFormViewModel()
         viewModel.name = "   "
-        XCTAssertFalse(viewModel.isValid, "isValid should be false for a name with only whitespace.")
-    }
+        #expect(!viewModel.isValid)
 
-    func testIsValid_WithValidName() {
-        let viewModel = HabitFormViewModel()
         viewModel.name = "Valid Name"
-        XCTAssertTrue(viewModel.isValid)
+        viewModel.selectedDays = .none
+        #expect(!viewModel.isValid)
+
+        viewModel.selectedDays = .weekdays
+        #expect(viewModel.isValid)
     }
 
-    // MARK: - Save Logic Tests
+    @Test("Saves new habit and updates existing habit")
+    func saveCreatesAndUpdates() throws {
+        let creator = HabitFormViewModel()
+        creator.name = "  New Habit  "
+        creator.desc = "  New Desc  "
+        creator.isMultiplePerDay = true
+        creator.targetCount = 3
+        creator.save(modelContext: modelContext)
 
-    func testSave_CreatesNewHabit() {
-        let viewModel = HabitFormViewModel()
-        viewModel.name = "New Habit"
-        viewModel.desc = "New Desc"
-        viewModel.isMultiplePerDay = true
-        viewModel.targetCount = 3
+        let saved = try #require(try modelContext.fetch(FetchDescriptor<Habit>()).first)
+        #expect(saved.name == "New Habit")
+        #expect(saved.desc == "New Desc")
+        #expect(saved.type == .multipleTimesPerDay(count: 3))
 
-        viewModel.save(modelContext: modelContext)
+        let editor = HabitFormViewModel(habit: saved)
+        editor.name = "Updated Name"
+        editor.isMultiplePerDay = false
+        editor.save(modelContext: modelContext)
 
-        let fetchDescriptor = FetchDescriptor<Habit>()
-        let habits = try? modelContext.fetch(fetchDescriptor)
-
-        XCTAssertEqual(habits?.count, 1)
-        let savedHabit = habits?.first
-        XCTAssertEqual(savedHabit?.name, "New Habit")
-        XCTAssertEqual(savedHabit?.desc, "New Desc")
-
-        if case let .multipleTimesPerDay(count) = savedHabit?.type {
-            XCTAssertEqual(count, 3)
-        } else {
-            XCTFail("Habit type was not saved correctly.")
-        }
+        #expect(saved.name == "Updated Name")
+        #expect(saved.type == .oncePerDay)
     }
 
-    func testSave_UpdatesExistingHabit() {
-        let habit = createTestHabit(name: "Old Name")
-        let viewModel = HabitFormViewModel(habit: habit)
-
-        viewModel.name = "Updated Name"
-        viewModel.isMultiplePerDay = false
-
-        viewModel.save(modelContext: modelContext)
-
-        XCTAssertEqual(habit.name, "Updated Name")
-        XCTAssertEqual(habit.type, .oncePerDay)
-    }
-
-    func testSave_WithSpecificStartDate() throws {
-        let specificDate = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -10, to: Date()))
+    @Test("Saves new habit with specific start date")
+    func saveWithSpecificStartDate() throws {
+        let specificDate = try #require(Calendar.current.date(byAdding: .day, value: -10, to: Date()))
         let viewModel = HabitFormViewModel(startDate: specificDate)
         viewModel.name = "Dated Habit"
-
         viewModel.save(modelContext: modelContext)
 
-        let fetchDescriptor = FetchDescriptor<Habit>()
-        let habits = try? modelContext.fetch(fetchDescriptor)
-        let savedHabit = habits?.first
-
-        XCTAssertNotNil(savedHabit)
-        XCTAssertTrue(try Calendar.current.isDate(XCTUnwrap(savedHabit?.creationDate), inSameDayAs: specificDate))
+        let saved = try #require(try modelContext.fetch(FetchDescriptor<Habit>()).first)
+        #expect(Calendar.current.isDate(saved.creationDate, inSameDayAs: specificDate))
     }
 
-    // MARK: - Helper
-
-    private func createTestHabit(
-        name: String = "Test Habit",
-        type: HabitType = .oncePerDay
-    ) -> Habit {
+    private func makeHabit(name: String, type: HabitType = .oncePerDay) -> Habit {
         let habit = Habit(
             name: name,
             desc: "Desc",

@@ -7,13 +7,13 @@ This file is the single source of truth for fleet modernization and remediation 
 
 | Field | Value |
 |---|---|
-| Status | `in_progress` |
-| Current phase | Phase 2: Architecture, Bug Fixes & Test Modernization (TDD) |
-| Next step | Write failing Swift Testing tests for domain/date/version/notification/form bugs, migrate all XCTests to Swift Testing, fix bugs, and run mutation checks |
-| Last verified commit | Phase 1 commit (pending) |
-| Build/Test gate | `make lint`, `make check`, remote `xcodebuild test -skip-testing:HabitPlusUITests` |
-| Last verification | Phase 1 clean build + rebuild 2 verified `Info.plist` (`2026.12.5`, `2026120503`, `e16c0de`) and `codesign --verify --deep --strict` passed |
-| Files currently dirty | `HabitPlus.xcodeproj/xcshareddata/xcodecloud/manifest.json` (pre-existing, untouched) |
+| Status | `phase_complete` |
+| Current phase | Phase 4: Visibility-Compliant Publishing |
+| Next step | Commit Phase 2/3 milestone, push `main` to Gitea, verify GitHub push mirror HEAD match, refresh portfolio |
+| Last verified commit | `467d4c2` (Phase 1); Phase 2/3 verified locally + on remote Mac simulator |
+| Build/Test gate | `make lint`, `make build-release`, remote `xcodebuild test -skip-testing:HabitPlusUITests` |
+| Last verification | 2026-12-29: `swiftlint --strict` 0/60, `swiftformat --lint` 0/60, Release & Debug clean builds 0 warnings, `codesign --verify --deep --strict` OK, 91/91 Swift Testing passed, 4/4 mutation checks killed, 5 QA rounds completed |
+| Files currently dirty | Phase 2/3 edits + docs + `docs/screenshots/`; `HabitPlus.xcodeproj/xcshareddata/xcodecloud/manifest.json` (pre-existing, untouched) |
 | Blockers | None identified |
 
 **Status values:** `not_started` · `in_progress` · `blocked` · `phase_complete` · `done`.
@@ -36,20 +36,20 @@ This file is the single source of truth for fleet modernization and remediation 
 - [x] Record baseline build/test results in `PROGRESS.md` (and load relevant `~/.agents/skills/`)
 
 ### Phase 1: Standards, Signing & Tooling Gaps
-- [x] Wire conditional `Inject Git Version` build phase (`YYYY.M.D`, `YYYYMMDDNN`, `GitCommit`) — UI display in Settings/About coming in Phase 3
+- [x] Wire conditional `Inject Git Version` build phase (`YYYY.M.D`, `YYYYMMDDNN`, `GitCommit`) and display in Settings/About
 - [x] Migrate `ObservableObject` / Combine (`NotificationManager`) to `@MainActor @Observable`
-- [ ] Finish migrating remaining `XCTest` tests to Swift Testing (`@Suite`, `@Test`, `#expect`)
+- [x] Finish migrating remaining `XCTest` tests to Swift Testing (`@Suite`, `@Test`, `#expect`)
 - [x] Add `.swiftformat` matching `LLMChat` / `llmserverplus`
 - [x] Add `Makefile` targets (`lint`, `check`, `test`, `dead-code`) matching `LLMChat`
 
 ### Phase 2: Architecture & Test Modernization (TDD)
-- [ ] Audit existing features/tests before planning code changes (do not rewrite working logic needlessly)
-- [ ] Complete any `@Observable` and Swift Testing migrations with failing-test-first TDD + mutation checks
-- [ ] Remove unused code / compiler warnings; run `swiftlint --strict` and `swiftformat --lint`
+- [x] Audit existing features/tests before planning code changes (do not rewrite working logic needlessly)
+- [x] Complete `@Observable` and Swift Testing migrations with failing-test-first TDD + mutation checks (4/4 killed)
+- [x] Remove unused code / compiler warnings; run `swiftlint --strict` (0/60) and `swiftformat --lint` (0/60)
 
 ### Phase 3: Craft, QA & Polish
-- [ ] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, small/large windows, iPhone/iPad where supported), edge/error/offline stress tests, `ISSUES.md` fixes
-- [ ] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
+- [x] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, iPhone & iPad Pro 13-inch, empty/archived/overview/month-detail/notes/export/settings), mutation checks, `ISSUES.md` fixes
+- [x] Keep `README.md`, `DESIGN.md`, `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
 - [ ] Push `main` to Gitea (`orangepi`) source of truth

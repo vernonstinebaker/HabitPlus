@@ -1,173 +1,92 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
 import SwiftUI
-import XCTest
+import Testing
 
-final class HabitCompletionUtilsTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
-    var dateUtils: DateUtils!
+@Suite("Habit Completion Utils Tests")
+@MainActor
+struct HabitCompletionUtilsTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
+    private let dateUtils = DateUtils.shared
 
-    override func setUp() async throws {
+    init() throws {
         let schema = Schema([Habit.self, HabitEntry.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
-        dateUtils = DateUtils.shared
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
-        dateUtils = nil
-    }
-
-    // MARK: - Toggle Completion Tests
-
-    func testToggleCompletion_AddsEntryWhenNoneExist() {
-        let habit = createTestHabit()
+    @Test("toggleCompletion adds when absent and removes when present")
+    func toggleCompletion() {
+        let habit = makeHabit()
         let date = Date()
 
         HabitCompletionUtils.toggleCompletion(for: habit, on: date)
-
-        XCTAssertEqual(habit.completion.count, 1)
-    }
-
-    func testToggleCompletion_RemovesEntryWhenOneExists() {
-        let habit = createTestHabit()
-        let date = Date()
-        habit.completion.append(HabitEntry(date: date))
+        #expect(habit.completion.count == 1)
 
         HabitCompletionUtils.toggleCompletion(for: habit, on: date)
-
-        XCTAssertEqual(habit.completion.count, 0)
+        #expect(habit.completion.isEmpty)
     }
 
-    // MARK: - Increment Completion Tests
+    @Test("incrementCompletion respects habit type and caps at target")
+    func incrementCompletion() {
+        let single = makeHabit(type: .oncePerDay)
+        HabitCompletionUtils.incrementCompletion(for: single, on: Date())
+        #expect(single.completion.isEmpty)
 
-    func testIncrementCompletion_AddsEntryForMultipleTimesHabit() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let date = Date()
-
-        HabitCompletionUtils.incrementCompletion(for: habit, on: date)
-
-        XCTAssertEqual(habit.completion.count, 1)
+        let multi = makeHabit(type: .multipleTimesPerDay(count: 2))
+        let today = Date()
+        HabitCompletionUtils.incrementCompletion(for: multi, on: today)
+        HabitCompletionUtils.incrementCompletion(for: multi, on: today)
+        HabitCompletionUtils.incrementCompletion(for: multi, on: today)
+        #expect(multi.completion.count == 2)
     }
 
-    func testIncrementCompletion_DoesNotAddEntryForSingleDayHabit() {
-        let habit = createTestHabit(type: .oncePerDay)
-        let date = Date()
+    @Test("decrementCompletion removes only for multi-per-day habits")
+    func decrementCompletion() {
+        let today = Date()
+        let multi = makeHabit(type: .multipleTimesPerDay(count: 3))
+        HabitCompletionUtils.decrementCompletion(for: multi, on: today)
+        #expect(multi.completion.isEmpty)
 
-        HabitCompletionUtils.incrementCompletion(for: habit, on: date)
+        multi.completion.append(HabitEntry(date: today))
+        HabitCompletionUtils.decrementCompletion(for: multi, on: today)
+        #expect(multi.completion.isEmpty)
 
-        XCTAssertEqual(habit.completion.count, 0)
+        let single = makeHabit(type: .oncePerDay)
+        single.completion.append(HabitEntry(date: today))
+        HabitCompletionUtils.decrementCompletion(for: single, on: today)
+        #expect(single.completion.count == 1)
     }
 
-    func testIncrementCompletion_DoesNotExceedTarget() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 2))
-        let date = Date()
+    @Test("getMaxSequence computes longest consecutive day run")
+    func maxSequence() throws {
+        #expect(HabitCompletionUtils.getMaxSequence(from: [], dateUtils: dateUtils) == 0)
 
-        HabitCompletionUtils.incrementCompletion(for: habit, on: date)
-        HabitCompletionUtils.incrementCompletion(for: habit, on: date)
-        // This one should not be added
-        HabitCompletionUtils.incrementCompletion(for: habit, on: date)
+        let jan1 = try #require(dateUtils.dateFromComponents(year: 2024, month: 1, day: 1))
+        #expect(HabitCompletionUtils.getMaxSequence(from: [jan1], dateUtils: dateUtils) == 1)
 
-        XCTAssertEqual(habit.completion.count, 2)
-    }
+        let consecutive = try [1, 2, 3]
+            .map { try #require(dateUtils.dateFromComponents(year: 2024, month: 1, day: $0)) }
+        #expect(HabitCompletionUtils.getMaxSequence(from: consecutive, dateUtils: dateUtils) == 3)
 
-    // MARK: - Decrement Completion Tests
-
-    func testDecrementCompletion_RemovesEntryForMultipleTimesHabit() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let date = Date()
-        habit.completion.append(HabitEntry(date: date))
-
-        HabitCompletionUtils.decrementCompletion(for: habit, on: date)
-
-        XCTAssertEqual(habit.completion.count, 0)
-    }
-
-    func testDecrementCompletion_DoesNothingForSingleDayHabit() {
-        let habit = createTestHabit(type: .oncePerDay)
-        let date = Date()
-        habit.completion.append(HabitEntry(date: date))
-
-        HabitCompletionUtils.decrementCompletion(for: habit, on: date)
-
-        XCTAssertEqual(habit.completion.count, 1)
-    }
-
-    func testDecrementCompletion_DoesNothingWhenNoEntriesExist() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let date = Date()
-
-        HabitCompletionUtils.decrementCompletion(for: habit, on: date)
-
-        XCTAssertEqual(habit.completion.count, 0)
-    }
-
-    // MARK: - Max Sequence Tests
-
-    func testGetMaxSequence_WithConsecutiveDates() throws {
-        let dates = try [
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 1))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 2))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 3)))
-        ]
-
-        let maxSequence = HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
-        XCTAssertEqual(maxSequence, 3)
-    }
-
-    func testGetMaxSequence_WithGaps() throws {
-        let dates = try [
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 1))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 2))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 4))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 5))),
-            XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 6)))
-        ]
-
-        let maxSequence = HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
-        XCTAssertEqual(maxSequence, 3)
-    }
-
-    func testGetMaxSequence_WithEmptyList() {
-        let dates: [Date] = []
-        let maxSequence = HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
-        XCTAssertEqual(maxSequence, 0)
-    }
-
-    func testGetMaxSequence_WithSingleDate() throws {
-        let dates = try [XCTUnwrap(dateUtils.calendar.date(from: DateComponents(year: 2024, month: 1, day: 1)))]
-        let maxSequence = HabitCompletionUtils.getMaxSequence(from: dates, dateUtils: dateUtils)
-        XCTAssertEqual(maxSequence, 1)
-    }
-
-    // MARK: - Helper
-
-    private func createTestHabit(
-        name: String = "Test Habit",
-        desc: String = "Test Description",
-        color: Color = .blue,
-        type: HabitType = .oncePerDay,
-        allowsNote: Bool = false,
-        creationDate: Date = Date()
-    ) -> Habit {
-        var target = 1
-        if case let .multipleTimesPerDay(count) = type {
-            target = count
+        let withGap = try [1, 2, 4, 5, 6].map {
+            try #require(dateUtils.dateFromComponents(year: 2024, month: 1, day: $0))
         }
+        #expect(HabitCompletionUtils.getMaxSequence(from: withGap, dateUtils: dateUtils) == 3)
+    }
 
+    private func makeHabit(type: HabitType = .oncePerDay) -> Habit {
         let habit = Habit(
-            name: name,
-            desc: desc,
-            color: color,
+            name: "Test Habit",
+            desc: "Test Description",
+            color: .blue,
             type: type,
-            targetPerDay: target,
-            allowsNote: allowsNote
+            targetPerDay: 1,
+            allowsNote: false
         )
-        habit.creationDate = creationDate
         modelContext.insert(habit)
         return habit
     }

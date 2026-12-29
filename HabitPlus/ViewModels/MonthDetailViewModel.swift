@@ -1,13 +1,19 @@
 import SwiftData
 import SwiftUI
 
+struct HabitCompletionNote: Identifiable, Equatable {
+    let id: String
+    let date: Date
+    let note: String
+}
+
 @Observable @MainActor
 final class MonthDetailViewModel {
     var selectedYear: Int
     var selectedMonth: Int
 
     let habit: Habit
-    let dateUtils: DateUtils
+    var dateUtils: DateUtils
     private let errorHandler: ErrorHandler
 
     init(habit: Habit, year: Int, month: Int, errorHandler: ErrorHandler, dateUtils: DateUtils) {
@@ -18,10 +24,22 @@ final class MonthDetailViewModel {
         self.dateUtils = dateUtils
     }
 
+    var canNavigateForward: Bool {
+        guard
+            let currentDate = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth),
+            let nextMonth = dateUtils.calendar.date(byAdding: .month, value: 1, to: currentDate) else
+        {
+            return false
+        }
+        return !dateUtils.isFutureMonth(nextMonth)
+    }
+
     func navigateMonth(forward: Bool) {
-        guard let currentDate = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth),
-              let newDate = dateUtils.calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate)
-        else {
+        if forward, !canNavigateForward { return }
+        guard
+            let currentDate = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth),
+            let newDate = dateUtils.calendar.date(byAdding: .month, value: forward ? 1 : -1, to: currentDate) else
+        {
             return
         }
 
@@ -30,22 +48,61 @@ final class MonthDetailViewModel {
     }
 
     func getCompletedDays() -> [Date] {
-        HabitCalculator.getCompletedDaysForMonth(for: habit, year: selectedYear, month: selectedMonth)
+        HabitCalculator.getCompletedDaysForMonth(
+            for: habit,
+            year: selectedYear,
+            month: selectedMonth,
+            dateUtils: dateUtils
+        )
+    }
+
+    func notesForMonth() -> [HabitCompletionNote] {
+        guard
+            let monthStart = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: 1),
+            let nextMonthStart = dateUtils.calendar.date(byAdding: .month, value: 1, to: monthStart) else
+        {
+            return []
+        }
+
+        return habit.completion
+            .enumerated()
+            .compactMap { index, entry -> HabitCompletionNote? in
+                guard
+                    entry.date >= monthStart, entry.date < nextMonthStart,
+                    let trimmed = entry.note?.trimmingCharacters(in: .whitespacesAndNewlines),
+                    !trimmed.isEmpty else
+                {
+                    return nil
+                }
+                return HabitCompletionNote(
+                    id: "\(entry.date.timeIntervalSince1970)_\(index)",
+                    date: entry.date,
+                    note: trimmed
+                )
+            }
+            .sorted { $0.date < $1.date }
     }
 
     var currentStreak: Int {
-        HabitCalculator.getCurrentStreak(for: habit)
+        HabitCalculator.getCurrentStreak(for: habit, dateUtils: dateUtils)
     }
 
     var maxStreak: Int {
-        HabitCalculator.getLongestStreak(for: habit)
+        HabitCalculator.getLongestStreak(for: habit, dateUtils: dateUtils)
+    }
+
+    func isFutureDay(_ day: Int) -> Bool {
+        guard let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: day) else {
+            return true
+        }
+        return dateUtils.isFutureDate(date)
     }
 
     func toggleCompletion(for day: Int) {
-        guard let date = dateUtils.dateFromComponents(
-            year: selectedYear, month: selectedMonth, day: day) else { return }
-
-        if dateUtils.isFutureDate(date) {
+        guard
+            let date = dateUtils.dateFromComponents(year: selectedYear, month: selectedMonth, day: day),
+            !dateUtils.isFutureDate(date) else
+        {
             return
         }
 
@@ -56,16 +113,13 @@ final class MonthDetailViewModel {
             if habit.completion.contains(where: { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }) {
                 habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
             } else {
-                let newEntry = HabitEntry(date: startOfDay)
-                habit.completion.append(newEntry)
+                habit.completion.append(HabitEntry(date: startOfDay))
             }
 
         case let .multipleTimesPerDay(target):
             let entriesForDay = habit.completion.filter { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
-
             if entriesForDay.count < target {
-                let newEntry = HabitEntry(date: startOfDay)
-                habit.completion.append(newEntry)
+                habit.completion.append(HabitEntry(date: startOfDay))
             } else {
                 habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
             }

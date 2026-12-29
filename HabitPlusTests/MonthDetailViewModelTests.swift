@@ -1,178 +1,160 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
 import SwiftUI
-import XCTest
+import Testing
 
+@Suite("MonthDetailViewModel Tests")
 @MainActor
-final class MonthDetailViewModelTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
-    var errorHandler: ErrorHandler!
-    var dateUtils: DateUtils!
+struct MonthDetailViewModelTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
+    private let errorHandler = ErrorHandler()
+    private let dateUtils = DateUtils.shared
 
-    override func setUp() async throws {
-        let schema = Schema([Habit.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+    init() throws {
+        let schema = Schema([Habit.self, HabitEntry.self])
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
-        errorHandler = ErrorHandler()
-        dateUtils = DateUtils.shared
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
-        errorHandler = nil
-        dateUtils = nil
-    }
-
-    // MARK: - Navigation Tests
-
-    func testNavigateMonth_Forward() {
-        let habit = createTestHabit()
+    @Test("Navigates forward, backward, and across year boundaries")
+    func monthNavigation() {
+        let habit = makeHabit()
         let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2025, month: 1,
-            errorHandler: errorHandler, dateUtils: dateUtils)
+            habit: habit,
+            year: 2025,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
 
         viewModel.navigateMonth(forward: true)
-
-        XCTAssertEqual(viewModel.selectedYear, 2025)
-        XCTAssertEqual(viewModel.selectedMonth, 2)
-    }
-
-    func testNavigateMonth_Backward() {
-        let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2025, month: 1,
-            errorHandler: errorHandler, dateUtils: dateUtils)
+        #expect(viewModel.selectedYear == 2025)
+        #expect(viewModel.selectedMonth == 2)
 
         viewModel.navigateMonth(forward: false)
-
-        XCTAssertEqual(viewModel.selectedYear, 2024)
-        XCTAssertEqual(viewModel.selectedMonth, 12)
-    }
-
-    func testNavigateMonth_ForwardAcrossYear() {
-        let habit = createTestHabit()
-        let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2024, month: 12,
-            errorHandler: errorHandler, dateUtils: dateUtils)
+        viewModel.navigateMonth(forward: false)
+        #expect(viewModel.selectedYear == 2024)
+        #expect(viewModel.selectedMonth == 12)
 
         viewModel.navigateMonth(forward: true)
-
-        XCTAssertEqual(viewModel.selectedYear, 2025)
-        XCTAssertEqual(viewModel.selectedMonth, 1)
+        #expect(viewModel.selectedYear == 2025)
+        #expect(viewModel.selectedMonth == 1)
     }
 
-    // MARK: - Toggle Completion Tests
+    @Test("Toggles once-per-day and cycles multi-per-day completions")
+    func toggleCompletion() {
+        let once = makeHabit(type: .oncePerDay)
+        let onceVM = MonthDetailViewModel(
+            habit: once,
+            year: 2025,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
+        onceVM.toggleCompletion(for: 15)
+        #expect(once.completion.count == 1)
+        onceVM.toggleCompletion(for: 15)
+        #expect(once.completion.isEmpty)
 
-    func testToggleCompletion_OncePerDay() {
-        let habit = createTestHabit(type: .oncePerDay)
-        let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2025, month: 1,
-            errorHandler: errorHandler, dateUtils: dateUtils)
-
-        // Toggle on
-        viewModel.toggleCompletion(for: 15)
-        XCTAssertEqual(habit.completion.count, 1)
-        let targetDate = dateFrom(year: 2025, month: 1, day: 15)
-        XCTAssertTrue(habit.completion.contains(where: { Calendar.current.isDate($0.date, inSameDayAs: targetDate) }))
-
-        // Toggle off
-        viewModel.toggleCompletion(for: 15)
-        XCTAssertEqual(habit.completion.count, 0)
+        let multi = makeHabit(type: .multipleTimesPerDay(count: 3))
+        let multiVM = MonthDetailViewModel(
+            habit: multi,
+            year: 2025,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
+        multiVM.toggleCompletion(for: 15)
+        multiVM.toggleCompletion(for: 15)
+        multiVM.toggleCompletion(for: 15)
+        #expect(multi.completion.count == 3)
+        multiVM.toggleCompletion(for: 15)
+        #expect(multi.completion.isEmpty)
     }
 
-    func testToggleCompletion_MultipleTimesPerDay() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
+    @Test("Ignores toggles on future dates")
+    func ignoresFutureDates() {
+        let habit = makeHabit()
         let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2025, month: 1,
-            errorHandler: errorHandler, dateUtils: dateUtils)
-
-        // Tap 1
-        viewModel.toggleCompletion(for: 15)
-        XCTAssertEqual(habit.completion.count, 1)
-
-        // Tap 2
-        viewModel.toggleCompletion(for: 15)
-        XCTAssertEqual(habit.completion.count, 2)
-
-        // Tap 3
-        viewModel.toggleCompletion(for: 15)
-        XCTAssertEqual(habit.completion.count, 3)
-
-        // Tap 4 (wraps to 0)
-        viewModel.toggleCompletion(for: 15)
-        XCTAssertEqual(habit.completion.count, 0)
-    }
-
-    func testToggleCompletion_FutureDate() {
-        let habit = createTestHabit()
-        // Assuming the test runs before 2099
-        let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2099, month: 1,
-            errorHandler: errorHandler, dateUtils: dateUtils)
-
+            habit: habit,
+            year: 2099,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
         viewModel.toggleCompletion(for: 1)
-
-        XCTAssertEqual(habit.completion.count, 0, "Should not be able to toggle completion for a future date.")
+        #expect(habit.completion.isEmpty)
     }
 
-    // MARK: - Statistics Tests
-
-    func testStatistics_AreCorrect() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 2))
+    @Test("Computes monthly stats and cross-month max streak accurately")
+    func monthlyStatistics() throws {
+        let habit = makeHabit(type: .multipleTimesPerDay(count: 2))
         let viewModel = MonthDetailViewModel(
-            habit: habit, year: 2025, month: 1,
-            errorHandler: errorHandler, dateUtils: dateUtils)
+            habit: habit,
+            year: 2025,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
 
-        // Jan 1-5: 2/2 completions
         for day in 1 ... 5 {
-            let date = dateFrom(year: 2025, month: 1, day: day)
-            habit.addCompletion(date: date); habit.addCompletion(date: date)
+            let date = try dateFrom(year: 2025, month: 1, day: day)
+            habit.addCompletion(date: date)
+            habit.addCompletion(date: date)
         }
+        try habit.addCompletion(date: dateFrom(year: 2025, month: 1, day: 10)) // partial
+        let dec31 = try dateFrom(year: 2024, month: 12, day: 31)
+        habit.addCompletion(date: dec31)
+        habit.addCompletion(date: dec31)
 
-        // Jan 10: 1/2 completion
-        habit.addCompletion(date: dateFrom(year: 2025, month: 1, day: 10))
-
-        // Dec 31, 2024: 2/2 completion (to test streak spanning months)
-        let prevDate = dateFrom(year: 2024, month: 12, day: 31)
-        habit.addCompletion(date: prevDate); habit.addCompletion(date: prevDate)
-
-        XCTAssertEqual(
-            viewModel.getCompletedDays().count, 5,
-            "Should only count fully completed days in the current month.")
-        XCTAssertEqual(viewModel.maxStreak, 6, "Max streak should include days from previous months.")
-        XCTAssertEqual(viewModel.currentStreak, 0, "Current streak should be 0 as today is not completed.")
+        #expect(viewModel.getCompletedDays().count == 5)
+        #expect(viewModel.maxStreak == 6)
+        #expect(viewModel.currentStreak == 0)
     }
 
-    // MARK: - Test Helper
+    @Test("Surfaces non-empty completion notes for the selected month in chronological order")
+    func notesForSelectedMonth() throws {
+        let habit = makeHabit(allowsNote: true)
+        let jan2 = try dateFrom(year: 2025, month: 1, day: 2)
+        let jan10 = try dateFrom(year: 2025, month: 1, day: 10)
+        let feb1 = try dateFrom(year: 2025, month: 2, day: 1)
 
-    private func createTestHabit(
+        habit.addCompletion(date: jan10, note: "Later note")
+        habit.addCompletion(date: jan2, note: "Earlier note")
+        try habit.addCompletion(date: dateFrom(year: 2025, month: 1, day: 5), note: "   ")
+        habit.addCompletion(date: feb1, note: "Next month note")
+
+        let viewModel = MonthDetailViewModel(
+            habit: habit,
+            year: 2025,
+            month: 1,
+            errorHandler: errorHandler,
+            dateUtils: dateUtils
+        )
+        #expect(viewModel.notesForMonth().map(\.note) == ["Earlier note", "Later note"])
+    }
+
+    private func makeHabit(
         name: String = "Test Habit",
-        desc: String = "Test Description",
-        color: Color = .blue,
         type: HabitType = .oncePerDay,
         allowsNote: Bool = false
     ) -> Habit {
         let habit = Habit(
             name: name,
-            desc: desc,
-            color: color,
+            desc: "Test Description",
+            color: .blue,
             type: type,
-            targetPerDay: {
-                if case let .multipleTimesPerDay(count) = type {
-                    return count
-                }
-                return 1
-            }(),
+            targetPerDay: 1,
             allowsNote: allowsNote
         )
         modelContext.insert(habit)
         return habit
     }
 
-    private func dateFrom(year: Int, month: Int, day: Int) -> Date {
-        return Calendar.current.date(from: DateComponents(year: year, month: month, day: day))!
+    private func dateFrom(year: Int, month: Int, day: Int) throws -> Date {
+        try #require(Calendar.current.date(from: DateComponents(year: year, month: month, day: day)))
     }
 }

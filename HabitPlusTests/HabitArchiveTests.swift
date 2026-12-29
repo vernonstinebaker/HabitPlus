@@ -1,166 +1,94 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
-import XCTest
+import Testing
 
+@Suite("Habit Archive Tests")
 @MainActor
-final class HabitArchiveTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
+struct HabitArchiveTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
 
-    override func setUpWithError() throws {
-        try super.setUpWithError()
-        let schema = Schema([Habit.self])
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: [configuration])
+    init() throws {
+        let schema = Schema([Habit.self, HabitEntry.self])
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
     }
 
-    override func tearDown() {
-        modelContainer = nil
-        modelContext = nil
-        super.tearDown()
-    }
-
-    // MARK: - Archive Tests
-
-    func testHabitCreatedNotArchived() {
-        // Given - Create a habit
-        let habit = Habit(
-            name: "Test Habit",
-            desc: "Test Description",
-            color: .blue,
-            type: .oncePerDay,
-            targetPerDay: 1,
-            allowsNote: false,
-            selectedDays: .all,
-            isArchived: false,
-            creationDate: Date()
-        )
-
-        // Then - Should not be archived by default
-        XCTAssertFalse(habit.isArchived)
-    }
-
-    func testArchiveHabit() {
-        // Given - Create a habit
+    @Test("Habits default to unarchived and toggle cleanly")
+    func archiveAndUnarchive() {
         let habit = Habit(
             name: "Archive Test",
             desc: "Test",
             color: .blue,
             type: .oncePerDay,
             targetPerDay: 1,
-            allowsNote: false,
-            selectedDays: .all,
-            isArchived: false,
-            creationDate: Date()
+            allowsNote: false
         )
-        modelContext.insert(habit)
+        #expect(!habit.isArchived)
 
-        // When - Archive the habit
+        modelContext.insert(habit)
         habit.isArchived = true
+        #expect(habit.isArchived)
 
-        // Then - Should be archived
-        XCTAssertTrue(habit.isArchived)
-    }
-
-    func testUnarchiveHabit() {
-        // Given - Create an archived habit
-        let habit = Habit(
-            name: "Unarchive Test",
-            desc: "Test",
-            color: .blue,
-            type: .oncePerDay,
-            targetPerDay: 1,
-            allowsNote: false,
-            selectedDays: .all,
-            isArchived: true,
-            creationDate: Date()
-        )
-        modelContext.insert(habit)
-
-        // When - Unarchive the habit
         habit.isArchived = false
-
-        // Then - Should not be archived
-        XCTAssertFalse(habit.isArchived)
+        #expect(!habit.isArchived)
     }
 
-    func testArchivePreservesData() throws {
-        // Given - Create a habit with completions
+    @Test("Archiving preserves completion history and streaks")
+    func archivePreservesData() throws {
         let habit = Habit(
             name: "Data Preservation Test",
             desc: "Test",
             color: .blue,
             type: .oncePerDay,
             targetPerDay: 1,
-            allowsNote: false,
-            selectedDays: .all,
-            isArchived: false,
-            creationDate: Date()
+            allowsNote: false
         )
         modelContext.insert(habit)
-
-        // Add some completions
         habit.addCompletion(date: Date())
-        try habit.addCompletion(date: XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: Date())))
+        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: Date()))
+        habit.addCompletion(date: yesterday)
         try modelContext.save()
 
-        let completionCountBefore = habit.completion.count
+        let countBefore = habit.completion.count
         let streakBefore = habit.currentStreak
 
-        // When - Archive the habit
         habit.isArchived = true
         try modelContext.save()
 
-        // Then - Data should be preserved
-        XCTAssertEqual(habit.completion.count, completionCountBefore)
-        XCTAssertEqual(habit.currentStreak, streakBefore)
+        #expect(habit.completion.count == countBefore)
+        #expect(habit.currentStreak == streakBefore)
     }
 
-    func testFilterArchivedHabits() throws {
-        // Given - Create active and archived habits
-        let activeHabit = Habit(
+    @Test("Filters active and archived habits independently")
+    func filterArchivedHabits() throws {
+        let active = Habit(
             name: "Active Habit",
             desc: "Test",
             color: .blue,
             type: .oncePerDay,
             targetPerDay: 1,
             allowsNote: false,
-            selectedDays: .all,
-            isArchived: false,
-            creationDate: Date()
+            isArchived: false
         )
-
-        let archivedHabit = Habit(
+        let archived = Habit(
             name: "Archived Habit",
             desc: "Test",
             color: .red,
             type: .oncePerDay,
             targetPerDay: 1,
             allowsNote: false,
-            selectedDays: .all,
-            isArchived: true,
-            creationDate: Date()
+            isArchived: true
         )
-
-        modelContext.insert(activeHabit)
-        modelContext.insert(archivedHabit)
+        modelContext.insert(active)
+        modelContext.insert(archived)
         try modelContext.save()
 
-        // When - Fetch all habits
-        let allHabits = try modelContext.fetch(FetchDescriptor<Habit>())
-
-        // Then - Should have both
-        XCTAssertEqual(allHabits.count, 2)
-
-        // Filter active
-        let activeHabits = allHabits.filter { !$0.isArchived }
-        XCTAssertEqual(activeHabits.count, 1)
-        XCTAssertEqual(activeHabits.first?.name, "Active Habit")
-
-        // Filter archived
-        let archivedHabits = allHabits.filter { $0.isArchived }
-        XCTAssertEqual(archivedHabits.count, 1)
-        XCTAssertEqual(archivedHabits.first?.name, "Archived Habit")
+        let all = try modelContext.fetch(FetchDescriptor<Habit>())
+        #expect(all.count == 2)
+        #expect(all.filter { !$0.isArchived }.map(\.name) == ["Active Habit"])
+        #expect(all.filter(\.isArchived).map(\.name) == ["Archived Habit"])
     }
 }

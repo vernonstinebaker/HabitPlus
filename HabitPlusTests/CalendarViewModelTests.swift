@@ -1,108 +1,85 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
 import SwiftUI
-import XCTest
+import Testing
 
+@Suite("CalendarViewModel Tests")
 @MainActor
-final class CalendarViewModelTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
-    var errorHandler: ErrorHandler!
-    var dateUtils: DateUtils!
-    var viewModel: CalendarViewModel!
+struct CalendarViewModelTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
+    private let errorHandler = ErrorHandler()
+    private let dateUtils = DateUtils.shared
+    private let viewModel: CalendarViewModel
 
-    override func setUp() async throws {
-        let schema = Schema([Habit.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+    init() throws {
+        let schema = Schema([Habit.self, HabitEntry.self])
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
-        errorHandler = ErrorHandler()
-        dateUtils = DateUtils.shared
         viewModel = CalendarViewModel(errorHandler: errorHandler, dateUtils: dateUtils)
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
-        errorHandler = nil
-        dateUtils = nil
-        viewModel = nil
+    @Test("Initialization sets selected date to today")
+    func initialization() {
+        #expect(Calendar.current.isDateInToday(viewModel.selectedDate))
+        #expect(viewModel.selectedStartDate == nil)
+        #expect(!viewModel.showingAddHabit)
     }
 
-    // MARK: - Initialization Tests
-
-    func testInitialization_SetsSelectedDateToToday() {
-        XCTAssertTrue(Calendar.current.isDateInToday(viewModel.selectedDate))
-        XCTAssertNil(viewModel.selectedStartDate)
-        XCTAssertFalse(viewModel.showingAddHabit)
-    }
-
-    // MARK: - Date Handling Tests
-
-    func testHandleLongPress_SetsSelectedDateAndShowsAddHabit() throws {
-        let testDate = try XCTUnwrap(dateUtils.dateFromComponents(year: 2025, month: 1, day: 15))
+    @Test("Long press selects date and opens add-habit sheet")
+    func handleLongPress() throws {
+        let testDate = try #require(dateUtils.dateFromComponents(year: 2025, month: 1, day: 15))
         viewModel.handleLongPress(testDate)
 
-        XCTAssertEqual(viewModel.selectedDate, testDate)
-        XCTAssertEqual(viewModel.selectedStartDate, testDate)
-        XCTAssertTrue(viewModel.showingAddHabit)
+        #expect(viewModel.selectedDate == testDate)
+        #expect(viewModel.selectedStartDate == testDate)
+        #expect(viewModel.showingAddHabit)
     }
 
-    // MARK: - Filtered Habits Tests
+    @Test("filteredHabits returns only habits created on or before selected date and scheduled on that weekday")
+    func filteredHabitsByCreationAndWeekday() throws {
+        // Use a known Monday (2025-01-06) for deterministic weekday filtering.
+        let monday = try #require(dateUtils.dateFromComponents(year: 2025, month: 1, day: 6))
+        let sunday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: monday))
+        let tuesday = try #require(Calendar.current.date(byAdding: .day, value: 1, to: monday))
+        viewModel.selectedDate = monday
 
-    func testFilteredHabits_ShowsOnlyHabitsCreatedOnOrBeforeSelectedDate() throws {
-        let today = viewModel.selectedDate
-        let yesterday = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: today))
-        let tomorrow = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: today))
+        let createdMonday = makeHabit(name: "Created Mon", creationDate: monday, selectedDays: .all)
+        let createdSunday = makeHabit(name: "Created Sun", creationDate: sunday, selectedDays: .weekdays)
+        let weekendOnly = makeHabit(name: "Weekend Only", creationDate: sunday, selectedDays: .weekends)
+        let futureHabit = makeHabit(name: "Created Tue", creationDate: tuesday, selectedDays: .all)
 
-        let habit1 = createTestHabit(creationDate: today)
-        let habit2 = createTestHabit(creationDate: yesterday)
-        let habit3 = createTestHabit(creationDate: tomorrow) // Future habit
-
-        let allHabits = [habit1, habit2, habit3]
-        let filteredHabits = viewModel.filteredHabits(for: allHabits)
-
-        XCTAssertEqual(filteredHabits.count, 2, "Should not include habits created after the selected date.")
-        XCTAssertTrue(filteredHabits.contains(habit1))
-        XCTAssertTrue(filteredHabits.contains(habit2))
-        XCTAssertFalse(filteredHabits.contains(habit3))
+        let filtered = viewModel.filteredHabits(for: [createdMonday, createdSunday, weekendOnly, futureHabit])
+        #expect(filtered.count == 2)
+        #expect(filtered.contains(createdMonday))
+        #expect(filtered.contains(createdSunday))
+        #expect(!filtered.contains(weekendOnly))
+        #expect(!filtered.contains(futureHabit))
     }
 
-    func testFilteredHabits_WithEmptyList_ReturnsEmptyList() {
-        let habits: [Habit] = []
-        let filteredHabits = viewModel.filteredHabits(for: habits)
-        XCTAssertTrue(filteredHabits.isEmpty)
+    @Test("filteredHabits returns empty array for empty input")
+    func filteredHabitsEmpty() {
+        #expect(viewModel.filteredHabits(for: []).isEmpty)
     }
 
-    // MARK: - Helper Methods
-
-    private func createTestHabit(
-        name: String = "Test Habit",
-        desc: String = "Test Description",
-        color: Color = .blue,
-        type: HabitType = .oncePerDay,
-        allowsNote: Bool = false,
-        creationDate: Date = Date()
+    private func makeHabit(
+        name: String,
+        creationDate: Date,
+        selectedDays: DaySelection = .all
     ) -> Habit {
         let habit = Habit(
             name: name,
-            desc: desc,
-            color: color,
-            type: type,
-            targetPerDay: {
-                if case let .multipleTimesPerDay(count) = type {
-                    return count
-                }
-                return 1
-            }(),
-            allowsNote: allowsNote,
+            desc: "Test Description",
+            color: .blue,
+            type: .oncePerDay,
+            targetPerDay: 1,
+            allowsNote: false,
+            selectedDays: selectedDays,
             creationDate: creationDate
         )
         modelContext.insert(habit)
         return habit
-    }
-
-    private func dateFrom(year: Int, month: Int, day: Int) -> Date {
-        return Calendar.current.date(from: DateComponents(year: year, month: month, day: day))!
     }
 }

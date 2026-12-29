@@ -12,47 +12,47 @@ enum AppError: LocalizedError {
     var severity: ErrorSeverity {
         switch self {
         case .invalidInput, .validationError:
-            return .low
+            .low
         case .habitCreationFailed, .habitUpdateFailed, .dataAccessFailed:
-            return .medium
+            .medium
         case .networkError, .persistenceError:
-            return .high
+            .high
         }
     }
 
     var errorDescription: String? {
         switch self {
         case let .habitCreationFailed(message):
-            return "Failed to create habit: \(message)"
+            "Failed to create habit: \(message)"
         case let .habitUpdateFailed(message):
-            return "Failed to update habit: \(message)"
+            "Failed to update habit: \(message)"
         case let .dataAccessFailed(message):
-            return "Data access error: \(message)"
+            "Data access error: \(message)"
         case let .invalidInput(message):
-            return "Invalid input: \(message)"
+            "Invalid input: \(message)"
         case let .networkError(message):
-            return "Network error: \(message)"
+            "Network error: \(message)"
         case let .validationError(message):
-            return "Validation error: \(message)"
+            "Validation error: \(message)"
         case let .persistenceError(message):
-            return "Persistence error: \(message)"
+            "Persistence error: \(message)"
         }
     }
 
     var recoverySuggestion: String? {
         switch self {
         case .habitCreationFailed, .habitUpdateFailed:
-            return "Please try again. If the problem persists, restart the app."
+            "Please try again. If the problem persists, restart the app."
         case .dataAccessFailed:
-            return "Please check your device's storage and permissions."
+            "Please check your device's storage and permissions."
         case .invalidInput:
-            return "Please check your input and try again."
+            "Please check your input and try again."
         case .networkError:
-            return "Please check your internet connection and try again."
+            "Please check your internet connection and try again."
         case .validationError:
-            return "Please ensure all required fields are filled correctly."
+            "Please ensure all required fields are filled correctly."
         case .persistenceError:
-            return "Please ensure your data is valid and try again."
+            "Please ensure your data is valid and try again."
         }
     }
 }
@@ -99,17 +99,10 @@ struct ErrorAlert: ViewModifier {
             .alert("Error", isPresented: $errorHandler.isShowing) {
                 Button("OK") { errorHandler.dismiss() }
             } message: {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Image(systemName: errorHandler.severity.icon)
-                            .foregroundColor(errorHandler.severity.color)
-                        Text(errorHandler.message ?? "An unknown error occurred")
-                    }
-                    if let recovery = errorHandler.recoveryMessage {
-                        Text(recovery)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
+                if let recovery = errorHandler.recoveryMessage {
+                    Text("\(errorHandler.message ?? "An unknown error occurred")\n\n\(recovery)")
+                } else {
+                    Text(errorHandler.message ?? "An unknown error occurred")
                 }
             }
     }

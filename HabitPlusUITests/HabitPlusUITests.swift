@@ -4,16 +4,16 @@ import XCTest
 final class HabitPlusUITests: XCTestCase {
     var app: XCUIApplication!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["UITesting"]
+        app.launchArguments = ["UITesting", "--skip-notifications"]
         app.launch()
 
         XCTAssertTrue(app.navigationBars["Habits"].waitForExistence(timeout: 2))
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         app.terminate()
     }
 

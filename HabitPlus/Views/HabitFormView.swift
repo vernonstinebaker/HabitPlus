@@ -6,125 +6,95 @@ struct HabitFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var habits: [Habit]
 
-    @State private var name: String = ""
-    @State private var desc: String = ""
-    @State private var selectedColor: Color = .blue
-    @State private var selectedDays: DaySelection = .all
-    @State private var isMultiplePerDay: Bool = false
-    @State private var targetCount: Int = 3
-    @State private var allowsNote: Bool = false
-    @State private var hasReminder: Bool = false
-    @State private var reminderTime: Date = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!
-    @State private var isArchived: Bool = false
-    @State private var showingValidationError: Bool = false
-    @State private var validationMessage: String = ""
-
-    let habit: Habit?
-    let startDate: Date?
+    @State private var viewModel: HabitFormViewModel
+    @State private var showingValidationError = false
+    @State private var validationMessage = ""
 
     init(habit: Habit? = nil, startDate: Date? = nil) {
-        self.habit = habit
-        self.startDate = startDate
-
-        if let habit = habit {
-            _name = State(initialValue: habit.name)
-            _desc = State(initialValue: habit.desc)
-            _selectedColor = State(initialValue: Color(hex: habit.color))
-            _selectedDays = State(initialValue: habit.selectedDays)
-            switch habit.type {
-            case .oncePerDay:
-                _isMultiplePerDay = State(initialValue: false)
-                _targetCount = State(initialValue: 3)
-            case let .multipleTimesPerDay(count):
-                _isMultiplePerDay = State(initialValue: true)
-                _targetCount = State(initialValue: count)
-            }
-            _allowsNote = State(initialValue: habit.allowsNote)
-            _hasReminder = State(initialValue: habit.reminderTime != nil)
-            _isArchived = State(initialValue: habit.isArchived)
-            if let time = habit.reminderTime {
-                _reminderTime = State(initialValue: time)
-            }
+        if let habit {
+            _viewModel = State(wrappedValue: HabitFormViewModel(habit: habit))
+        } else {
+            _viewModel = State(wrappedValue: HabitFormViewModel(startDate: startDate))
         }
+    }
+
+    private var hasDuplicateName: Bool {
+        viewModel.hasDuplicateName(in: habits)
+    }
+
+    private var isValidForm: Bool {
+        viewModel.isValid(existingHabits: habits)
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Habit Details") {
-                    TextField("Name", text: $name)
+                    TextField("Name", text: $viewModel.name)
+                        .submitLabel(.done)
                         .accessibilityIdentifier("habit_name_field")
 
-                    // Inline error for duplicate name
                     if hasDuplicateName {
-                        HStack {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.orange)
-                            Text("A habit with this name already exists")
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                                .accessibilityIdentifier("duplicate_name_error")
-                        }
-                        .padding(.top, 4)
+                        Label("A habit with this name already exists", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("duplicate_name_error")
                     }
 
-                    TextField("Description", text: $desc)
+                    TextField("Description (optional)", text: $viewModel.desc)
+                        .submitLabel(.done)
 
-                    ColorPicker("Color", selection: $selectedColor)
+                    ColorPicker("Color", selection: $viewModel.selectedColor, supportsOpacity: false)
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
 
                 Section("Schedule") {
-                    WeekdayPicker(selectedDays: $selectedDays)
+                    WeekdayPicker(selectedDays: $viewModel.selectedDays)
 
-                    // Validation error for no days selected
-                    if showingValidationError && selectedDays == .none {
-                        HStack {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.orange)
-                            Text("Please select at least one day")
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                                .accessibilityIdentifier("no_days_warning")
-                        }
-                        .padding(.top, 4)
+                    if viewModel.selectedDays == .none {
+                        Label("Please select at least one day", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("no_days_warning")
                     }
 
-                    Toggle("Multiple times per day", isOn: $isMultiplePerDay)
+                    Toggle("Multiple times per day", isOn: $viewModel.isMultiplePerDay)
 
-                    if isMultiplePerDay {
-                        Stepper("Target: \(targetCount) times", value: $targetCount, in: 2 ... 10)
+                    if viewModel.isMultiplePerDay {
+                        Stepper("Target: \(viewModel.targetCount) times", value: $viewModel.targetCount, in: 2 ... 10)
+                            .monospacedDigit()
                     }
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
 
                 Section("Reminder") {
-                    Toggle("Enable daily reminder", isOn: $hasReminder)
+                    Toggle("Enable daily reminder", isOn: $viewModel.hasReminder)
                         .accessibilityIdentifier("reminder_toggle")
 
-                    if hasReminder {
+                    if viewModel.hasReminder {
                         DatePicker(
                             "Reminder time",
-                            selection: $reminderTime,
+                            selection: $viewModel.reminderTime,
                             displayedComponents: .hourAndMinute
                         )
                         .accessibilityIdentifier("reminder_time_picker")
                     }
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
 
                 Section("Options") {
-                    Toggle("Allow notes", isOn: $allowsNote)
+                    Toggle("Allow notes", isOn: $viewModel.allowsNote)
 
-                    if habit != nil {
-                        Toggle("Archive habit", isOn: $isArchived)
+                    if viewModel.isEditing {
+                        Toggle("Archive habit", isOn: $viewModel.isArchived)
                             .accessibilityIdentifier("archive_habit_toggle")
                     }
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
             }
+            .scrollDismissesKeyboard(.interactively)
             .appFormBackground()
-            .navigationTitle(habit == nil ? "Add Habit" : "Edit Habit")
+            .navigationTitle(viewModel.isEditing ? "Edit Habit" : "Add Habit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -137,7 +107,7 @@ struct HabitFormView: View {
                     Button("Save") {
                         saveHabit()
                     }
-                    .disabled(!isValidHabit)
+                    .disabled(!isValidForm)
                     .accessibilityIdentifier("save_habit_button")
                 }
             }
@@ -149,96 +119,31 @@ struct HabitFormView: View {
         }
     }
 
-    // MARK: - Validation
-
-    private var isValidHabit: Bool {
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmedName.isEmpty
-            && selectedDays != .none
-            && !hasDuplicateName
-    }
-
-    private var hasDuplicateName: Bool {
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty else { return false }
-
-        return habits.contains { existingHabit in
-            existingHabit.name.lowercased() == trimmedName.lowercased()
-                && existingHabit !== habit
-        }
-    }
-
-    // MARK: - Save
-
-    private func scheduleNotificationIfNeeded(for habit: Habit) {
-        Task {
-            if hasReminder, !isArchived {
-                await NotificationManager.shared.scheduleNotification(for: habit)
-            } else {
-                await NotificationManager.shared.removeNotifications(for: habit)
-            }
-        }
-    }
-
     private func saveHabit() {
-        // Validate form
-        guard isValidHabit else {
-            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                validationMessage = "Please enter a habit name"
-            } else if selectedDays == .none {
-                validationMessage = "Please select at least one day"
-            } else if hasDuplicateName {
-                validationMessage = "A habit with this name already exists"
-            }
+        if let message = viewModel.validationMessage(existingHabits: habits) {
+            validationMessage = message
             showingValidationError = true
             return
         }
 
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedDesc = desc.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalReminderTime: Date? = hasReminder ? reminderTime : nil
+        let savedHabit = viewModel.save(modelContext: modelContext)
+        try? modelContext.save()
 
-        if let habit = habit {
-            // Update existing habit
-            habit.name = trimmedName
-            habit.desc = trimmedDesc
-            habit.color = selectedColor.toHex() ?? "#000000"
-            habit.selectedDays = selectedDays
-            habit.type = isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay
-            habit.allowsNote = allowsNote
-            habit.reminderTime = finalReminderTime
-            habit.isArchived = isArchived
-
-            // Schedule/cancel notifications
-            scheduleNotificationIfNeeded(for: habit)
-        } else {
-            // Create new habit
-            let creationDate = startDate ?? Date()
-            let newHabit = Habit(
-                name: trimmedName,
-                desc: trimmedDesc,
-                color: selectedColor,
-                type: isMultiplePerDay ? .multipleTimesPerDay(count: targetCount) : .oncePerDay,
-                targetPerDay: isMultiplePerDay ? targetCount : 1,
-                allowsNote: allowsNote,
-                selectedDays: selectedDays,
-                reminderTime: finalReminderTime,
-                isArchived: isArchived,
-                creationDate: creationDate
-            )
-            modelContext.insert(newHabit)
-
-            // Schedule notification if enabled
-            scheduleNotificationIfNeeded(for: newHabit)
+        let shouldSchedule = viewModel.hasReminder && !viewModel.isArchived
+        Task {
+            if shouldSchedule {
+                await NotificationManager.shared.scheduleNotification(for: savedHabit)
+            } else {
+                await NotificationManager.shared.removeNotifications(for: savedHabit)
+            }
         }
 
         dismiss()
     }
 }
 
-// MARK: - Preview
-
 #Preview {
     HabitFormView()
-        .modelContainer(for: Habit.self, inMemory: true)
+        .modelContainer(for: [Habit.self, HabitEntry.self], inMemory: true)
+        .environment(AppSettings())
 }

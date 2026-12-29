@@ -2,26 +2,30 @@ import SwiftData
 import SwiftUI
 
 struct CalendarView: View {
+    @Environment(AppSettings.self) private var settings
     @Query(sort: [SortDescriptor<Habit>(\.name, order: .forward)])
-    var habits: [Habit]
+    private var habits: [Habit]
 
     @State private var viewModel: CalendarViewModel
     @State private var errorHandler = ErrorHandler()
 
-    init() {
-        let dependencyContainer = DependencyContainer.shared
+    let referenceDate: Date
+
+    init(referenceDate: Date = Date()) {
+        self.referenceDate = referenceDate
         _viewModel = State(
-            wrappedValue: dependencyContainer.makeCalendarViewModel()
+            wrappedValue: DependencyContainer.shared.makeCalendarViewModel()
         )
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 4) {
             CustomCalendarView(
                 selectedDate: $viewModel.selectedDate,
                 onLongPress: viewModel.handleLongPress
             )
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
 
             CalendarHabitList(
                 habits: viewModel.filteredHabits(for: habits),
@@ -40,6 +44,17 @@ struct CalendarView: View {
             }
         }
         .errorAlert(errorHandler: errorHandler)
+        .onAppear {
+            viewModel.dateUtils = settings.dateUtils
+        }
+        .onChange(of: settings.firstWeekday) { _, _ in
+            viewModel.dateUtils = settings.dateUtils
+        }
+        .onChange(of: referenceDate) { _, newDay in
+            if settings.dateUtils.isFutureDate(viewModel.selectedDate, asOf: newDay) {
+                viewModel.selectedDate = settings.dateUtils.startOfDay(for: newDay)
+            }
+        }
         .onChange(of: viewModel.showingAddHabit) { _, isShowing in
             if !isShowing {
                 viewModel.selectedStartDate = nil
@@ -52,5 +67,6 @@ struct CalendarView: View {
     NavigationStack {
         CalendarView()
     }
-    .modelContainer(for: Habit.self, inMemory: true)
+    .modelContainer(for: [Habit.self, HabitEntry.self], inMemory: true)
+    .environment(AppSettings())
 }

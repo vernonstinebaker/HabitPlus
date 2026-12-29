@@ -2,13 +2,13 @@ import SwiftData
 import SwiftUI
 
 @Observable @MainActor
-class CalendarViewModel {
+final class CalendarViewModel {
     var selectedDate: Date
     var selectedStartDate: Date?
     var showingAddHabit = false
 
     private let errorHandler: ErrorHandler
-    private let dateUtils: DateUtils
+    var dateUtils: DateUtils
 
     init(
         selectedDate: Date = Date(),
@@ -26,11 +26,17 @@ class CalendarViewModel {
         showingAddHabit = true
     }
 
+    func selectToday() {
+        selectedDate = dateUtils.startOfDay(for: Date())
+    }
+
     func filteredHabits(for habits: [Habit]) -> [Habit] {
         let startOfSelectedDay = dateUtils.startOfDay(for: selectedDate)
         return habits.filter { habit in
             let startOfCreationDay = dateUtils.startOfDay(for: habit.creationDate)
-            return startOfSelectedDay >= startOfCreationDay && habit.selectedDays.contains(selectedDate)
+            return startOfSelectedDay >= startOfCreationDay
+                && habit.selectedDays.contains(selectedDate)
+                && !habit.isArchived
         }
     }
 }

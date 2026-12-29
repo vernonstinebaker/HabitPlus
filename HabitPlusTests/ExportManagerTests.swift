@@ -1,136 +1,63 @@
+import Foundation
 @testable import HabitPlus
-import XCTest
+import Testing
 
+@Suite("ExportManager Tests")
 @MainActor
-final class ExportManagerTests: XCTestCase {
-    // MARK: - JSON Export Tests
-
-    func testExportToJSONCreatesFile() throws {
-        // Given - Create test habits
-        let habits = [
-            Habit(
-                name: "Test Habit 1", desc: "Description 1", color: .blue,
-                type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date()),
-            Habit(
-                name: "Test Habit 2", desc: "Description 2", color: .green,
-                type: .oncePerDay, targetPerDay: 1, allowsNote: true, creationDate: Date())
-        ]
-
-        // When - Export to JSON
-        let url = try ExportManager.shared.exportHabits(habits, format: .json)
-
-        // Then - File should exist
-        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
-        XCTAssertTrue(url.pathExtension == "json")
-
-        // Cleanup
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    func testExportToJSONContainsHabitData() throws {
-        // Given
+struct ExportManagerTests {
+    @Test("JSON export writes file stamped with current bundle version")
+    func exportJSONUsesBundleVersion() throws {
         let habit = Habit(
-            name: "Export Test", desc: "Test Description", color: .red,
-            type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
-
-        // When
+            name: "Export Test",
+            desc: "Test Description",
+            color: .red,
+            type: .oncePerDay,
+            targetPerDay: 1,
+            allowsNote: false,
+            creationDate: Date()
+        )
         let url = try ExportManager.shared.exportHabits([habit], format: .json)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(FileManager.default.fileExists(atPath: url.path))
+        #expect(url.pathExtension == "json")
+
         let data = try Data(contentsOf: url)
-        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-
-        // Then
-        XCTAssertNotNil(json)
-        XCTAssertEqual(json?["appVersion"] as? String, "1.0")
-        XCTAssertNotNil(json?["exportDate"])
-
-        let habits = json?["habits"] as? [[String: Any]]
-        XCTAssertEqual(habits?.count, 1)
-        XCTAssertEqual(habits?.first?["name"] as? String, "Export Test")
-
-        // Cleanup
-        try? FileManager.default.removeItem(at: url)
+        let decoded = try JSONDecoder().decode(HabitExportData.self, from: data)
+        #expect(decoded.appVersion == AppVersion.current().shortVersion)
+        #expect(decoded.appVersion != "1.0")
+        #expect(decoded.habits.count == 1)
+        #expect(decoded.habits.first?.name == "Export Test")
     }
 
-    // MARK: - CSV Export Tests
-
-    func testExportToCSVCreatesFile() throws {
-        // Given
-        let habits = [
-            Habit(
-                name: "CSV Test", desc: "Test", color: .blue,
-                type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
-        ]
-
-        // When
-        let url = try ExportManager.shared.exportHabits(habits, format: .csv)
-
-        // Then
-        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
-        XCTAssertTrue(url.pathExtension == "csv")
-
-        // Cleanup
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    func testExportToCSVContainsHeaders() throws {
-        // Given
-        let habits: [Habit] = []
-
-        // When
-        let url = try ExportManager.shared.exportHabits(habits, format: .csv)
-        let content = try String(contentsOf: url)
-
-        // Then
-        XCTAssertTrue(content.contains("Habit Name,Description,Color"))
-
-        // Cleanup
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    func testExportToCSVEscapesSpecialCharacters() throws {
-        // Given - Habit with comma in name
+    @Test("CSV export writes headers and escapes commas, quotes, and newlines")
+    func exportCSVEscapesSpecialCharacters() throws {
         let habit = Habit(
-            name: "Test, With Comma", desc: "Test", color: .blue,
-            type: .oncePerDay, targetPerDay: 1, allowsNote: false, creationDate: Date())
-
-        // When
+            name: "Test, \"Quoted\" Name",
+            desc: "Line 1\nLine 2",
+            color: .blue,
+            type: .oncePerDay,
+            targetPerDay: 1,
+            allowsNote: false,
+            creationDate: Date()
+        )
         let url = try ExportManager.shared.exportHabits([habit], format: .csv)
-        let content = try String(contentsOf: url)
+        defer { try? FileManager.default.removeItem(at: url) }
 
-        // Then - Should be quoted
-        XCTAssertTrue(content.contains("\"Test, With Comma\""))
-
-        // Cleanup
-        try? FileManager.default.removeItem(at: url)
+        let content = try String(contentsOf: url, encoding: .utf8)
+        #expect(content.contains("Habit Name,Description,Color"))
+        #expect(content.contains("\"Test, \"\"Quoted\"\" Name\""))
+        #expect(content.contains("\"Line 1\nLine 2\""))
     }
 
-    // MARK: - File Naming Tests
+    @Test("Export filenames carry date prefix and format extension")
+    func filenameAndExtensions() throws {
+        let url = try ExportManager.shared.exportHabits([], format: .json)
+        defer { try? FileManager.default.removeItem(at: url) }
 
-    func testExportFileNameContainsDate() throws {
-        // Given
-        let habits: [Habit] = []
-
-        // When
-        let url = try ExportManager.shared.exportHabits(habits, format: .json)
-
-        // Then
-        let filename = url.lastPathComponent
-        XCTAssertTrue(filename.hasPrefix("HabitPlus_"))
-        XCTAssertTrue(filename.hasSuffix(".json"))
-
-        // Cleanup
-        try? FileManager.default.removeItem(at: url)
-    }
-
-    // MARK: - Export Format Tests
-
-    func testJSONExportFormat() {
-        let format = ExportManager.ExportFormat.json
-        XCTAssertEqual(format.fileExtension, "json")
-    }
-
-    func testCSVExportFormat() {
-        let format = ExportManager.ExportFormat.csv
-        XCTAssertEqual(format.fileExtension, "csv")
+        #expect(url.lastPathComponent.hasPrefix("HabitPlus_"))
+        #expect(url.lastPathComponent.hasSuffix(".json"))
+        #expect(ExportManager.ExportFormat.json.fileExtension == "json")
+        #expect(ExportManager.ExportFormat.csv.fileExtension == "csv")
     }
 }

@@ -6,23 +6,29 @@ struct HabitPlusApp: App {
     private let container: ModelContainer?
     private let containerErrorMessage: String?
     @State private var errorHandler = ErrorHandler()
+    @State private var appSettings = AppSettings()
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
         let schema = Schema([Habit.self, HabitEntry.self])
         let arguments = ProcessInfo.processInfo.arguments
         let isUITesting = arguments.contains("UITesting") || arguments.contains("-UITesting")
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: isUITesting)
+        let isDemoData = arguments.contains("--demo-data")
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: isUITesting || isDemoData)
 
         do {
-            container = try ModelContainer(for: schema, configurations: configuration)
+            let modelContainer = try ModelContainer(for: schema, configurations: configuration)
+            if isDemoData {
+                DemoDataSeeder.seedIfNeeded(in: modelContainer.mainContext)
+            }
+            container = modelContainer
             containerErrorMessage = nil
         } catch {
             container = nil
             containerErrorMessage = error.localizedDescription
         }
 
-        if !arguments.contains("--skip-notifications") {
+        if !arguments.contains("--skip-notifications"), !isDemoData {
             NotificationManager.registerNotificationCategories()
         }
     }
@@ -33,7 +39,9 @@ struct HabitPlusApp: App {
                 ContentView()
                     .modelContainer(container)
                     .environment(errorHandler)
+                    .environment(appSettings)
                     .environment(NotificationManager.shared)
+                    .preferredColorScheme(appSettings.preferredColorScheme)
                     .alert("Error", isPresented: $errorHandler.isShowing) {
                         Button("OK") { errorHandler.dismiss() }
                     } message: {

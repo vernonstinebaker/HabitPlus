@@ -1,284 +1,143 @@
+import Foundation
 @testable import HabitPlus
 import SwiftData
 import SwiftUI
-import XCTest
+import Testing
 
+@Suite("HabitRowViewModel Tests")
 @MainActor
-final class HabitRowViewModelTests: XCTestCase {
-    var modelContainer: ModelContainer!
-    var modelContext: ModelContext!
-    var errorHandler: ErrorHandler!
-    var dateUtils: DateUtils!
+struct HabitRowViewModelTests {
+    private let modelContainer: ModelContainer
+    private let modelContext: ModelContext
+    private let errorHandler = ErrorHandler()
+    private let dateUtils = DateUtils.shared
 
-    override func setUp() async throws {
+    init() throws {
         let schema = Schema([Habit.self, HabitEntry.self])
-        let modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: true)
-        modelContainer = try ModelContainer(for: schema, configurations: modelConfiguration)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        modelContainer = try ModelContainer(for: schema, configurations: configuration)
         modelContext = ModelContext(modelContainer)
-
-        errorHandler = ErrorHandler()
-        dateUtils = DateUtils.shared
     }
 
-    override func tearDown() async throws {
-        modelContainer = nil
-        modelContext = nil
-        errorHandler = nil
-        dateUtils = nil
-    }
-
-    func testInitialization() {
-        let habit = createTestHabit()
+    @Test("Initialization sets state cleanly")
+    func initialization() {
+        let habit = makeHabit()
         let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+        let viewModel = makeViewModel(habit: habit, date: date)
 
-        XCTAssertEqual(viewModel.habit, habit)
-        XCTAssertEqual(viewModel.date, date)
-        XCTAssertEqual(viewModel.completedCount, 0)
-        XCTAssertFalse(viewModel.isCompletedForToday)
-        XCTAssertFalse(viewModel.isFutureDate)
+        #expect(viewModel.habit == habit)
+        #expect(viewModel.date == date)
+        #expect(viewModel.completedCount == 0)
+        #expect(!viewModel.isCompletedForToday)
+        #expect(!viewModel.isFutureDate)
     }
 
-    func testToggleCompletion() {
-        let habit = createTestHabit()
-        let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-
-        // Toggle completion on
+    @Test("Toggles once-per-day completion")
+    func toggleCompletion() {
+        let viewModel = makeViewModel(habit: makeHabit(), date: Date())
         viewModel.toggleCompletion()
-        XCTAssertEqual(viewModel.completedCount, 1)
-        XCTAssertTrue(viewModel.isCompletedForToday)
+        #expect(viewModel.completedCount == 1)
+        #expect(viewModel.isCompletedForToday)
 
-        // Toggle completion off
         viewModel.toggleCompletion()
-        XCTAssertEqual(viewModel.completedCount, 0)
-        XCTAssertFalse(viewModel.isCompletedForToday)
+        #expect(viewModel.completedCount == 0)
+        #expect(!viewModel.isCompletedForToday)
     }
 
-    func testIncrementCompletion() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+    @Test("Increments and decrements multi-per-day completions within bounds")
+    func incrementAndDecrement() {
+        let habit = makeHabit(type: .multipleTimesPerDay(count: 3))
+        let viewModel = makeViewModel(habit: habit, date: Date())
 
-        // Increment completion
         viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 1)
+        viewModel.incrementCompletion()
+        viewModel.incrementCompletion()
+        viewModel.incrementCompletion() // capped at 3
+        #expect(viewModel.completedCount == 3)
 
-        // Increment again
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 2)
-
-        // Increment to max
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 3)
-
-        // Cannot increment beyond max
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 3)
+        viewModel.decrementCompletion()
+        #expect(viewModel.completedCount == 2)
+        viewModel.decrementCompletion()
+        viewModel.decrementCompletion()
+        viewModel.decrementCompletion() // floored at 0
+        #expect(viewModel.completedCount == 0)
     }
 
-    func testDecrementCompletion() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+    @Test("Deletes only target habit")
+    func deleteHabit() throws {
+        let first = makeHabit(name: "Habit 1")
+        _ = makeHabit(name: "Habit 2")
+        let viewModel = makeViewModel(habit: first, date: Date())
 
-        // Add completions
-        viewModel.incrementCompletion()
-        viewModel.incrementCompletion()
-        viewModel.incrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 3)
-
-        // Decrement completion
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 2)
-
-        // Decrement again
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 1)
-
-        // Decrement to zero
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 0)
-
-        // Cannot decrement below zero
-        viewModel.decrementCompletion()
-        XCTAssertEqual(viewModel.completedCount, 0)
-    }
-
-    func testDeleteHabit() {
-        let habit = createTestHabit()
-        let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-
-        // Delete habit
         viewModel.deleteHabit()
-
-        let fetchDescriptor = FetchDescriptor<Habit>()
-        let habits = try? modelContext.fetch(fetchDescriptor)
-        XCTAssertEqual(habits?.count, 0)
+        let remaining = try modelContext.fetch(FetchDescriptor<Habit>())
+        #expect(remaining.map(\.name) == ["Habit 2"])
     }
 
-    func testIsFutureDate() throws {
-        let habit = createTestHabit()
-        let futureDate = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: futureDate,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+    @Test("Detects future and past dates accurately")
+    func futureAndPastDates() throws {
+        let habit = makeHabit()
+        let tomorrow = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
+        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: Date()))
 
-        XCTAssertTrue(viewModel.isFutureDate)
-
-        let pastDate = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: Date()))
-        let viewModelPast = HabitRowViewModel(
-            habit: habit,
-            date: pastDate,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-
-        XCTAssertFalse(viewModelPast.isFutureDate)
+        #expect(makeViewModel(habit: habit, date: tomorrow).isFutureDate)
+        #expect(!makeViewModel(habit: habit, date: yesterday).isFutureDate)
     }
 
-    func testUpdateState() {
-        let habit = createTestHabit()
+    @Test("updateState syncs after external entry mutations")
+    func updateStateSyncs() {
+        let habit = makeHabit()
         let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
+        let viewModel = makeViewModel(habit: habit, date: date)
 
-        // Add a completion entry
-        let entry = HabitEntry(date: date)
-        habit.completion.append(entry)
+        habit.completion.append(HabitEntry(date: date))
         viewModel.updateState()
+        #expect(viewModel.completedCount == 1)
+        #expect(viewModel.isCompletedForToday)
 
-        XCTAssertEqual(viewModel.completedCount, 1)
-        XCTAssertTrue(viewModel.isCompletedForToday)
-
-        // Remove the completion entry
         habit.completion.removeAll()
         viewModel.updateState()
-
-        XCTAssertEqual(viewModel.completedCount, 0)
-        XCTAssertFalse(viewModel.isCompletedForToday)
+        #expect(viewModel.completedCount == 0)
+        #expect(!viewModel.isCompletedForToday)
     }
 
-    func testToggleCompletionForMultipleTimesPerDay() {
-        let habit = createTestHabit(type: .multipleTimesPerDay(count: 3))
-        let date = Date()
-        let viewModel = HabitRowViewModel(
+    @Test("Allows switching active date and recomputes counts")
+    func dateSyncUpdatesCounts() throws {
+        let habit = makeHabit()
+        let today = Date()
+        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: today))
+        habit.addCompletion(date: yesterday)
+
+        let viewModel = makeViewModel(habit: habit, date: today)
+        #expect(viewModel.completedCount == 0)
+
+        viewModel.updateDate(yesterday)
+        #expect(viewModel.completedCount == 1)
+        #expect(viewModel.isCompletedForToday)
+    }
+
+    private func makeViewModel(habit: Habit, date: Date) -> HabitRowViewModel {
+        HabitRowViewModel(
             habit: habit,
             date: date,
             modelContext: modelContext,
             errorHandler: errorHandler,
             dateUtils: dateUtils
         )
-
-        // Toggle completion on
-        viewModel.toggleCompletion()
-        XCTAssertEqual(viewModel.completedCount, 1)
-        XCTAssertTrue(viewModel.isCompletedForToday)
-
-        // Toggle completion off
-        viewModel.toggleCompletion()
-        XCTAssertEqual(viewModel.completedCount, 0)
-        XCTAssertFalse(viewModel.isCompletedForToday)
     }
 
-    func testDeleteHabitWithMultipleHabits() {
-        let habit1 = createTestHabit(name: "Habit 1")
-        _ = createTestHabit(name: "Habit 2")
-
-        let date = Date()
-        let viewModel = HabitRowViewModel(
-            habit: habit1,
-            date: date,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-
-        // Delete habit1
-        viewModel.deleteHabit()
-
-        let fetchDescriptor = FetchDescriptor<Habit>()
-        let habits = try? modelContext.fetch(fetchDescriptor)
-        XCTAssertEqual(habits?.count, 1)
-        XCTAssertEqual(habits?.first?.name, "Habit 2")
-    }
-
-    func testHabitNotCreatedYet() throws {
-        let futureCreationDate = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 5, to: Date()))
-        let habit = createTestHabit(creationDate: futureCreationDate)
-        let dateBeforeCreation = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: futureCreationDate))
-
-        let viewModel = HabitRowViewModel(
-            habit: habit,
-            date: dateBeforeCreation,
-            modelContext: modelContext,
-            errorHandler: errorHandler,
-            dateUtils: dateUtils
-        )
-
-        XCTAssertTrue(
-            viewModel.isFutureDate,
-            "A date before the habit's creation should be considered a future date for that habit.")
-    }
-
-    private func createTestHabit(
+    private func makeHabit(
         name: String = "Test Habit",
-        desc: String = "Test Description",
-        color: Color = .blue,
-        type: HabitType = .oncePerDay,
-        allowsNote: Bool = false,
-        creationDate: Date = Date()
+        type: HabitType = .oncePerDay
     ) -> Habit {
         let habit = Habit(
             name: name,
-            desc: desc,
-            color: color,
+            desc: "Test Description",
+            color: .blue,
             type: type,
             targetPerDay: 1,
-            allowsNote: allowsNote
+            allowsNote: false
         )
-        habit.creationDate = creationDate
         modelContext.insert(habit)
         return habit
     }

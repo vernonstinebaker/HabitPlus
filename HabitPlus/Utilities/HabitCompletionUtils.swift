@@ -1,48 +1,39 @@
 import Foundation
 
 enum HabitCompletionUtils {
-    static func toggleCompletion(for habit: Habit, on date: Date) {
-        let dateUtils = DateUtils.shared
+    static func toggleCompletion(for habit: Habit, on date: Date, dateUtils: DateUtils = .shared) {
         let startOfDay = dateUtils.startOfDay(for: date)
 
-        if habit.completion.contains(where: { entry in
-            dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
-        }) {
-            habit.completion.removeAll { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
-            }
+        if habit.completion.contains(where: { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }) {
+            habit.completion.removeAll { dateUtils.isDate($0.date, inSameDayAs: startOfDay) }
         } else {
-            let newEntry = HabitEntry(date: startOfDay)
-            habit.completion.append(newEntry)
+            habit.completion.append(HabitEntry(date: startOfDay))
         }
     }
 
-    static func incrementCompletion(for habit: Habit, on date: Date) {
-        let dateUtils = DateUtils.shared
+    static func incrementCompletion(for habit: Habit, on date: Date, dateUtils: DateUtils = .shared) {
         let startOfDay = dateUtils.startOfDay(for: date)
 
         if case let .multipleTimesPerDay(target) = habit.type {
-            let completedCount = habit.completion.filter { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
-            }.count
-
+            let completedCount = habit.completion.count {
+                dateUtils.isDate($0.date, inSameDayAs: startOfDay)
+            }
             if completedCount < target {
-                let newEntry = HabitEntry(date: startOfDay)
-                habit.completion.append(newEntry)
+                habit.completion.append(HabitEntry(date: startOfDay))
             }
         }
     }
 
-    static func decrementCompletion(for habit: Habit, on date: Date) {
-        let dateUtils = DateUtils.shared
+    static func decrementCompletion(for habit: Habit, on date: Date, dateUtils: DateUtils = .shared) {
         let startOfDay = dateUtils.startOfDay(for: date)
 
-        if case .multipleTimesPerDay = habit.type {
-            if let lastCompletedIndex = habit.completion.lastIndex(where: { entry in
-                dateUtils.isDate(entry.date, inSameDayAs: startOfDay)
-            }) {
-                habit.completion.remove(at: lastCompletedIndex)
-            }
+        if
+            case .multipleTimesPerDay = habit.type,
+            let lastCompletedIndex = habit.completion.lastIndex(where: {
+                dateUtils.isDate($0.date, inSameDayAs: startOfDay)
+            })
+        {
+            habit.completion.remove(at: lastCompletedIndex)
         }
     }
 
@@ -53,12 +44,11 @@ enum HabitCompletionUtils {
         var lastDate: Date?
 
         for date in sortedDates {
-            if let last = lastDate,
-               dateUtils.calendar.isDate(
-                   date,
-                   equalTo: dateUtils.calendar.date(byAdding: .day, value: 1, to: last)!,
-                   toGranularity: .day
-               ) {
+            if
+                let last = lastDate,
+                let nextDay = dateUtils.calendar.date(byAdding: .day, value: 1, to: last),
+                dateUtils.calendar.isDate(date, equalTo: nextDay, toGranularity: .day)
+            {
                 currentSequence += 1
             } else {
                 currentSequence = 1

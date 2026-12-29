@@ -1,6 +1,6 @@
 import Foundation
 
-/// Manages data export for HabitPlus
+/// Manages JSON and CSV data export for HabitPlus.
 @MainActor
 final class ExportManager {
     static let shared = ExportManager()
@@ -13,51 +13,50 @@ final class ExportManager {
 
         var fileExtension: String {
             switch self {
-            case .json: return "json"
-            case .csv: return "csv"
+            case .json: "json"
+            case .csv: "csv"
             }
         }
     }
 
-    func exportHabits(_ habits: [Habit], format: ExportFormat) throws -> URL {
+    func exportHabits(
+        _ habits: [Habit],
+        format: ExportFormat,
+        appVersion: AppVersion = .current()
+    ) throws -> URL {
         switch format {
         case .json:
-            return try exportToJSON(habits)
+            try exportToJSON(habits, appVersion: appVersion)
         case .csv:
-            return try exportToCSV(habits)
+            try exportToCSV(habits)
         }
     }
 
-    private func exportToJSON(_ habits: [Habit]) throws -> URL {
+    private func exportToJSON(_ habits: [Habit], appVersion: AppVersion) throws -> URL {
+        let isoFormatter = ISO8601DateFormatter()
         let exportData = HabitExportData(
-            exportDate: ISO8601DateFormatter().string(from: Date()),
-            appVersion: "1.0",
-            habits: habits.map { HabitExport(habit: $0) }
+            exportDate: isoFormatter.string(from: Date()),
+            appVersion: appVersion.shortVersion,
+            habits: habits.map { HabitExport(habit: $0, isoFormatter: isoFormatter) }
         )
 
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
 
         let data = try encoder.encode(exportData)
-
-        let filename = "HabitPlus_\(dateString()).json"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("HabitPlus_\(dateString()).json")
         try data.write(to: url)
-
         return url
     }
 
     private func exportToCSV(_ habits: [Habit]) throws -> URL {
+        let isoFormatter = ISO8601DateFormatter()
         var csv = "Habit Name,Description,Color,Type,Target Per Day,"
             + "Allows Note,Created Date,Archived,"
             + "Current Streak,Longest Streak,Total Completions\n"
 
         for habit in habits {
             let (type, target) = typeInfo(for: habit.type)
-            let archived = habit.isArchived ? "Yes" : "No"
-            let totalCompletions = habit.completion.count
-
             let row = [
                 escapeCSV(habit.name),
                 escapeCSV(habit.desc),
@@ -65,23 +64,21 @@ final class ExportManager {
                 type,
                 String(target),
                 habit.allowsNote ? "Yes" : "No",
-                ISO8601DateFormatter().string(from: habit.creationDate),
-                archived,
+                isoFormatter.string(from: habit.creationDate),
+                habit.isArchived ? "Yes" : "No",
                 String(habit.currentStreak),
                 String(habit.longestStreak),
-                String(totalCompletions)
+                String(habit.completion.count)
             ].joined(separator: ",")
 
             csv += row + "\n"
         }
 
-        let filename = "HabitPlus_\(dateString()).csv"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-
         guard let data = csv.data(using: .utf8) else {
             throw ExportError.encodingFailed
         }
 
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("HabitPlus_\(dateString()).csv")
         try data.write(to: url)
         return url
     }
@@ -89,14 +86,14 @@ final class ExportManager {
     private func typeInfo(for type: HabitType) -> (type: String, target: Int) {
         switch type {
         case .oncePerDay:
-            return ("Once", 1)
+            ("Once", 1)
         case let .multipleTimesPerDay(count):
-            return ("Multiple", count)
+            ("Multiple", count)
         }
     }
 
     private func escapeCSV(_ value: String) -> String {
-        if value.contains(",") || value.contains("\"") || value.contains("\n") {
+        if value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r") {
             return "\"\(value.replacingOccurrences(of: "\"", with: "\"\""))\""
         }
         return value
@@ -105,17 +102,18 @@ final class ExportManager {
     private func dateString() -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter.string(from: Date())
     }
 }
 
-struct HabitExportData: Codable {
+struct HabitExportData: Codable, Sendable {
     let exportDate: String
     let appVersion: String
     let habits: [HabitExport]
 }
 
-struct HabitExport: Codable {
+struct HabitExport: Codable, Sendable {
     let id: String
     let name: String
     let description: String
@@ -130,7 +128,8 @@ struct HabitExport: Codable {
     let longestStreak: Int
     let completions: [HabitEntryExport]
 
-    init(habit: Habit) {
+    @MainActor
+    init(habit: Habit, isoFormatter: ISO8601DateFormatter = ISO8601DateFormatter()) {
         id = "\(habit.id)"
         name = habit.name
         description = habit.desc
@@ -146,21 +145,22 @@ struct HabitExport: Codable {
         }
 
         allowsNote = habit.allowsNote
-        selectedDays = habit.selectedDays.selectedDays.map { $0.displayName }
+        selectedDays = habit.selectedDays.selectedDays.map(\.displayName)
         isArchived = habit.isArchived
-        creationDate = ISO8601DateFormatter().string(from: habit.creationDate)
+        creationDate = isoFormatter.string(from: habit.creationDate)
         currentStreak = habit.currentStreak
         longestStreak = habit.longestStreak
-        completions = habit.completion.map { HabitEntryExport(entry: $0) }
+        completions = habit.completion.map { HabitEntryExport(entry: $0, isoFormatter: isoFormatter) }
     }
 }
 
-struct HabitEntryExport: Codable {
+struct HabitEntryExport: Codable, Sendable {
     let date: String
     let note: String?
 
-    init(entry: HabitEntry) {
-        date = ISO8601DateFormatter().string(from: entry.date)
+    @MainActor
+    init(entry: HabitEntry, isoFormatter: ISO8601DateFormatter = ISO8601DateFormatter()) {
+        date = isoFormatter.string(from: entry.date)
         note = entry.note
     }
 }

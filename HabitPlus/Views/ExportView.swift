@@ -1,13 +1,16 @@
 import SwiftData
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ExportView: View {
-    @Query(sort: \Habit.name) var habits: [Habit]
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Habit.name) private var habits: [Habit]
+
     @State private var showingShareSheet = false
     @State private var exportURL: URL?
     @State private var showingError = false
     @State private var errorMessage = ""
+
+    private let appVersion = AppVersion.current()
 
     var body: some View {
         NavigationStack {
@@ -25,29 +28,38 @@ struct ExportView: View {
                         Label("Export as CSV", systemImage: "tablecells")
                     }
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
 
                 Section("About Export") {
                     Text(
-                        "JSON export includes all habit data including completion history. " +
-                        "CSV export includes habit summaries only."
+                        "JSON export includes all habit metadata and completion history (with notes). " +
+                            "CSV export includes habit summaries only."
                     )
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                    StatRow(title: "Version", value: appVersion.displayString)
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
 
                 Section("Statistics") {
                     StatRow(title: "Total Habits", value: "\(habits.count)")
-                    StatRow(title: "Active Habits", value: "\(habits.filter { !$0.isArchived }.count)")
-                    StatRow(title: "Archived Habits", value: "\(habits.filter { $0.isArchived }.count)")
-                    StatRow(title: "Total Completions", value: "\(habits.flatMap { $0.completion }.count)")
+                    StatRow(title: "Active Habits", value: "\(habits.count(where: { !$0.isArchived }))")
+                    StatRow(title: "Archived Habits", value: "\(habits.count(where: \.isArchived))")
+                    StatRow(title: "Total Completions", value: "\(habits.reduce(0) { $0 + $1.completion.count })")
                 }
-                .listRowBackground(Color.white.opacity(0.45))
+                .glassRow()
             }
             .appFormBackground()
             .navigationTitle("Export Data")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
             .sheet(isPresented: $showingShareSheet) {
                 if let url = exportURL {
                     ShareSheet(items: [url])
@@ -63,8 +75,7 @@ struct ExportView: View {
 
     private func exportHabits(format: ExportManager.ExportFormat) {
         do {
-            let url = try ExportManager.shared.exportHabits(habits, format: format)
-            exportURL = url
+            exportURL = try ExportManager.shared.exportHabits(habits, format: format, appVersion: appVersion)
             showingShareSheet = true
         } catch {
             errorMessage = error.localizedDescription
@@ -82,8 +93,11 @@ struct StatRow: View {
             Text(title)
             Spacer()
             Text(value)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fontWeight(.semibold)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
     }
 }
@@ -92,7 +106,7 @@ struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
 
     func makeUIViewController(context _: Context) -> UIActivityViewController {
-        return UIActivityViewController(activityItems: items, applicationActivities: nil)
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
     }
 
     func updateUIViewController(_: UIActivityViewController, context _: Context) {}
@@ -100,5 +114,5 @@ struct ShareSheet: UIViewControllerRepresentable {
 
 #Preview {
     ExportView()
-        .modelContainer(for: Habit.self, inMemory: true)
+        .modelContainer(for: [Habit.self, HabitEntry.self], inMemory: true)
 }
