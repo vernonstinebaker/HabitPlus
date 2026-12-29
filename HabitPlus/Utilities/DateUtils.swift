@@ -1,8 +1,12 @@
 import Foundation
 
-final class DateUtils {
+final class DateUtils: Sendable {
     static let shared = DateUtils()
-    let calendar = Calendar.current
+    let calendar: Calendar
+
+    init(calendar: Calendar = .current) {
+        self.calendar = calendar
+    }
 
     func daysInMonth(for date: Date) -> Int {
         calendar.range(of: .day, in: .month, for: date)?.count ?? 0
