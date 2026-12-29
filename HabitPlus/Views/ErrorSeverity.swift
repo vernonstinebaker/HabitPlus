@@ -8,22 +8,22 @@ enum ErrorSeverity {
     var color: Color {
         switch self {
         case .low:
-            return .yellow
+            .yellow
         case .medium:
-            return .orange
+            .orange
         case .high:
-            return .red
+            .red
         }
     }
 
     var icon: String {
         switch self {
         case .low:
-            return "exclamationmark.triangle"
+            "exclamationmark.triangle"
         case .medium:
-            return "exclamationmark.circle"
+            "exclamationmark.circle"
         case .high:
-            return "xmark.octagon"
+            "xmark.octagon"
         }
     }
 }

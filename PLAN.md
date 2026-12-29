@@ -7,10 +7,10 @@ This file is the single source of truth for fleet modernization and remediation 
 
 | Field | Value |
 |---|---|
-| Status | `phase_complete` |
-| Current phase | Phase 4: Visibility-Compliant Publishing |
-| Next step | Commit Phase 2/3 milestone, push `main` to Gitea, verify GitHub push mirror HEAD match, refresh portfolio |
-| Last verified commit | `467d4c2` (Phase 1); Phase 2/3 verified locally + on remote Mac simulator |
+| Status | `done` |
+| Current phase | Phase 4: Visibility-Compliant Publishing (complete) |
+| Next step | Optional human-gated items in `NEEDS_HUMAN.md` |
+| Last verified commit | `58b121e` (+ formatting cleanup commit) |
 | Build/Test gate | `make lint`, `make build-release`, remote `xcodebuild test -skip-testing:HabitPlusUITests` |
 | Last verification | 2026-12-29: `swiftlint --strict` 0/60, `swiftformat --lint` 0/60, Release & Debug clean builds 0 warnings, `codesign --verify --deep --strict` OK, 91/91 Swift Testing passed, 4/4 mutation checks killed, 5 QA rounds completed |
 | Files currently dirty | Phase 2/3 edits + docs + `docs/screenshots/`; `HabitPlus.xcodeproj/xcshareddata/xcodecloud/manifest.json` (pre-existing, untouched) |
@@ -52,7 +52,7 @@ This file is the single source of truth for fleet modernization and remediation 
 - [x] Keep `README.md`, `DESIGN.md`, `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
-- [ ] Push `main` to Gitea (`orangepi`) source of truth
-- [ ] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
-- [ ] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
+- [x] Push `main` to Gitea (`orangepi`) source of truth
+- [x] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
+- [x] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
 <!-- FLEET-MODERNIZATION-CHECKLIST-END -->
